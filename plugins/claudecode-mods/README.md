@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/claudecode-mods/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # claudecode-mods
 
 Claude Code mods (plugins with a hooks module), moved from

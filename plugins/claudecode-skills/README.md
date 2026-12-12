@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/claudecode-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # claudecode-skills
 
 Two skills that configure **Claude Code itself** — the prompt-cache TTL and the
@@ -56,6 +58,12 @@ Restart Claude Code for either change to take effect.
 ```
 /plugin marketplace add dEitY719/claudecode-skills
 /plugin install claudecode@claudecode-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/claudecode-skills
 ```
 
 ### Codex
@@ -146,19 +154,9 @@ per case and exiting non-zero on the first failure.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by
-[`dEitY719/harness-skills`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
-(dotfiles #1410 D-10) — manifest parsing, required files, skill frontmatter,
-progressive-disclosure line limits, the Codex description budget, version
-agreement, shellcheck, and an emoji gate.
-
-There are no checks defined in this repo. To change what is validated here, open
-a PR against `harness-skills`.
-
-The emoji gate is passed `allow-emoji-paths: skills/statusline-setup/assets/`:
-those two files are verbatim third-party payload and their rendered status line
-uses emoji glyphs. Nothing else in the repo may carry one.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/skill-check.yml`,
+settings in `.github/plugins/`): manifests, frontmatter, line limits, description budget,
+version agreement, shellcheck, emoji gate (`skills/statusline-setup/assets/` is exempt: verbatim third-party payload).
 
 ## Provenance
 

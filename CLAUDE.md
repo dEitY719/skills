@@ -5,7 +5,7 @@ Development monorepo for the *-skills plugin repos. Issues and PRs go here.
 ## Layout
 
 - `plugins/<repo>/` is byte-identical to the root of the `<repo>` mirror. Keep the root manifests there; do not add `.github/` inside it.
-- CI lives only in the root `.github/`. Per-plugin check settings: `.github/plugins/<repo>.json`.
+- CI lives only in the root `.github/`. Per-plugin check settings: `.github/plugins/<repo>.json` (a `run` key replaces the skill checks for a non-skill repo).
 
 ## Release
 

@@ -55,6 +55,22 @@ check "$(ver a)" 0.2.0 "manual bump wins"
 
 git clone -q "$tmp/a.git" "$tmp/direct"
 git -C "$tmp/direct" commit -q --allow-empty -m direct && git -C "$tmp/direct" push -q
+# multi-plugin repo: each nested plugin bumps alone, its marketplace entry too
+for u in x y; do
+    mkdir -p plugins/m/$u/.claude-plugin plugins/m/$u/hooks
+    echo '{"version": "0.4.0"}' >plugins/m/$u/.claude-plugin/plugin.json
+    echo h1 >plugins/m/$u/hooks/h
+done
+mkdir -p plugins/m/.claude-plugin
+echo '{"plugins": [{"name": "x", "tags": ["t"], "version": "0.4.0"}, {"name": "y", "version": "0.4.0"}]}' >plugins/m/.claude-plugin/marketplace.json
+git add -A && save multi
+git init -q --bare "$tmp/m.git"
+git push -q "$tmp/m.git" "$(git subtree split -q --prefix=plugins/m):refs/heads/main"
+echo h2 >plugins/m/x/hooks/h && save multi-change
+bash scripts/release.sh "$tmp" m >/dev/null 2>&1
+check "$(mirror m .claude-plugin/marketplace.json | jq -r '[.plugins[].version]|join(" ")')" "0.4.1 0.4.0" "nested bump"
+check "$(mirror m x/.claude-plugin/plugin.json | jq -r .version)" 0.4.1 "nested manifest"
+
 echo v4 >plugins/a/skills/s && save after-direct
 if run; then echo "FAIL  diverged mirror must fail"; exit 1; fi
 echo "ok    release behaves"

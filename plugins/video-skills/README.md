@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/video-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # video-skills
 
 Repeatable, parameterized motion graphics on
@@ -58,6 +60,12 @@ frame for frame (its defaults are the original author's own values).
 /plugin install hyperframes@hyperframes
 /plugin marketplace add dEitY719/video-skills
 /plugin install video@video-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/video-skills
 ```
 
 ### Codex
@@ -141,17 +149,14 @@ video-skills/
 ├── .agents/plugins/marketplace.json           Antigravity
 ├── gemini-extension.json + GEMINI.md          Gemini CLI
 ├── package.json · CLAUDE.md + AGENTS.md -> CLAUDE.md · README.md · LICENSE
-├── tests/   selfchecks.sh · manifests.sh
-└── .github/workflows/   validate.yml · board-sync.yml
+└── tests/   selfchecks.sh · manifests.sh
 ```
 
 ## CI
 
-`.github/workflows/validate.yml` calls the reusable `skill-check` workflow in
-[`harness-skills`](https://github.com/dEitY719/harness-skills) with
-`plugin-name: video`: manifest parsing, version and name agreement, frontmatter
-name = directory, `SKILL.md` <= 100 lines, description budget, shellcheck, no
-emoji, no caller-controlled path defaults, and every `tests/*.sh`.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/skill-check.yml`,
+settings in `.github/plugins/`): manifests, frontmatter, line limits, description budget,
+version agreement, shellcheck, emoji gate, and every `tests/*.sh`.
 
 ## License
 

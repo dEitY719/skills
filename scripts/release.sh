@@ -8,18 +8,26 @@ set -euo pipefail
 
 base=$1
 shift
-shipped=(skills/ lib/ hooks/ commands/ agents/)
+shipped=(skills/ lib/ hooks/ commands/ agents/ bin/ types/)
 
 for name; do
     if ! git fetch -q "$base/$name.git" main; then
         echo "::error::cannot fetch mirror $name"
         exit 1
     fi
-    dir=plugins/$name
-    git diff --quiet FETCH_HEAD "HEAD:$dir" -- "${shipped[@]}" && continue
-    old=$(git show FETCH_HEAD:.claude-plugin/plugin.json | jq -r .version)
-    [ "$old" = "$(jq -r .version "$dir/.claude-plugin/plugin.json")" ] || continue
-    python3 -I "$(dirname "$0")/bump_version.py" "$dir"
+    # A plugin unit is any directory with a plugin manifest: the repo root, or
+    # one level down (a multi-plugin repo). Repos with none only get published.
+    for manifest in "plugins/$name/.claude-plugin/plugin.json" "plugins/$name"/*/.claude-plugin/plugin.json; do
+        [ -f "$manifest" ] || continue
+        dir=${manifest%/.claude-plugin/plugin.json}
+        rel=${dir#"plugins/$name"}
+        rel=${rel#/}
+        rel=${rel:+$rel/}
+        published=$(git show "FETCH_HEAD:${rel}.claude-plugin/plugin.json" 2>/dev/null) || continue
+        git diff --quiet FETCH_HEAD "HEAD:plugins/$name" -- "${shipped[@]/#/$rel}" && continue
+        [ "$(jq -r .version <<<"$published")" = "$(jq -r .version "$manifest")" ] || continue
+        python3 -I "$(dirname "$0")/bump_version.py" "$dir"
+    done
 done
 
 if ! git diff --quiet; then

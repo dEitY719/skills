@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      custom: ${{ steps.m.outputs.custom }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +37,9 @@ jobs:
             [ -f "$cfg" ] || { echo "::error::missing $cfg"; exit 1; }
             list=$(jq -c --arg d "plugins/$name" --slurpfile c "$cfg" '. + [$c[0] + {dir: $d}]' <<<"$list")
           done
-          echo "matrix=$list" >>"$GITHUB_OUTPUT"
+          # A config with "run" is not a skill plugin: it runs its own command.
+          echo "matrix=$(jq -c 'map(select(has("run") | not))' <<<"$list")" >>"$GITHUB_OUTPUT"
+          echo "custom=$(jq -c 'map(select(has("run")))' <<<"$list")" >>"$GITHUB_OUTPUT"
 
   validate:
     needs: detect
@@ -51,6 +54,28 @@ jobs:
       plugin-name: ${{ matrix.plugin.plugin-name }}
       max-skill-lines: ${{ matrix.plugin.max-skill-lines || 100 }}
       license-exceptions: ${{ matrix.plugin.license-exceptions || '' }}
+      allow-emoji-paths: ${{ matrix.plugin.allow-emoji-paths || '' }}
+
+  custom:
+    needs: detect
+    if: needs.detect.outputs.custom != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.detect.outputs.custom) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - working-directory: ${{ matrix.plugin.dir }}
+        env:
+          RUN: ${{ matrix.plugin.run }}
+        run: bash -euo pipefail -c "$RUN"
 
   test:
     runs-on: ubuntu-latest
@@ -59,7 +84,7 @@ jobs:
       - run: bash tests/release.sh
 
   release:
-    needs: [validate, test]
+    needs: [validate, custom, test]
     # validate is skipped when no plugin changed; that must not block a release.
     if: "!cancelled() && !failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"
     permissions:

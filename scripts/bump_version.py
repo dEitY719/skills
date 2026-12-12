@@ -35,4 +35,13 @@ for rel, (pattern, repl) in sites.items():
     if not count:
         sys.exit(f"FAIL  {path}: version {old} not found")
     path.write_text(text, encoding="utf-8")
+# Multi-plugin repo: the marketplace sits one level up, one entry per plugin.
+outer = root.parent / ".claude-plugin/marketplace.json"
+if outer.exists():
+    pattern = rf'("name"\s*:\s*"{re.escape(root.name)}"[^{{}}]*?"version"\s*:\s*"){re.escape(old)}"'
+    text, count = re.subn(pattern, rf'\g<1>{new}"', outer.read_text(encoding="utf-8"))
+    if not count:
+        sys.exit(f"FAIL  {outer}: {root.name} {old} not found")
+    outer.write_text(text, encoding="utf-8")
+
 print(f"ok    {root.name} {old} -> {new}")

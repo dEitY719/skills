@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/git-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # git-skills
 
 > 에이전트 스킬 마켓플레이스 repo. `git` 플러그인 하나가 아래 스킬들을 번들합니다.
@@ -13,6 +15,12 @@ Claude Code:
 
 다른 하네스(Codex / Kimi / Hermes / OpenCode / Antigravity / Gemini CLI)는 각자의
 플러그인 설치 경로를 씁니다. 매니페스트는 모두 repo 루트에 있습니다.
+
+npx skills (여러 하네스가 symlink 로 같은 스킬을 공유):
+
+```bash
+npx skills add dEitY719/git-skills
+```
 
 ## 스킬 목록
 
