@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "gh-setup-skills",
+  "description": "One-time GitHub repo initialization skills — label SSOT sync, Projects v2 kanban board, ai-metrics footer backfill, a kind-split docs/ tree, ADR records in docs/adr/, and a read-only Actions variables/secrets audit",
+  "owner": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "plugins": [
+    {
+      "name": "gh-setup",
+      "description": "Stand up a new GitHub repo in one pass: sync its labels to the standard label SSOT, create and wire the Projects v2 kanban board, scaffold the standard docs/ tree, install an ADR system in docs/adr/, and backfill the ai-metrics footer onto cards that predate automatic capture, plus a read-only audit of every Actions variable and secret the repo can see",
+      "version": "0.2.0",
+      "homepage": "https://github.com/dEitY719/gh-setup-skills",
+      "source": "./",
+      "author": {
+        "name": "dEitY719",
+        "url": "https://github.com/dEitY719"
+      }
+    }
+  ]
+}

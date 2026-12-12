@@ -1,0 +1,42 @@
+{
+  "name": "gh-setup",
+  "version": "0.2.0",
+  "description": "One-time GitHub repo initialization: label SSOT sync, Projects v2 kanban board, docs/ tree scaffold, ADR records, ai-metrics footer backfill, and an Actions variables/secrets audit.",
+  "author": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "homepage": "https://github.com/dEitY719/gh-setup-skills",
+  "repository": "https://github.com/dEitY719/gh-setup-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "github",
+    "labels",
+    "projects",
+    "bootstrap"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "GH Setup",
+    "shortDescription": "One-time GitHub repo initialization",
+    "longDescription": "gh-setup bundles six skills, five of which you run once, when a repo is new, rather than on every commit. label-bootstrap force-syncs the standard label SSOT: ten classification labels plus three alias renames, two pipeline-state labels, three automation-exclusion labels, and three machine (PC) labels, and deletes nothing unless --prune is passed. kanban-bootstrap creates the Projects v2 board, links the repo, replaces the Status options with the six-column workflow, and delegates its label step to label-bootstrap. docs-bootstrap scaffolds the eight-leaf kind-split docs/ tree with a .gitkeep per leaf and one policy README, dry-run by default. adr-bootstrap fills docs/adr/ with a rules README and template, numbers new ADRs as highest + 1, records supersession with one line in the old ADR, and audits with --check, dry-run by default. add-ai-metrics retrofits the ai-metrics footer onto Issues and PRs created before capture was automatic, idempotently and byte-identically outside the footer block. env-audit lists every Actions variable (with value) and secret (name only) a repo can see across the org, repo, and environment tiers, paginated to completion with a total_count cross-check, read-only. The GitHub-facing skills need an authenticated gh CLI; kanban-bootstrap additionally needs the project token scope.",
+    "developerName": "dEitY719",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Bootstrap this new repo's labels and kanban board.",
+      "Scaffold the standard docs tree here."
+    ],
+    "websiteURL": "https://github.com/dEitY719/gh-setup-skills",
+    "brandColor": "#2563EB",
+    "screenshots": []
+  }
+}

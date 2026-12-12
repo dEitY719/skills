@@ -1,0 +1,4 @@
+name: gh-setup
+version: 0.2.0
+description: Skills for one-time GitHub repo initialization — labels, kanban board, docs tree, ADR records, ai-metrics backfill, Actions env audit
+author: dEitY719

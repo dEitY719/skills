@@ -1,0 +1,21 @@
+{
+  "name": "gh-setup",
+  "description": "Stand up a new GitHub repo in one pass: sync its labels to the standard label SSOT, create and wire the Projects v2 kanban board, scaffold the standard docs/ tree, install an ADR system in docs/adr/, and backfill the ai-metrics footer onto cards that predate automatic capture, plus a read-only audit of every Actions variable and secret the repo can see",
+  "version": "0.2.0",
+  "author": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "homepage": "https://github.com/dEitY719/gh-setup-skills",
+  "repository": "https://github.com/dEitY719/gh-setup-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "github",
+    "labels",
+    "projects",
+    "bootstrap"
+  ]
+}
