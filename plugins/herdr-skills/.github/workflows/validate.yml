@@ -1,0 +1,24 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
+    with:
+      plugin-name: herdr
+      # skills/control/SKILL.md is split into references/*.md; the drift
+      # self-check reassembles it. See skills/control/references/upstream.md.
+      max-skill-lines: 100
+      # skills/control/ is Apache-2.0 (herdrdev/herdr); section 4(a) forbids
+      # relicensing it, so its SKILL.md is declared here while the rest of the
+      # repo is MIT. Precedent: authoring-skills skills/skill-create/.
+      license-exceptions: |
+        skills/control/SKILL.md: Apache-2.0

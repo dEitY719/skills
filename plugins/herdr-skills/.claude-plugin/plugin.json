@@ -1,0 +1,10 @@
+{
+  "name": "herdr",
+  "description": "Skills for driving Herdr (terminal multiplexer for coding agents): control panes, tabs, workspaces and agents via the herdr CLI",
+  "version": "0.1.2",
+  "author": { "name": "dEitY719", "url": "https://github.com/dEitY719" },
+  "homepage": "https://github.com/dEitY719/herdr-skills",
+  "repository": "https://github.com/dEitY719/herdr-skills",
+  "license": "MIT",
+  "keywords": ["skills", "plugin", "marketplace", "herdr"]
+}
