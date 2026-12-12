@@ -1,0 +1,62 @@
+[
+  {
+    "query": "/visuals:slides docs/roadmap.md",
+    "should_trigger": true
+  },
+  {
+    "query": "/visuals:slides docs/roadmap.md --detail",
+    "should_trigger": true
+  },
+  {
+    "query": "이 Markdown을 발표용 슬라이드로 만들어줘",
+    "should_trigger": true
+  },
+  {
+    "query": "이 문서를 스크롤형 인포그래픽으로 시각화해줘",
+    "should_trigger": false
+  },
+  {
+    "query": "이 구조를 편집 가능한 Excalidraw 다이어그램으로 그려줘",
+    "should_trigger": false
+  },
+  {
+    "query": "회의에서 넘길 발표 슬라이드로 docs/plan.md를 만들어줘",
+    "should_trigger": true
+  },
+  {
+    "query": "원문 근거를 모두 보존해서 발표 자료로 만들어줘",
+    "should_trigger": true
+  },
+  {
+    "query": "Make a presentation from this Markdown file",
+    "should_trigger": true
+  },
+  {
+    "query": "Create an infographic dashboard from this document",
+    "should_trigger": false
+  },
+  {
+    "query": "이 수치로 대시보드를 만들어줘",
+    "should_trigger": false
+  },
+  {
+    "query": "이 문서를 편집해 오탈자를 고쳐줘",
+    "should_trigger": false
+  },
+  {
+    "query": "Create an editable architecture diagram",
+    "should_trigger": false
+  },
+  {
+    "query": "Build a scrollytelling report from this Markdown",
+    "should_trigger": false
+  },
+  {
+    "query": "Generate release notes from git history",
+    "should_trigger": false
+  },
+  {
+    "query": "이 자료를 인쇄할 수 있는 발표 덱으로 바꿔줘",
+    "should_trigger": true
+  }
+]

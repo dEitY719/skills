@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation contract</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: #e5e7eb; font-family: system-ui, sans-serif; color: #17202a; }
+.deck-stage { position: absolute; width: 1280px; height: 720px; transform-origin: top left; }
+.slide { width: 1280px; height: 720px; padding: 72px 80px; background: #fff; overflow: hidden; }
+.slide[hidden] { display: none !important; }
+.slide h1, .slide h2 { font-size: 64px; line-height: 1.08; margin: 0 0 32px; }
+.slide p, .slide li, .slide td, .slide th { font-size: 26px; line-height: 1.35; }
+.deck-controls { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 8px; background: rgba(128,128,128,.22); border-radius: 8px; }
+.deck-controls button, .deck-controls select { color: inherit; font: inherit; }
+.deck-progress { width: 110px; height: 5px; background: rgba(128,128,128,.35); }
+.deck-progress span { display: block; height: 100%; background: currentColor; }
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  html, body { width: auto; height: auto; overflow: visible; }
+  .deck-stage { position: static; width: auto; height: auto; transform: none !important; }
+  .slide, .slide[hidden] { display: block !important; break-after: page; }
+  .slide:last-child { break-after: auto; }
+  .deck-controls { display: none !important; }
+}
+</style>
+</head>
+<body>
+<main class="deck-stage">
+<section class="slide" id="slide-1"><h2>Fixed canvas</h2><p>The canvas is 1280 by 720 pixels.</p><p>Evidence: the slide rule in deck-skeleton.md fixes both dimensions.</p></section>
+<section class="slide" id="slide-2"><h2>Local fonts</h2><p>The presentation uses local system fonts.</p><p>Evidence: the skeleton's body font stack starts with system-ui.</p></section>
+<section class="slide" id="slide-3"><h2>Unique slides</h2><p>Every slide has a unique ID.</p><p>Evidence: the deck verifier checks the IDs.</p></section>
+<section class="slide" id="slide-4"><h2>Next</h2><p>Right Arrow advances one slide.</p><p>Evidence: the skeleton handles ArrowRight.</p></section>
+<section class="slide" id="slide-5"><h2>Previous</h2><p>Left Arrow returns one slide.</p><p>Evidence: the skeleton handles ArrowLeft.</p></section>
+<section class="slide" id="slide-6"><h2>Contents</h2><p>The contents selector uses slide headings.</p><p>Evidence: the runtime reads each slide's first heading.</p></section>
+<section class="slide" id="slide-7"><h2>Progress</h2><p>The progress indicator reflects the current slide.</p><p>Evidence: the runtime sets its width from the slide index.</p></section>
+<section class="slide" id="slide-8"><h2>Starting slide</h2><p>A numeric URL fragment chooses the starting slide.</p><p>Evidence: the runtime reads location.hash.</p></section>
+<section class="slide" id="slide-9"><h2>Selection</h2><p>Clicking the slide body does not navigate.</p><p>Evidence: click handlers attach to the control buttons only.</p></section>
+<section class="slide" id="slide-10"><h2>Printing</h2><p>Printing displays every slide on a separate page.</p><p>Evidence: print styles reveal hidden slides and set page breaks.</p></section>
+</main>
+<nav class="deck-controls" aria-label="Presentation controls">
+  <button type="button" data-deck-prev aria-label="Previous slide">Previous</button>
+  <button type="button" data-deck-next aria-label="Next slide">Next</button>
+  <label>Contents <select data-deck-toc></select></label>
+  <span data-deck-count aria-live="polite"></span>
+  <span class="deck-progress" aria-hidden="true"><span data-deck-progress></span></span>
+</nav>
+<script>
+(function () {
+  var stage = document.querySelector('.deck-stage');
+  var slides = Array.from(document.querySelectorAll('section.slide'));
+  var prev = document.querySelector('[data-deck-prev]');
+  var next = document.querySelector('[data-deck-next]');
+  var toc = document.querySelector('[data-deck-toc]');
+  var count = document.querySelector('[data-deck-count]');
+  var progress = document.querySelector('[data-deck-progress]');
+  var index = 0;
+  if (!slides.length) return;
+  slides.forEach(function (slide, i) {
+    var option = document.createElement('option');
+    var heading = slide.querySelector('h1,h2,h3,h4,h5,h6');
+    option.value = i;
+    option.textContent = (i + 1) + '. ' + (heading ? heading.textContent : 'Slide ' + (i + 1));
+    toc.appendChild(option);
+  });
+  function show(i, updateHash) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (slide, j) { slide.hidden = j !== index; });
+    prev.disabled = index === 0;
+    next.disabled = index === slides.length - 1;
+    toc.value = String(index);
+    count.textContent = (index + 1) + ' / ' + slides.length;
+    progress.style.width = ((index + 1) / slides.length * 100) + '%';
+    if (updateHash) history.replaceState(null, '', '#' + (index + 1));
+  }
+  function fromHash() {
+    var match = location.hash.match(/^#([1-9][0-9]*)$/);
+    show(match ? Number(match[1]) - 1 : 0, false);
+  }
+  function resize() {
+    var scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = 'scale(' + scale + ')';
+    stage.style.left = ((innerWidth - 1280 * scale) / 2) + 'px';
+    stage.style.top = ((innerHeight - 720 * scale) / 2) + 'px';
+  }
+  prev.addEventListener('click', function () { show(index - 1, true); });
+  next.addEventListener('click', function () { show(index + 1, true); });
+  toc.addEventListener('change', function () { show(Number(toc.value), true); });
+  document.addEventListener('keydown', function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+    var target = index;
+    if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'PageDown') target++;
+    else if (event.key === 'ArrowLeft' || event.key === 'PageUp') target--;
+    else if (event.key === 'Home') target = 0;
+    else if (event.key === 'End') target = slides.length - 1;
+    else return;
+    event.preventDefault(); show(target, true);
+  });
+  addEventListener('hashchange', fromHash);
+  addEventListener('resize', resize);
+  fromHash(); resize();
+}());
+</script>
+</body>
+</html>

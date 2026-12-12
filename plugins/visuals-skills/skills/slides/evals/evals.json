@@ -1,0 +1,34 @@
+{
+  "skill_name": "visuals:slides",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Turn evals/files/avatar-realization-vision-and-roadmap.md into a concise presentation.",
+      "files": ["evals/files/avatar-realization-vision-and-roadmap.md"],
+      "expected_output": "A curated self-contained HTML presentation using the 1280×720 skeleton and a source-ranged outline.",
+      "expectations": [
+        "The entire source was read before the outline and every source range is within the document",
+        "The outline identifies what was cut and precedes writing",
+        "Every slide is a uniquely identified section.slide with a heading and fits a 1280×720 canvas",
+        "The output contains inline navigation, progress, contents, numeric hash navigation, and print rules",
+        "Content clicks do not navigate; arrow keys, Space, Page Up/Down, Home/End and buttons do",
+        "No external resource is required and local fonts are used",
+        "The deck passes the deck verifier and is written once without echoing HTML in chat"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/visuals:slides evals/files/visuals-skills-architecture.md --detail",
+      "files": ["evals/files/visuals-skills-architecture.md"],
+      "expected_output": "A readable presentation preserving every source fact and supporting evidence with citations and matrix data.",
+      "expectations": [
+        "Every source fact and its supporting evidence appears in the output, with a coverage audit",
+        "The deck uses as many slides as needed to preserve legibility",
+        "Paragraph-ending citations retain their text and original absolute URLs in source strips",
+        "Matrix membership is preserved and accessible; mixed-value tables remain ordinary tables",
+        "Every slide's cited source range exists in the input",
+        "The output passes the deck verifier"
+      ]
+    }
+  ]
+}

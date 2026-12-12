@@ -1,0 +1,24 @@
+{
+  "name": "visuals",
+  "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; vertical scroll-snap decks built from a Markdown file; and Excalidraw architecture and concept diagrams. Bundles the 'visualize', 'md-to-scrolldeck', and 'excalidraw-diagram' skills.",
+  "version": "0.6.3",
+  "author": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/dEitY719/visuals-skills",
+  "repository": "https://github.com/dEitY719/visuals-skills",
+  "keywords": [
+    "visualization",
+    "html",
+    "slides",
+    "dashboard",
+    "infographic",
+    "presentation",
+    "scrollytelling",
+    "excalidraw",
+    "diagram",
+    "architecture-diagram"
+  ]
+}
