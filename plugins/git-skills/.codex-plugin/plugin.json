@@ -1,0 +1,24 @@
+{
+  "name": "git",
+  "version": "0.1.1",
+  "description": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+  "author": { "name": "dEitY719", "url": "https://github.com/dEitY719" },
+  "homepage": "https://github.com/dEitY719/git-skills",
+  "repository": "https://github.com/dEitY719/git-skills",
+  "license": "MIT",
+  "keywords": ["skills", "plugin", "marketplace", "git"],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Git",
+    "shortDescription": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+    "longDescription": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+    "developerName": "dEitY719",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [],
+    "websiteURL": "https://github.com/dEitY719/git-skills",
+    "brandColor": "#2563EB",
+    "screenshots": []
+  }
+}

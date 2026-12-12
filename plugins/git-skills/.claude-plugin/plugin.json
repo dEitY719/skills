@@ -1,0 +1,10 @@
+{
+  "name": "git",
+  "description": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+  "version": "0.1.1",
+  "author": { "name": "dEitY719", "url": "https://github.com/dEitY719" },
+  "homepage": "https://github.com/dEitY719/git-skills",
+  "repository": "https://github.com/dEitY719/git-skills",
+  "license": "MIT",
+  "keywords": ["skills", "plugin", "marketplace", "git"]
+}

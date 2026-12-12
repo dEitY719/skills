@@ -1,0 +1,23 @@
+{
+    "skill_name": "sync-conflict",
+    "evals": [
+        {
+            "id": 1,
+            "prompt": "git sync 했는데 docs/guide/commands/mytool.md conflict 났어. 해결해. 그리고 git sync 명령어 완료해. 이번 충돌의 근본원인을 검토하고 개선할 부분이 있으면 신규 이슈로 등록해.",
+            "expected_output": "생성물로 분류해 gen_command_docs.sh --topic mytool --force 로 재생성, git add, git sync 재실행으로 완료, Total 라인 반복 충돌으로 판정해 예방 이슈를 알맞은 호스트에 등록하고 [OK] 리포트",
+            "files": []
+        },
+        {
+            "id": 2,
+            "prompt": "conflict 발생, 해결해. 그리고 git sync 명령어 완료해. 이건 1회성이면 이슈는 만들지 마.",
+            "expected_output": "충돌 파일 분류·해결 후 git sync 완료, 근본원인 판정에서 1회성으로 결론나면 이슈 생성 없이 skip 사유를 리포트",
+            "files": []
+        },
+        {
+            "id": 3,
+            "prompt": "다른 프로젝트에서 git sync 하는데 서로 다른 기능을 같은 파일의 같은 줄에 고친 충돌이야. 어느 쪽 살릴지 모르겠어.",
+            "expected_output": "양측 diff 요약과 함께 어느 쪽 의도인지 사용자에게 질문 (추측 금지 분류), 답을 받아 해결하고 sync 완료",
+            "files": []
+        }
+    ]
+}

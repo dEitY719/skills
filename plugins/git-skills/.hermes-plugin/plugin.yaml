@@ -1,0 +1,4 @@
+name: git
+version: 0.1.1
+description: "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue."
+author: dEitY719

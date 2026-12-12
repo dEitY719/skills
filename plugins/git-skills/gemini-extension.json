@@ -1,0 +1,6 @@
+{
+  "name": "git",
+  "description": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+  "version": "0.1.1",
+  "contextFileName": "GEMINI.md"
+}

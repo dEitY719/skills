@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "git-skills",
+  "description": "Git-level workflows that are not GitHub PRs. First skill: sync-conflict \u2014 resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+  "owner": { "name": "dEitY719", "url": "https://github.com/dEitY719" },
+  "plugins": [
+    {
+      "name": "git",
+      "description": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+      "version": "0.1.1",
+      "source": "./",
+      "homepage": "https://github.com/dEitY719/git-skills",
+      "author": { "name": "dEitY719", "url": "https://github.com/dEitY719" }
+    }
+  ]
+}

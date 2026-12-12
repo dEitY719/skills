@@ -1,0 +1,19 @@
+{
+  "name": "git",
+  "version": "0.1.1",
+  "description": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+  "author": { "name": "dEitY719", "url": "https://github.com/dEitY719" },
+  "homepage": "https://github.com/dEitY719/git-skills",
+  "license": "MIT",
+  "keywords": ["skills", "plugin", "marketplace", "git"],
+  "skills": "./skills/",
+  "skillInstructions": "Kimi Code tool mapping for git skills:\n\n- When a skill says to ask the user, or asks for confirmation before a destructive step, call Kimi Code's `AskUserQuestion` tool.\n- When a skill refers to `TodoWrite`, use Kimi Code's `TodoList` tool.\n- When a skill asks to dispatch a subagent, use Kimi Code's `Agent` tool with `subagent_type: \"coder\"` for implementation and `subagent_type: \"explore\"` for read-only exploration; never `general-purpose`.\n- Use Kimi Code's `Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob` tools by their exposed names.\n- Honour each skill's safety contract: a read-only skill must never call `Write`, `Edit`, or a mutating `Bash` command.",
+  "interface": {
+    "displayName": "Git",
+    "shortDescription": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+    "longDescription": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+    "developerName": "dEitY719",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/dEitY719/git-skills"
+  }
+}

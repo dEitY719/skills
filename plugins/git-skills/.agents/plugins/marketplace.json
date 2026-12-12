@@ -1,0 +1,12 @@
+{
+  "name": "git-skills",
+  "interface": { "displayName": "Git Skills" },
+  "plugins": [
+    {
+      "name": "git",
+      "source": { "source": "url", "url": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}
