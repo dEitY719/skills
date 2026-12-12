@@ -1,0 +1,89 @@
+[
+  {
+    "query": "방금 만든 스킬 문서가 우리 저장소 기준을 다 지키는지 항목별로 판정해줘. 경로는 skills/commit/SKILL.md 야",
+    "should_trigger": true
+  },
+  {
+    "query": "내가 쓴 SKILL.md 가 너무 길어지고 이모지도 섞인 것 같아. 전체적으로 한번 감사해줄래?",
+    "should_trigger": true
+  },
+  {
+    "query": "i just wrote a new skill and i want the full quality report on it before i open a PR",
+    "should_trigger": true
+  },
+  {
+    "query": "스킬 설명이 너무 길어서 다른 스킬들 목록까지 밀어내는 것 같은데, 이 문서 전반을 점검해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "before i ship this skill, confirm its license field matches the repo LICENSE and that no helper quietly reaches the network",
+    "should_trigger": true
+  },
+  {
+    "query": "이 스킬이 안에서 다른 스킬들을 부르는 구조인데, 하위까지 포함해서 어떤 모델 티어가 맞을지 같이 판단해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "my skill file is 180 lines and probably breaks a few of our rules — i want the rule-by-rule verdict first, don't rewrite it yet",
+    "should_trigger": true
+  },
+  {
+    "query": "/authoring:skill-check skills/visualize/SKILL.md",
+    "should_trigger": true,
+    "note": "slash-literal: update if the skill is renamed (dEitY719/dotfiles#1410)"
+  },
+  {
+    "query": "/skill-check 로 skills/create/SKILL.md 도 한번 돌려줘",
+    "should_trigger": true,
+    "note": "slash-literal: update if the skill is renamed (dEitY719/dotfiles#1410)"
+  },
+  {
+    "query": "have a look at the skill i just added under skills/ and tell me which of our conventions it fails, with concrete fixes",
+    "should_trigger": true
+  },
+  {
+    "query": "shell-common/tools/custom/demo_ux.sh 가 우리 저장소 스타일에 맞는지 항목별로 판정해줘",
+    "should_trigger": false,
+    "note": "cross-pair: should_trigger:true for authoring:sh-check"
+  },
+  {
+    "query": "방금 만든 배포 스크립트가 zsh 에서도 안전한지, 출력이 raw echo 대신 ux 함수를 쓰는지 한번에 봐줘",
+    "should_trigger": false,
+    "note": "cross-pair: should_trigger:true for authoring:sh-check"
+  },
+  {
+    "query": "this file gets sourced from my rc — does it have the right guard so it stays silent in a non-interactive shell, and what else is off?",
+    "should_trigger": false,
+    "note": "cross-pair: should_trigger:true for authoring:sh-check"
+  },
+  {
+    "query": "install.sh 에 인자 검증이랑 --help 처리가 제대로 들어갔는지 확인하고 부족한 부분 알려줘",
+    "should_trigger": false,
+    "note": "cross-pair: should_trigger:true for authoring:sh-check"
+  },
+  {
+    "query": "스크립트 하나 손봤는데 우리 기준 몇 개나 통과하는지 점수로 알려줘",
+    "should_trigger": false,
+    "note": "cross-pair: should_trigger:true for authoring:sh-check"
+  },
+  {
+    "query": "루트 CLAUDE.md 에 낡은 규칙이 쌓여서 정리해야 할 것 같아. 점검해서 방향 잡아줘",
+    "should_trigger": false
+  },
+  {
+    "query": "this SKILL.md is 210 lines — pull the detail out into references/ and get it under 100",
+    "should_trigger": false
+  },
+  {
+    "query": "이 스킬 description 을 트리거 정확도 올라가게 다시 써줘",
+    "should_trigger": false
+  },
+  {
+    "query": "check my claude-plugin marketplace repo — is the directory layout the standard one?",
+    "should_trigger": false
+  },
+  {
+    "query": "우리 하네스 전체(설정, 훅, MCP 서버)를 감사해서 낡은 규칙이랑 과도한 권한 찾아줘",
+    "should_trigger": false
+  }
+]

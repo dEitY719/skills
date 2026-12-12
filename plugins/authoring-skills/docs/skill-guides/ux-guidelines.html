@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ux-guidelines — 스킬 설명서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ===== THEMES (class-based only) ===== */
+  html.theme-light {
+    --bg: #fbfbfd;
+    --surface: #ffffff;
+    --surface-hover: #f4f5f8;
+    --text: #16181d;
+    --muted: #5c6370;
+    --accent: #2f6feb;
+    --accent-secondary: #6b4ee6;
+    --border: #e3e6ec;
+    --ok: #1a7f4b;
+    --warn: #b0740a;
+    --fail: #b3261e;
+    --text-secondary: #5c6370;
+    --positive: #1a7f4b;
+    --negative: #b3261e;
+    --warning: #b0740a;
+    --code-bg: #f6f7f9;
+    --shadow: 0 1px 2px rgba(16,18,24,.04), 0 8px 24px rgba(16,18,24,.05);
+  }
+  html.theme-dark {
+    --bg: #14161a;
+    --surface: #1b1e24;
+    --surface-hover: #23272f;
+    --text: #e9ebf0;
+    --muted: #9aa1ad;
+    --accent: #6c9dfb;
+    --accent-secondary: #a58cff;
+    --border: #2c313a;
+    --ok: #4bb47e;
+    --warn: #dfa63a;
+    --fail: #e0705f;
+    --text-secondary: #9aa1ad;
+    --positive: #4bb47e;
+    --negative: #e0705f;
+    --warning: #dfa63a;
+    --code-bg: #12141a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.28);
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.75;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s ease, color .25s ease;
+    scrollbar-gutter: stable;
+  }
+  h1, h2, h3, h4 { color: var(--text); letter-spacing: -0.025em; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: 3rem; font-weight: 800; }
+  h2 { font-size: 2rem; font-weight: 700; }
+  h3 { font-size: 1.5rem; font-weight: 600; }
+  h4 { font-size: 1.0625rem; font-weight: 600; }
+  p, li, td, th, span, label, dd, dt { color: var(--text); font-weight: 400; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .text-secondary, .muted { color: var(--text-secondary); }
+
+  code, pre, .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .875em;
+  }
+  code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: .1em .38em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  pre code { background: none; border: 0; padding: 0; white-space: pre; font-size: .875rem; }
+
+  /* ===== LAYOUT ===== */
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  main { padding-bottom: 96px; }
+  section { margin-top: 64px; }
+  section > h2 { margin-bottom: 8px; }
+  section > .lede { color: var(--text-secondary); margin-bottom: 24px; }
+
+  /* ===== HEADER ===== */
+  .page-header { padding: 88px 0 8px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: .8125rem; font-weight: 700; letter-spacing: .02em;
+    line-height: 1.6;
+  }
+  .page-header .badge { margin-bottom: 18px; }
+  .page-header .summary {
+    margin-top: 16px; font-size: 1.125rem; color: var(--text-secondary); max-width: 62ch;
+  }
+  .rule { height: 1px; background: var(--border); margin-top: 40px; border: 0; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s ease;
+  }
+  .card:hover { box-shadow: 0 0 0 1px var(--border), 0 10px 26px rgba(16,18,24,.09); }
+  .card + .card { margin-top: 18px; }
+  .card h3, .card h4 { margin-bottom: 10px; }
+  .card p + p { margin-top: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+
+  .card.accent-left { border-left: 3px solid var(--accent); }
+  .card.warn-left { border-left: 3px solid var(--warn); }
+  .card.ok-left { border-left: 3px solid var(--ok); }
+
+  /* ===== CALLOUT ===== */
+  .callout {
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .callout .ico { flex: 0 0 auto; color: var(--accent); margin-top: 3px; }
+  .callout strong { font-weight: 700; }
+
+  /* ===== LISTS ===== */
+  ul.ticks { list-style: none; }
+  ul.ticks li { position: relative; padding-left: 26px; margin-top: 8px; }
+  ul.ticks li::before {
+    content: "✓"; position: absolute; left: 0; top: 0;
+    color: var(--ok); font-weight: 700;
+  }
+  ul.crosses { list-style: none; }
+  ul.crosses li { position: relative; padding-left: 26px; margin-top: 8px; }
+  ul.crosses li::before {
+    content: "✗"; position: absolute; left: 0; top: 0;
+    color: var(--fail); font-weight: 700;
+  }
+  ul.dots { list-style: none; }
+  ul.dots li { position: relative; padding-left: 20px; margin-top: 10px; }
+  ul.dots li::before {
+    content: "·"; position: absolute; left: 4px; top: -2px;
+    color: var(--muted); font-weight: 700; font-size: 1.3em;
+  }
+
+  ol.steps { list-style: none; counter-reset: st; }
+  ol.steps li {
+    counter-increment: st; position: relative;
+    padding-left: 46px; margin-top: 14px;
+  }
+  ol.steps li::before {
+    content: counter(st);
+    position: absolute; left: 0; top: 2px;
+    width: 28px; height: 28px; border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8125rem; font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* ===== TABLE ===== */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .9375rem; }
+  th, td { text-align: left; padding: 13px 18px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.6; }
+  thead th {
+    background: var(--surface-hover);
+    color: var(--text-secondary);
+    font-weight: 600; font-size: .8125rem;
+    letter-spacing: .04em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-hover); }
+  td.mono-cell code { white-space: pre-wrap; word-break: break-word; }
+
+  .arrow { color: var(--muted); }
+
+  /* ===== MODE BLOCK ===== */
+  .mode-tag {
+    display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .75rem; font-weight: 700; letter-spacing: .06em;
+    padding: 2px 9px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .mode-tag.write { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .mode-tag.read  { background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--text-secondary); }
+
+  /* ===== FOOTER NAV ===== */
+  .footer-nav { margin-top: 80px; border-top: 1px solid var(--border); padding-top: 28px; }
+  .nav-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 18px;
+    color: var(--text); font-weight: 600;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s ease, border-color .2s ease;
+  }
+  .nav-link:hover { text-decoration: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 20px rgba(16,18,24,.08); }
+  .nav-link .arrow { color: var(--accent); }
+  .footer-meta { margin-top: 22px; font-size: .8125rem; color: var(--text-secondary); }
+
+  /* ===== MENU ===== */
+  .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+  .viz-menu-toggle {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow); transition: background .2s;
+  }
+  .viz-menu-toggle:hover { background: var(--surface-hover); }
+  .viz-menu-dropdown {
+    position: absolute; top: 52px; right: 0; min-width: 190px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px; box-shadow: var(--shadow);
+    opacity: 0; visibility: hidden; transform: translateY(-8px);
+    transition: opacity .2s, visibility .2s, transform .2s;
+  }
+  .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+  .viz-menu-dropdown button {
+    width: 100%; padding: 10px 12px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--text); font-size: .875rem;
+    font-family: inherit; cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 10px; transition: background .15s;
+  }
+  .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+  .viz-menu-dropdown button svg { flex: 0 0 auto; color: var(--text-secondary); }
+  html.theme-light .icon-when-dark { display: none; }
+  html.theme-dark  .icon-when-light { display: none; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .animate { animation: fadeInUp .55s ease-out both; }
+  .animate.delay-1 { animation-delay: .08s; }
+  .animate.delay-2 { animation-delay: .16s; }
+  .animate.delay-3 { animation-delay: .24s; }
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .5s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .wrap { padding: 0 18px; }
+    h1 { font-size: 2.125rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+    .page-header { padding-top: 68px; }
+    section { margin-top: 48px; }
+    .card { padding: 20px; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .viz-menu { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .card, .table-scroll, .callout { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+  @page { margin: 1in; }
+
+  .skip-to-content {
+    position: absolute; top: -60px; left: 6px; background: var(--accent);
+    color: #fff; padding: 8px 14px; border-radius: 6px; z-index: 10000;
+  }
+  .skip-to-content:focus { top: 6px; }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-to-content">본문으로 건너뛰기</a>
+
+<div class="viz-menu">
+  <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="메뉴 열기" aria-haspopup="true" aria-expanded="false" id="menuToggle">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+    </svg>
+  </button>
+  <div class="viz-menu-dropdown" id="vizMenuDropdown" role="menu">
+    <button onclick="cycleTheme()" role="menuitem" aria-label="테마 전환">
+      <svg class="icon-when-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg class="icon-when-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+      <span id="themeLabel">다크 모드</span>
+    </button>
+    <button onclick="window.print()" role="menuitem" aria-label="인쇄 또는 PDF 저장">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      <span>인쇄 / PDF</span>
+    </button>
+  </div>
+</div>
+
+<main id="main-content" role="main">
+<div class="wrap">
+
+  <header class="page-header animate">
+    <span class="badge">쓰기</span>
+    <h1>ux-guidelines</h1>
+    <p class="summary">
+      셸 스크립트의 사용자 대면 출력을 감사하는 게 아니라 <strong>직접 고칩니다</strong>.
+      raw <code>echo</code>/<code>printf</code>/ANSI 이스케이프를 semantic <code>ux_lib</code>
+      호출로 치환한 <strong>재작성된 셸 스크립트</strong>가 산출물입니다.
+    </p>
+    <hr class="rule">
+  </header>
+
+  <section class="animate delay-1">
+    <h2>한 줄 요약</h2>
+    <p class="lede">규칙의 SSOT 와 그 실행자</p>
+    <div class="callout">
+      <span class="ico" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>
+        </svg>
+      </span>
+      <div>
+        <p>
+          규칙의 SSOT 는 <code>shell-common/tools/ux_lib/UX_GUIDELINES.md</code>,
+          이 스킬은 <strong>그 규칙의 실행자</strong>입니다.
+        </p>
+        <p class="text-secondary">
+          <code>ux_header</code> · <code>ux_section</code> · <code>ux_bullet</code> 같은
+          semantic 호출로 표현 계층을 바꿉니다 — 동작은 그대로입니다.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>언제 쓰고 언제 안 쓰는가</h2>
+    <p class="lede">대상 파일과 목적이 경계를 결정합니다.</p>
+
+    <div class="card ok-left">
+      <h3>쓸 때</h3>
+      <ul class="ticks">
+        <li><code>*_help()</code> 같은 help 함수를 <code>cat &lt;&lt;EOF</code> 덩어리에서 <code>ux_*</code> 호출로 옮길 때</li>
+        <li>진단 스크립트의 성공/경고/실패 메시지를 semantic 함수로 정리할 때</li>
+        <li><code>/authoring:sh-check</code> 의 Check 7(UX Lib Usage)이 FAIL 로 지적한 파일을 실제로 고칠 때</li>
+        <li><code>shell-common/**/*.sh</code> 전체를 UX 위반 관점으로 훑어 리뷰 문서를 낼 때 (Mode B)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>쓰지 않을 때</h3>
+      <p class="text-secondary" style="margin-bottom:16px;">대상 파일이나 목적이 다르면 형제 스킬로 보냅니다.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>상황</th><th>담당</th><th>비고</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>*.sh</code> 를 <strong>판정만</strong> 하고 싶을 때</td>
+              <td class="mono-cell"><code>/authoring:sh-check</code></td>
+              <td>읽기 전용 10개 기준 감사. 이 스킬은 그 진단의 치료 쪽</td>
+            </tr>
+            <tr>
+              <td><code>SKILL.md</code> 구조 · 설명 예산 점검</td>
+              <td class="mono-cell"><code>/authoring:skill-check</code></td>
+              <td>셸이 아니라 스킬 문서</td>
+            </tr>
+            <tr>
+              <td><code>SKILL.md</code> 100줄 초과 축소</td>
+              <td class="mono-cell"><code>/authoring:skill-refactor</code></td>
+              <td>마크다운 리팩터링</td>
+            </tr>
+            <tr>
+              <td><code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>GEMINI.md</code></td>
+              <td class="mono-cell"><code>/harness:ai-context</code></td>
+              <td>AI 컨텍스트 문서 전용</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card accent-left">
+      <p>
+        핵심 경계는 첫 줄입니다. <code>sh-check</code> 는 raw <code>echo</code> 를
+        <strong>지적</strong>하고 <code>ux-guidelines</code> 는 그 지적을
+        <strong>코드로 반영</strong>합니다 <span class="arrow">—</span>
+        진단 <span class="arrow">→</span> 치료 순서가 정상 흐름입니다.
+      </p>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>호출 형식과 인자/옵션</h2>
+    <p class="lede"><code>references/help.md</code> 가 인자의 SSOT 이며 문서화된 것은 이게 전부입니다.</p>
+
+<pre><code>/authoring:ux-guidelines [target]
+/authoring:ux-guidelines help</code></pre>
+
+    <div class="table-scroll" style="margin-top:18px;">
+      <table>
+        <thead><tr><th>인자/옵션</th><th>의미</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono-cell"><code>[target]</code></td>
+            <td><code>UX_GUIDELINES.md</code> 기준에 맞출 함수 · 모듈 · glob. 생략하면 <strong>되묻습니다</strong></td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>help</code></td>
+            <td><code>references/help.md</code> 를 그대로 출력하고 중단. 파일을 읽지도 쓰지도 않음</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin-top:18px;" class="text-secondary">
+      <code>--fix</code> · <code>--apply</code> · <code>--dry-run</code> 같은 플래그는 없습니다.
+      Mode A 는 기본이 쓰기, Mode B 는 읽기입니다.
+    </p>
+
+    <div class="grid-2" style="margin-top:24px;">
+      <article class="card accent-left">
+        <span class="mode-tag write">MODE A · 쓰기</span>
+        <h3>개별 함수 리팩터링</h3>
+        <p>함수/모듈 하나가 대상이고 <strong>그 파일을 편집합니다</strong>.
+        <code>references/refactoring-playbook.md</code> 를 읽고 수행하며,
+        <strong>첫 실패에서 멈추고 보고</strong>합니다.</p>
+      </article>
+      <article class="card">
+        <span class="mode-tag read">MODE B · 읽기</span>
+        <h3>일괄 준수 점검</h3>
+        <p><code>shell-common/**/*.sh</code> 전체가 대상. 코드를 고치지 않고
+        <code>docs/abc-review-C.md</code>(Claude) / <code>-CX.md</code>(ChatGPT) /
+        <code>-G.md</code>(Gemini) 중 요청된 경로에 <code>high</code>/<code>medium</code>/<code>low</code>
+        심각도별 리뷰 문서를 씁니다.</p>
+        <p>감사 모드이므로 <strong>첫 위반에서 멈추지 않고 전부</strong> 보고합니다 —
+        <code>references/bulk-review-workflow.md</code> 참고.</p>
+      </article>
+    </div>
+
+    <div class="card warn-left" style="margin-top:18px;">
+      <p>편집 전에 두 모드 중 하나를 <strong>명시적으로 고르는 것</strong>이 SKILL.md 의 첫 요구사항입니다.</p>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>동작 단계 요약 (Mode A)</h2>
+    <p class="lede">읽기 → 매핑 → 치환 → 검증 → 보고</p>
+    <div class="card">
+      <ol class="steps">
+        <li>대상 모듈을 읽고 하드코딩된 출력 패턴을 찾습니다 <span class="arrow">—</span> <code>cat &lt;&lt;EOF</code>, ANSI 코드, raw 상태 문자열.</li>
+        <li>섹션 맵을 만듭니다 <span class="arrow">—</span> header / 그룹된 커맨드 / 절차 / 경고 / 팁.</li>
+        <li>승인된 조건부 패턴으로 <code>ux_lib</code> 로딩을 보장합니다.</li>
+        <li>하드코딩 출력을 semantic 함수로 치환합니다. <strong>동작은 그대로 두고 표현만</strong> 바꿉니다.</li>
+        <li>bash 와 zsh 양쪽에서 검증하고 help 함수를 직접 호출해 봅니다.</li>
+        <li>파일 경로 · 주요 치환 · 검증 결과를 보고합니다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>매핑 표</h2>
+    <p class="lede">
+      raw 패턴 <span class="arrow">→</span> <code>ux_lib</code> 호출.
+      <code>references/ux-foundation.md</code> 의 색 의미론과 함수 선택 규칙에서 나온 대응입니다.
+      함수명은 <code>shell-common/tools/ux_lib/ux_lib.sh</code> 의 실제 정의(총 28개)와 대조했습니다.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>raw 패턴</th><th>치환</th><th>근거</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono-cell"><code>cat &lt;&lt;EOF</code> help 블록</td>
+            <td class="mono-cell"><code>ux_header</code> + <code>ux_section</code> + <code>ux_bullet</code></td>
+            <td>하드코딩 help 블록은 high 심각도 위반</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "=== Title ==="</code> / 수동 밑줄</td>
+            <td class="mono-cell"><code>ux_header</code> (제목), <code>ux_section</code> (구획)</td>
+            <td>Primary <span class="arrow">—</span> header/section framing</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo -e "${COLOR_RED}Error${COLOR_RESET}"</code></td>
+            <td class="mono-cell"><code>ux_error</code></td>
+            <td>ANSI 직접 사용 금지. <code>ux_error</code> 는 stderr 로 나감</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "Warning: ..."</code></td>
+            <td class="mono-cell"><code>ux_warning</code></td>
+            <td>Warning <span class="arrow">—</span> 주의 · 확인 지점</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "Done"</code> / <code>echo "OK"</code></td>
+            <td class="mono-cell"><code>ux_success</code></td>
+            <td>비-semantic 메시지 금지</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "Note: ..."</code> / 안내 문구</td>
+            <td class="mono-cell"><code>ux_info</code></td>
+            <td>Info <span class="arrow">—</span> 비긴급 안내</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "  - item"</code> 짧은 커맨드 참조</td>
+            <td class="mono-cell"><code>ux_bullet</code> (하위 항목은 <code>ux_bullet_sub</code>)</td>
+            <td>짧은 커맨드 참조는 bullet</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "1. step"</code> 순서 있는 절차</td>
+            <td class="mono-cell"><code>ux_numbered "1" "..."</code></td>
+            <td>순서 절차는 numbered</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>printf "%-20s %s\n"</code> 고정 열</td>
+            <td class="mono-cell"><code>ux_table_header</code> / <code>ux_table_row</code></td>
+            <td>열이 안정적이면 table</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>echo "-----"</code> 구분선</td>
+            <td class="mono-cell"><code>ux_divider</code> / <code>ux_divider_thick</code></td>
+            <td>Muted <span class="arrow">—</span> 구분선</td>
+          </tr>
+          <tr>
+            <td class="mono-cell"><code>read -p "..."</code> 확인 프롬프트</td>
+            <td class="mono-cell"><code>ux_confirm</code> / <code>ux_input</code> / <code>ux_menu</code></td>
+            <td>위험 작업은 명시적 확인</td>
+          </tr>
+          <tr>
+            <td>논리 블록 사이 빈 줄</td>
+            <td class="mono-cell"><code>echo ""</code> 유지</td>
+            <td>시각적 간격은 raw <code>echo ""</code> 허용</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card warn-left" style="margin-top:18px;">
+      <p>
+        <code>ux_step</code> · <code>ux_usage</code> · <code>ux_require</code> · <code>ux_spinner</code>
+        처럼 실제 라이브러리에는 있지만 <code>references/ux-foundation.md</code> 카탈로그에는 빠진
+        함수가 있습니다. 카탈로그 대신 대상 환경의 <code>ux_lib.sh</code> 를
+        <strong>직접 grep 해 존재를 확인</strong>하십시오.
+      </p>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <h2>주의사항 / 제약</h2>
+    <p class="lede">쓰기 스킬이 남기는 회귀를 막는 규칙들</p>
+
+    <article class="card accent-left">
+      <h4>이 스킬은 파일을 씁니다</h4>
+      <p><code>sh-check</code>/<code>skill-check</code> 와 달리 읽기 전용 계약이 아닙니다.
+      Mode A 는 대상 스크립트를 직접 편집하고, Mode B 는 리뷰 문서를 만듭니다.
+      커밋은 명시적으로 요청받았을 때만 합니다.</p>
+    </article>
+
+    <article class="card">
+      <h4><code>ux_lib</code> 가 로드돼 있어야 합니다</h4>
+      <p>playbook 의 승인된 조건부 로딩 패턴은 <code>declare -f</code> / <code>source</code> 를 쓰는
+      <strong>bash 문법</strong>입니다. 대상이 <code>#!/bin/sh</code> 면
+      <code>command -v ux_header</code> / <code>.</code> 로 바꿔야 합니다.</p>
+    </article>
+
+    <article class="card">
+      <h4><code>set -eu</code> 스크립트는 로딩 구간을 감싸야 합니다</h4>
+      <p><code>ux_lib.sh</code> 는 셸 판별에 <code>$BASH_VERSION</code> / <code>$ZSH_VERSION</code> 을
+      미설정 상태로 읽으므로 <code>set -u</code> 아래에서 source 하면 그 자리에서 죽습니다.
+      로딩 구간만 <code>set +u</code> / <code>set -u</code> 로 감싸십시오.</p>
+    </article>
+
+    <article class="card">
+      <h4>없는 경로에 <code>.</code> 을 걸지 마십시오</h4>
+      <p>dash 는 <code>|| true</code> 를 무시하고 셸을 종료합니다. source 전에
+      <code>[ -r "$path" ]</code> 로 존재를 확인하고, <code>ux_lib</code> 가 없을 수 있는 환경이면
+      최소 폴백 정의를 함께 두어 동작을 보존하십시오.</p>
+    </article>
+
+    <article class="card">
+      <h4>리팩터링 후 반드시 구문 검사</h4>
+      <p><code>bash -n</code>, <code>zsh -n</code>(POSIX 대상이면 <code>dash -n</code>) 을 돌리고,
+      가능하면 실제로 실행해 종료 코드와 stdout/stderr 분리가 리팩터링 전과 같은지 대조하십시오.
+      <code>ux_error</code> 는 stderr, <code>ux_warning</code>/<code>ux_success</code> 는 stdout 입니다.</p>
+    </article>
+
+    <article class="card">
+      <h4>호출부에 이모지를 새로 넣지 마십시오</h4>
+      <p><code>ux_success</code> 계열이 런타임에 글리프를 찍는 것은 라이브러리 내부 구현이고,
+      규칙은 호출부에 적용됩니다.</p>
+    </article>
+
+    <article class="card warn-left">
+      <h4>동작 변경 금지가 기본값</h4>
+      <p>표현만 바꿉니다. 종료 코드, stderr 라우팅, 출력의 기계 파싱 가능성(CI 가 grep 하는 줄 등)이
+      바뀌면 리팩터링이 아니라 <strong>회귀</strong>입니다.</p>
+    </article>
+  </section>
+
+  <nav class="footer-nav" aria-label="관련 문서">
+    <a class="nav-link" href="../skill-output/ux-guidelines-usage.html">
+      <span>사용 결과 보기</span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <p class="footer-meta">authoring 플러그인 · ux-guidelines 스킬 설명서</p>
+  </nav>
+
+</div>
+</main>
+
+<script>
+  var menuToggleEl = document.getElementById('menuToggle');
+
+  function toggleMenu() {
+    var d = document.getElementById('vizMenuDropdown');
+    if (!d) return;
+    var open = d.classList.toggle('open');
+    if (menuToggleEl) menuToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function closeMenu() {
+    var d = document.getElementById('vizMenuDropdown');
+    if (d) d.classList.remove('open');
+    if (menuToggleEl) menuToggleEl.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.viz-menu')) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  var currentTheme = localStorage.getItem('viz-theme') || 'light';
+  function applyTheme(t) {
+    document.documentElement.className = 'theme-' + t;
+    var label = document.getElementById('themeLabel');
+    if (label) label.textContent = (t === 'dark') ? '라이트 모드' : '다크 모드';
+    try { localStorage.setItem('viz-theme', t); } catch (err) {}
+    currentTheme = t;
+  }
+  function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+  applyTheme(currentTheme);
+
+  document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('reveal'); });
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
+</script>
+</body>
+</html>
