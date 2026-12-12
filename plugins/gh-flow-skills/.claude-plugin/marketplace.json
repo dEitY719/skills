@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "gh-flow-skills",
+  "description": "One-shot issue-to-PR composition skills — chain the atomic GitHub skills into a single run",
+  "owner": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "plugins": [
+    {
+      "name": "gh-flow",
+      "description": "Carry a GitHub issue all the way to a reviewed PR in one run. Four skills: the ordinary path from an issue number; autopilot, from an approved spec; dependency waves that run a set of issues (by default the whole open backlog) in parallel worktrees with a live-verify barrier between waves; and a single-issue wave that merges one issue and then only its marked descendants, verified from a fresh clone.",
+      "homepage": "https://github.com/dEitY719/gh-flow-skills",
+      "version": "0.3.3",
+      "source": "./",
+      "author": {
+        "name": "dEitY719",
+        "url": "https://github.com/dEitY719"
+      }
+    }
+  ]
+}
