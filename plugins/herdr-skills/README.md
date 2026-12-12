@@ -16,6 +16,12 @@ Claude Code:
 다른 하네스(Codex / Kimi / Hermes / OpenCode / Antigravity / Gemini CLI)는 각자의
 플러그인 설치 경로를 씁니다. 매니페스트는 모두 repo 루트에 있습니다.
 
+npx skills (여러 하네스가 symlink 로 같은 스킬을 공유):
+
+```bash
+npx skills add dEitY719/herdr-skills
+```
+
 ## 스킬 목록
 
 | 스킬 | 설명 | 가이드 / 사용 예시 |
