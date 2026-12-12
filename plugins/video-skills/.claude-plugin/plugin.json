@@ -1,0 +1,20 @@
+{
+  "name": "video",
+  "description": "Recipe-driven HyperFrames motion graphics. One skill, hf-motion, scaffolds a parameterized project from a named recipe (intro-kinetic: a 15 s kinetic-typography self-introduction), fills it from key=value parameters, lints, checks, snapshots and renders it through the official hyperframes plugin. Same skeleton, swap the content.",
+  "version": "0.3.4",
+  "author": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "homepage": "https://github.com/dEitY719/video-skills",
+  "repository": "https://github.com/dEitY719/video-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "video",
+    "hyperframes",
+    "motion-graphics"
+  ]
+}
