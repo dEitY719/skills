@@ -1,0 +1,20 @@
+{
+  "name": "packaging-skills",
+  "version": "0.1.13",
+  "description": "Skills for creating, mirroring, renaming, auditing, and refactoring agent skill marketplace repos",
+  "type": "module",
+  "main": ".opencode/plugins/packaging.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dEitY719/packaging-skills.git"
+  },
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "packaging",
+    "scaffolding",
+    "refactoring"
+  ]
+}

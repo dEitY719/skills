@@ -1,0 +1,84 @@
+[
+  {
+    "query": "/packaging:structure-refactor ~/repos/claude-plugin-gh --apply",
+    "should_trigger": true,
+    "note": "slash-literal: update if the skill is renamed (dEitY719/dotfiles#1410)"
+  },
+  {
+    "query": "/packaging:structure-refactor 로 일단 뭐가 바뀌는지만 먼저 보여줘",
+    "should_trigger": true,
+    "note": "slash-literal: update if the skill is renamed (dEitY719/dotfiles#1410)"
+  },
+  {
+    "query": "우리 팀 플러그인 마켓플레이스 레포가 skills 폴더는 루트에도 있고 plugins/ 밑에도 하나 더 있어서 뒤죽박죽이야. 정해진 자리로 옮겨줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "플러그인 설치는 되는데 로드가 안 돼. plugin.json 에 우리가 임의로 넣은 키가 몇 개 있는 것 같은데, 백업 남기고 정리해줄래?",
+    "should_trigger": true
+  },
+  {
+    "query": "매니페스트에 source 항목이 빠져서 플러그인이 안 잡히는 것 같아. 규격대로 채워줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "구조 점검은 아까 돌렸고 M3, M7 위반이 나왔어. 이제 실제로 고치는 단계로 가자.",
+    "should_trigger": true
+  },
+  {
+    "query": "our marketplace repo keeps its skills in the wrong folders. move them into the canonical spots, and use git mv so the history follows.",
+    "should_trigger": true
+  },
+  {
+    "query": "git 으로 관리되지 않는 플러그인 폴더인데도 표준 배치로 정리가 되나? 가능하면 그대로 진행해줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "do the recommended-scope cleanup as well this time, not just the mandatory items - the placeholder stubs and the readme link backfill",
+    "should_trigger": true
+  },
+  {
+    "query": "this repo only ever holds one plugin but the tooling keeps treating it like a multi-plugin repo. reshape it for the single-plugin layout.",
+    "should_trigger": true
+  },
+  {
+    "query": "플러그인 레포 구조가 규격에 맞는지 보고서만 받고 싶어. 파일은 하나도 건드리지 마.",
+    "should_trigger": false
+  },
+  {
+    "query": "이 플러그인 레포 이름을 팀 컨벤션에 맞게 바꾸고, 하드코딩된 참조도 전부 갱신해줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "스킬 여섯 개를 묶어서 새 플러그인 레포를 처음부터 하나 만들어줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "audit this SKILL.md against the structure and context-budget checks",
+    "should_trigger": false
+  },
+  {
+    "query": "SKILL.md 가 180줄이나 돼. references/ 로 빼서 100줄 밑으로 줄여줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "our AGENTS.md drifted from CLAUDE.md and half of it is duplicated. clean that up.",
+    "should_trigger": false
+  },
+  {
+    "query": "설치해둔 플러그인들 한국어 가이드 문서 만들고 인덱스도 갱신해줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "check install.sh against the shell script quality bar",
+    "should_trigger": false
+  },
+  {
+    "query": "빈 레포에 docs 트리 골격만 스캐폴딩해줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "manage my dotfiles config files through symlinks instead of copies",
+    "should_trigger": false
+  }
+]
