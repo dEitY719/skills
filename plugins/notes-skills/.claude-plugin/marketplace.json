@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "notes-skills",
+  "description": "Repo-documentation skills — root-cause analyses, reusable-pattern learnings, release notes, daily task logs, debugging blog posts",
+  "owner": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "plugins": [
+    {
+      "name": "notes",
+      "description": "Turn finished work into written documents: root-cause analyses, reusable-pattern learnings, release notes, daily task logs, and narrative debugging blog posts",
+      "version": "0.1.3",
+      "homepage": "https://github.com/dEitY719/notes-skills",
+      "source": "./",
+      "author": {
+        "name": "dEitY719",
+        "url": "https://github.com/dEitY719"
+      }
+    }
+  ]
+}
