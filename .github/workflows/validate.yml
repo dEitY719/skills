@@ -35,12 +35,6 @@ jobs:
             cfg=".github/plugins/$name.json"
             [ -f "$cfg" ] || { echo "::error::missing $cfg"; exit 1; }
             list=$(jq -c --arg d "plugins/$name" --slurpfile c "$cfg" '. + [$c[0] + {dir: $d}]' <<<"$list")
-            # D-7: warn, do not block.
-            if [ "$all" = 0 ] && git cat-file -e "$BASE:$dir.claude-plugin/plugin.json" 2>/dev/null; then
-              old=$(git show "$BASE:$dir.claude-plugin/plugin.json" | jq -r .version)
-              new=$(jq -r .version "$dir.claude-plugin/plugin.json")
-              [ "$old" != "$new" ] || echo "::warning::$name changed but its version is still $new"
-            fi
           done
           echo "matrix=$list" >>"$GITHUB_OUTPUT"
 
@@ -57,3 +51,18 @@ jobs:
       plugin-name: ${{ matrix.plugin.plugin-name }}
       max-skill-lines: ${{ matrix.plugin.max-skill-lines || 100 }}
       license-exceptions: ${{ matrix.plugin.license-exceptions || '' }}
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/release.sh
+
+  release:
+    needs: [validate, test]
+    # validate is skipped when no plugin changed; that must not block a release.
+    if: "!cancelled() && !failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    secrets: inherit

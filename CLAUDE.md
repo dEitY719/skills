@@ -9,8 +9,8 @@ Development monorepo for the *-skills plugin repos. Issues and PRs go here.
 
 ## Release
 
-- `split-push.yml` pushes changed history to each mirror in the repo variable `MIRROR_ALLOWLIST`. Never force-push a mirror.
+- After validation on `main`, `scripts/release.sh` publishes each mirror in the repo variable `MIRROR_ALLOWLIST`. Never force-push a mirror.
 - A non-fast-forward failure means someone committed to the mirror: bring that commit into `plugins/<repo>/` here, then re-run.
-- Bump the plugin version in every manifest when shipped content changes. Claude Code does not update on an unchanged version.
+- Versions are per plugin. When `skills/`, `lib/`, `hooks/`, `commands/` or `agents/` differ from the mirror, the release patch-bumps that plugin; bump by hand only for minor or major.
 - Never hardcode a git host or owner in scripts or workflows.
 - No emojis. Do not commit secrets.

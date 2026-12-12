@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Usage: release.sh <mirror-base-url> <plugin-repo>...
+# For each plugins/<repo>: patch-bump when its shipped content differs from the
+# published mirror at the same version, then split-push to <base>/<repo>.git,
+# never forced. Compares against the mirror, not the push range, so a failed or
+# skipped run is picked up by the next one. git auth is the caller's job.
+set -euo pipefail
+
+base=$1
+shift
+shipped=(skills/ lib/ hooks/ commands/ agents/)
+
+for name; do
+    if ! git fetch -q "$base/$name.git" main; then
+        echo "::error::cannot fetch mirror $name"
+        exit 1
+    fi
+    dir=plugins/$name
+    git diff --quiet FETCH_HEAD "HEAD:$dir" -- "${shipped[@]}" && continue
+    old=$(git show FETCH_HEAD:.claude-plugin/plugin.json | jq -r .version)
+    [ "$old" = "$(jq -r .version "$dir/.claude-plugin/plugin.json")" ] || continue
+    python3 -I "$(dirname "$0")/bump_version.py" "$dir"
+done
+
+if ! git diff --quiet; then
+    git -c user.name='github-actions[bot]' \
+        -c user.email='41898583+github-actions[bot]@users.noreply.github.com' \
+        commit -qam 'chore(release): bump plugin versions'
+    # main moved: the run for the newer commit releases instead.
+    git push -q origin HEAD:main || { echo "::notice::main moved; skipping release"; exit 0; }
+fi
+
+fail=0
+for name; do
+    sha=$(git subtree split -q --prefix="plugins/$name")
+    git push "$base/$name.git" "$sha:refs/heads/main" || fail=1
+done
+exit "$fail"

@@ -1,0 +1,44 @@
+name: release
+
+# Called by validate.yml after validation passes on main. The allowlist is the
+# repo variable MIRROR_ALLOWLIST (space-separated repo names); unset means
+# nothing is released.
+
+on:
+  workflow_call:
+    secrets:
+      MIRROR_PUSH_TOKEN:
+        required: false
+
+jobs:
+  release:
+    if: vars.MIRROR_ALLOWLIST != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Its GITHUB_TOKEN header would override the mirror token.
+          persist-credentials: false
+      - env:
+          TOKEN: ${{ secrets.MIRROR_PUSH_TOKEN }}
+          GITHUB_PUSH_TOKEN: ${{ github.token }}
+          ALLOWLIST: ${{ vars.MIRROR_ALLOWLIST }}
+        run: |
+          set -euo pipefail
+          [ -n "$TOKEN" ] || { echo "::error::MIRROR_PUSH_TOKEN is not set"; exit 1; }
+          auth() {
+            b=$(printf 'x-access-token:%s' "$2" | base64 -w0)
+            echo "::add-mask::$b"
+            git config "http.$1.extraheader" "AUTHORIZATION: basic $b"
+          }
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER"
+          auth "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_PUSH_TOKEN"
+          for name in $ALLOWLIST; do auth "$base/$name.git" "$TOKEN"; done
+          read -ra names <<<"$ALLOWLIST"
+          bash scripts/release.sh "$base" "${names[@]}"
