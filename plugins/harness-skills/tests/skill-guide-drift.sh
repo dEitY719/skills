@@ -18,7 +18,7 @@
 # design.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 fail=0
 

@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/packaging-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # packaging-skills
 
 Five skills for building and maintaining agent skill marketplace repos —
@@ -32,6 +34,12 @@ Each page is generated from a Markdown source under [`docs/skill-guides/`](docs/
 ```
 /plugin marketplace add dEitY719/packaging-skills
 /plugin install packaging@packaging-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/packaging-skills
 ```
 
 ### Codex
@@ -104,24 +112,8 @@ first because it holds the tooling used to split out the rest.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) is a thin
-caller. The checks themselves — manifests, skill frontmatter, progressive
-disclosure, the Codex description budget, version agreement, shell scripts —
-live once in
-[`dEitY719/harness-skills`](https://github.com/dEitY719/harness-skills)'
-reusable `skill-check.yml` workflow, which every split-out skill repo calls:
-
-```yaml
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: packaging
-```
-
-To change what is checked, edit that workflow, not this repo. This resolves the
-follow-up this README previously flagged (dEitY719/dotfiles#1410 D-10 /
-dEitY719/dotfiles#1638 NF-2).
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## License
 

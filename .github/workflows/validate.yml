@@ -109,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: bash tests/release.sh
+      - run: for t in tests/*.sh; do echo "== $t"; bash "$t" || exit 1; done
 
   release:
     needs: [validate, custom, bats, test]

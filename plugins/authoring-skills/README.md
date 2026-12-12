@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/authoring-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # authoring-skills
 
 Six skills for the artifacts an AI coding harness reads about itself — the
@@ -53,6 +55,12 @@ For `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` you want a different plugin:
 ```
 /plugin marketplace add dEitY719/authoring-skills
 /plugin install authoring@authoring-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/authoring-skills
 ```
 
 ### Codex
@@ -147,28 +155,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by
-[`dEitY719/harness-skills`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
-(dEitY719/dotfiles#1410 D-10) — manifest parsing, required files, skill frontmatter,
-progressive-disclosure line limits, the Codex description budget, version
-agreement, shellcheck, and an emoji gate.
-
-There are no checks defined in this repo. To change what is validated here, open
-a PR against `harness-skills`; a merge to its `main` ships to all fifteen repos
-at once.
-
-**The `skill-check` name appears twice, and that is not a cycle.** The reusable
-CI workflow is called `skill-check.yml` and one of the six skills is called
-`skill-check`. They are different layers: the first is a GitHub Actions job that
-parses this repo's manifests on a runner, the second is a `SKILL.md` audit
-procedure a model follows against some *other* repo. Neither validates itself
-and neither invokes the other. See [`CLAUDE.md`](CLAUDE.md) for the long version.
-
-The emoji gate is passed `allow-emoji-paths: skills/skill-check/references/`.
-That skill's Check 11 documents the `ai-metrics` footer exception and its
-allowlist file is the data behind it — a policy you cannot read is not a policy.
-Nothing else in the repo may carry an emoji.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

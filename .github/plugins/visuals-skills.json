@@ -1,0 +1,4 @@
+{
+  "plugin-name": "visuals",
+  "allow-emoji-paths": "skills/visualize/examples/\nskills/visualize/references/skeleton.md\ndocs/\n"
+}

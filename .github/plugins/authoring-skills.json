@@ -1,0 +1,5 @@
+{
+  "plugin-name": "authoring",
+  "allow-emoji-paths": "skills/skill-check/references/",
+  "license-exceptions": "skills/skill-create/SKILL.md: Apache-2.0\n"
+}

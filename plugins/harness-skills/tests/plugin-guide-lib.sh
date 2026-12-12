@@ -7,7 +7,7 @@
 # Offline: a fake `claude` on PATH stands in for the CLI. Needs jq.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 fail=0
 for s in resolve-plugin.sh index-insert.sh; do
   sh "$root/skills/plugin-guide/lib/$s" --self-test || fail=1

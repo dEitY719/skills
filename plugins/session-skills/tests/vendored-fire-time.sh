@@ -9,7 +9,7 @@
 # script adds a smoke run of each copy at the path its skill executes.
 set -uo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 ssot=$root/skills/rate-limit-guard/references/compute-fire-time.py
 fail=0
 

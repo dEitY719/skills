@@ -10,7 +10,7 @@
 # Offline: no network, no gh, no package install.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 script=$root/skills/ai-context/scripts/detect-context.sh
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

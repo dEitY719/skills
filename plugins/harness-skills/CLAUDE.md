@@ -36,7 +36,7 @@ plan.
 
 ## Verifying a change locally
 
-`validate.yml` calls the shared `skill-check` workflow, so CI is the real gate.
+The monorepo `skill-check` workflow runs on every push, so CI is the real gate.
 These commands run its main assertions first; none of them modify the repo.
 
 ```bash
@@ -109,9 +109,9 @@ order for "where are my bundled files" across all six harnesses, since only
 Claude Code sets `${CLAUDE_PLUGIN_ROOT}`. Same ownership rule: siblings link,
 never copy. Its grep gate is the checkable half — a rollout PR runs it.
 
-**3. The reusable CI workflow** (`.github/workflows/skill-check.yml`, D-10).
-A `workflow_call` workflow the other fourteen repos invoke with a `plugin-name`
-input. Adding a check here applies it everywhere at once, which is the point.
+**3. The CI workflow** -- owned by the monorepo `dEitY719/skills`
+(`.github/workflows/skill-check.yml`, settings in `.github/plugins/harness-skills.json`). Do not
+add checks inside this plugin directory.
 
 **4. The vendored-function generator** (`scripts/sync-shell-common-vendor.sh`,
 harness-skills#14). The banner in all 24 vendored files across the five `gh-*`
@@ -165,7 +165,7 @@ The version appears in seven manifests: `.claude-plugin/marketplace.json`,
 `.kimi-plugin/plugin.json`, `.hermes-plugin/plugin.yaml`,
 `gemini-extension.json`, and `package.json`. CI checks that they agree. Do not
 bump by hand for a patch change: after a merge to `main` that touched shipped
-content (`skills/`, `lib/`, `hooks/`, `commands/`, `agents/`), `version-bump.yml`
+content (`skills/`, `lib/`, `hooks/`, `commands/`, `agents/`), the monorepo release (`scripts/release.sh`)
 bumps the patch in all seven and pushes the commit. A minor or major bump made
 by hand in the PR, across all seven, is respected. Versioning is independent
 per repo (dEitY719/dotfiles#1410 D-9); this repo does not move in lockstep with

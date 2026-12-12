@@ -8,7 +8,7 @@
 # (f) branch-only mismatch -> [WARN] + exit 0. Offline; uses a temp git repo.
 set -uo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 helper=$root/skills/resume-after-limit/lib/load-state.py
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

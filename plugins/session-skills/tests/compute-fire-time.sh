@@ -9,7 +9,7 @@
 # modes emit the 5-field `<min> <hour> <dom> <month> <iso>` line.
 set -uo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 helper=$root/skills/rate-limit-guard/references/compute-fire-time.py
 fail=0
 

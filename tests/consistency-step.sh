@@ -159,17 +159,5 @@ rm -rf "$fixture/skills/b"
 git -C "$fixture" add -A
 git -C "$fixture" -c user.email=t@t -c user.name=t commit -qm cleanup
 
-# This repo's real declaration, run against this repo -- and, alongside it, the
-# built-in set validate.yml no longer restates. Together they are the merge
-# path, dogfooded.
-CONSISTENCY_CHECKS=$(python3 - "$root/.github/workflows/validate.yml" <<'PY'
-import sys, pathlib, yaml
-wf = yaml.safe_load(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-sys.stdout.write(wf["jobs"]["validate"]["with"]["consistency-checks"])
-PY
-)
-expect "validate.yml's own set holds in this repo" "$root" 0 "ok    action-pin = "
-expect "...and the built-in license set holds beside it" "$root" 0 "ok    license = MIT"
-
 [ "$fail" -eq 0 ] || exit 1
 echo "ok    consistency step behaves"

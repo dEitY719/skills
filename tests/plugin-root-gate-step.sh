@@ -107,11 +107,11 @@ expect "a tracked symlink does not double-report" "$fixture" 0 \
 
 # This repo is the exclusion's only real test: references/plugin-root.md has to
 # quote every literal it bans, and every other tracked file has to be clean.
-expect "this repo passes, with its own convention page excluded" "$root" 0 \
+expect "this repo passes, with its own convention page excluded" "$root/plugins/harness-skills" 0 \
     "ok    no empty-default or cwd path splices"
 
 # ...and the exclusion is exactly one file, not a blanket for references/.
-cp "$root/references/plugin-root.md" "$fixture/lib/copied-convention.md"
+cp "$root/plugins/harness-skills/references/plugin-root.md" "$fixture/lib/copied-convention.md"
 git -C "$fixture" add -A
 git -C "$fixture" -c user.email=t@t -c user.name=t commit -qm copy
 expect "a repo that COPIES the convention page is caught, not excluded" "$fixture" 1 \

@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/harness-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # harness-skills
 
 Five skills for managing the AI coding harness itself — audit and author its
@@ -40,6 +42,12 @@ Each page is generated from a Markdown source under
 ```
 /plugin marketplace add dEitY719/harness-skills
 /plugin install harness@harness-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/harness-skills
 ```
 
 ### Codex
@@ -148,43 +156,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/skill-check.yml`](.github/workflows/skill-check.yml) is a
-`workflow_call` reusable workflow owned by this repo (dEitY719/dotfiles#1410
-D-10). It validates manifests, skill frontmatter, progressive-disclosure line
-limits, the Codex description budget, version agreement, and shell scripts, and
-it runs the repo's own checks.
-
-Every `dEitY719/*-skills` repo calls it instead of copying it:
-
-```yaml
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: <plugin>
-```
-
-This repo calls it too, through a local `./` reference
-([`validate.yml`](.github/workflows/validate.yml)), so a change to the shared
-workflow is proven on its own PR before a sibling repo picks it up.
-
-A second reusable workflow,
-[`.github/workflows/version-bump.yml`](.github/workflows/version-bump.yml),
-bumps the patch version after a merge. On a push to `main` that changed
-`skills/`, `lib/`, `hooks/`, `commands/` or `agents/`, it raises X.Y.Z to
-X.Y.(Z+1) in every manifest and pushes a `chore(release)` commit as
-`github-actions[bot]`: Claude Code caches an installed plugin by version, so an
-unbumped edit never reaches its users. A version the merged PR already moved by
-hand is left alone. Callers add one job next to `validate`:
-
-```yaml
-  version-bump:
-    if: github.event_name == 'push'
-    needs: validate
-    permissions:
-      contents: write
-    uses: dEitY719/harness-skills/.github/workflows/version-bump.yml@main
-```
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ### Where a repo's tests live
 

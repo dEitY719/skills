@@ -1,0 +1,4 @@
+{
+  "plugin-name": "harness",
+  "run": "sh references/plugin-root.selfcheck.sh"
+}

@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/pkm-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # pkm-skills
 
 Nine skills for personal knowledge management across two services — clip a
@@ -65,6 +67,12 @@ Each page is generated from a Markdown source under
 ```
 /plugin marketplace add dEitY719/pkm-skills
 /plugin install pkm@pkm-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/pkm-skills
 ```
 
 ### Codex
@@ -201,22 +209,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by `harness-skills`:
-
-```yaml
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: pkm
-```
-
-It validates manifests, skill frontmatter (the `name:` must be bare and match
-the directory), progressive-disclosure line limits, the Codex description
-budget, version agreement across all seven manifests, shell scripts, and the
-no-emoji rule. There is no local copy to keep in sync; a check added upstream
-applies here on the next run.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

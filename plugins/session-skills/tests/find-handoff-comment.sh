@@ -12,7 +12,7 @@
 # and argument validation short-circuiting before any API call.
 set -uo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 helper=$root/skills/handoff/lib/find-handoff-comment.sh
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

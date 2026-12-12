@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/notes-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # notes-skills
 
 Five skills for writing up finished work — the root-cause analysis, the
@@ -54,6 +56,12 @@ rulebook on every run.
 ```
 /plugin marketplace add dEitY719/notes-skills
 /plugin install notes@notes-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/notes-skills
 ```
 
 ### Codex
@@ -145,20 +153,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by
-[`dEitY719/harness-skills`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
-(dEitY719/dotfiles#1410 D-10) — manifest parsing, required files, skill
-frontmatter, progressive-disclosure line limits, the Codex description budget,
-version agreement, shellcheck, and an emoji gate.
-
-To change what the shared workflow validates, open a PR against `harness-skills`;
-a merge to its `main` ships to all fifteen repos at once.
-
-One repo-specific check does live here: `skills/release-note/lib/collect-commits.sh`
-ships a `--selftest` mode, run via the `tests/*.sh` convention the shared
-workflow auto-discovers — see
-[`tests/collect-commits-selftest.sh`](tests/collect-commits-selftest.sh).
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

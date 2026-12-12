@@ -1,0 +1,4 @@
+{
+  "plugin-name": "spec-flow",
+  "allow-emoji-paths": "skills/pr-to-ssot-issue/references/metrics-footer.md\nskills/trd-to-issues/references/decomposition-rules.md\nskills/trd-to-issues/references/samples/README.md\nskills/trd-to-issues/references/samples/expected-plan.md\nskills/trd-to-issues/references/samples/trd-fixture.md\n"
+}

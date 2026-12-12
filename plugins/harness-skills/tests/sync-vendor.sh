@@ -3,7 +3,7 @@
 # fixture consumer. Offline: no network, no gh, no real dotfiles checkout.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 sync=$root/scripts/sync-shell-common-vendor.sh
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

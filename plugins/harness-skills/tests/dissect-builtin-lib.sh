@@ -6,5 +6,5 @@
 # Offline: no network, no gh, no package install.
 set -euo pipefail
 
-root=$(git rev-parse --show-toplevel)
+root=$(cd "$(dirname "$0")/.." && pwd)
 sh "$root/skills/dissect-builtin/lib/promote-staging.sh" --self-test

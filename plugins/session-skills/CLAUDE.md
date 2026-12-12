@@ -82,10 +82,9 @@ mirror is the condensed summary inside `.kimi-plugin/plugin.json`'s
 `skillInstructions`, because Kimi CLI cannot read a reference file at load time;
 keep it short and keep it pointing upstream.
 
-**2. The reusable CI workflow** (`.github/workflows/skill-check.yml` there,
-D-10). This repo's `validate.yml` calls it with `plugin-name: session` and
-nothing else. Do not fork it into a standalone workflow — a check added upstream
-should apply here on the next run, which is the whole point.
+**2. The CI workflow** -- owned by the monorepo `dEitY719/skills`
+(`.github/workflows/skill-check.yml`, settings in `.github/plugins/session-skills.json`). Do not
+add checks inside this plugin directory.
 
 ## Rules for changing skills
 

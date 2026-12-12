@@ -66,9 +66,9 @@ Three things this repo depends on are owned by `dEitY719/harness-skills`
    `.opencode/INSTALL.md`, and `.kimi-plugin/plugin.json` link there instead.
    If you are about to paste one in, stop and add a link — one tool rename must
    stay one edit, not fifteen (NF-2).
-2. **The CI workflow** — `.github/workflows/skill-check.yml`. This repo's
-   `validate.yml` calls it with `plugin-name: spec-flow`. Do not re-inline the
-   checks here; to change what is checked, open a PR against `harness-skills`.
+2. **The CI workflow** -- owned by the monorepo `dEitY719/skills`
+   (`.github/workflows/skill-check.yml`, settings in `.github/plugins/spec-flow-skills.json`). Do not
+   add checks inside this plugin directory.
 3. **The plugin-root convention** — `references/plugin-root.md`. A SKILL.md
    that invokes a bundled `lib/` helper resolves it through
    `$CLAUDE_PLUGIN_ROOT` and stops when that is unset; it never falls back to

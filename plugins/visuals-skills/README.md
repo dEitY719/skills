@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/visuals-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # visuals-skills
 
 Three skills for turning content into something you can show — a self-contained
@@ -134,32 +136,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) is a `uses:`
-call to
-[`harness-skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml),
-the same reusable workflow every other `dEitY719/*-skills` repo validates
-through — manifests, skill frontmatter, progressive-disclosure line limits, the
-Codex description budget, version agreement across all seven version-bearing
-manifests, plugin-name consistency, the `AGENTS.md` symlink, the flat layout,
-and shell scripts.
-
-That shared workflow bans emoji in tracked text, and this repo's `visualize`
-skill ships example HTML — posters, decks, infographics — that uses emoji as
-intentional design glyphs in the rendered artwork. `validate.yml` exempts
-exactly those paths with the workflow's `allow-emoji-paths` input rather than
-inlining every other check to omit just that one. The repo-specific checks — not
-part of the shared workflow — run via the `tests/*.sh` convention the shared
-workflow auto-discovers: `lib/verify-html.sh --selftest` through
-[`tests/verify-html-selftest.sh`](tests/verify-html-selftest.sh), and the
-guide-versus-`SKILL.md` drift guard in
-[`tests/skill-guides.sh`](tests/skill-guides.sh), and
-[`tests/vendor-drift.sh`](tests/vendor-drift.sh), which fails when a skill's
-vendored `lib/vendor/verify-html.sh` or `lib/vendor/render-check.mjs` differs from
-its `lib/` source, and [`tests/render-check.sh`](tests/render-check.sh), which
-proves the optional Playwright render check exits 3 with install guidance where
-no global `playwright` exists (as on CI), and runs its real checks where one does. Originally
-tracked as
-[harness-skills#2](https://github.com/dEitY719/harness-skills/issues/2).
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 
