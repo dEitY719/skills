@@ -1,0 +1,181 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "skills",
+  "description": "Every dEitY719 *-skills plugin in one marketplace. Each plugin installs from its own distribution mirror.",
+  "owner": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "plugins": [
+    {
+      "name": "authoring",
+      "description": "Write and audit the things an AI harness reads: create, check, and refactor SKILL.md files, audit shell scripts, apply the UX guidelines to help text, and design command renames",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/authoring-skills"
+      }
+    },
+    {
+      "name": "skills-map",
+      "description": "Usage-aware skill exposure map: /skills-map pane to see usage and token cost and toggle skills on/off.",
+      "source": {
+        "source": "git-subdir",
+        "url": "dEitY719/claudecode-mods",
+        "path": "skills-map"
+      }
+    },
+    {
+      "name": "cache-watch",
+      "description": "Records the last prompt-cache touch per session for status line cache-TTL display.",
+      "source": {
+        "source": "git-subdir",
+        "url": "dEitY719/claudecode-mods",
+        "path": "cache-watch"
+      }
+    },
+    {
+      "name": "claudecode",
+      "description": "Configure Claude Code itself: flip the prompt-cache TTL between 5 minutes and 1 hour, and install the bundled status line. Both patch settings.json losslessly and need no dotfiles checkout",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/claudecode-skills"
+      }
+    },
+    {
+      "name": "devenv",
+      "description": "Set up a machine and its toolchain once: migrate a legacy Python venv project to mise + uv, generate a stack-aware Makefile, manage dotfiles config files as symlinks, delegate SSH keys to hosts through an audited manifest, and register a Docker-container self-hosted GitHub Actions runner",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/devenv-skills"
+      }
+    },
+    {
+      "name": "gh-flow",
+      "description": "Carry a GitHub issue all the way to a reviewed PR in one run. Four skills: the ordinary path from an issue number; autopilot, from an approved spec; dependency waves that run a set of issues (by default the whole open backlog) in parallel worktrees with a live-verify barrier between waves; and a single-issue wave that merges one issue and then only its marked descendants, verified from a fresh clone.",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/gh-flow-skills"
+      }
+    },
+    {
+      "name": "gh-issue",
+      "description": "Drive one GitHub issue or discussion through its whole lifecycle: read it verbatim, save a chat as a classified issue, implement it with a test baseline that never touches pre-existing failures, execute the 8-section protocol a directive issue embeds, fan every reviewer CLI out over an issue before it is built, answer those reviews by fixing the spec, and author or promote an RFC-shaped Discussion",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/gh-issue-skills"
+      }
+    },
+    {
+      "name": "gh-pr",
+      "description": "Drive one change from a commit to a merged PR: commit it, open the PR, get a second-opinion AI review, reply to every review comment, approve, and merge — with an audited emergency override and a serial merge train",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/gh-pr-skills"
+      }
+    },
+    {
+      "name": "gh-resolve",
+      "description": "Recover a blocked GitHub PR. Three skills, one per blocker GitHub greys the merge button for: red required checks, a branch with conflicts, and a head that is behind its base.",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/gh-resolve-skills"
+      }
+    },
+    {
+      "name": "gh-setup",
+      "description": "Stand up a new GitHub repo in one pass: sync its labels to the standard label SSOT, create and wire the Projects v2 kanban board, scaffold the standard docs/ tree, install an ADR system in docs/adr/, and backfill the ai-metrics footer onto cards that predate automatic capture, plus a read-only audit of every Actions variable and secret the repo can see",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/gh-setup-skills"
+      }
+    },
+    {
+      "name": "gh-verify",
+      "description": "Verify a PR before and after it merges: fan out every reviewer in parallel, prove the running app or a fresh clone really is the target commit, audit an exception-track PR before a hand-merge, and dispatch the post-merge verification session",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/gh-verify-skills"
+      }
+    },
+    {
+      "name": "git",
+      "description": "Git-level workflows that are not GitHub PRs: resolve a git sync merge conflict, finish the sync, review the root cause, and file a prevention issue.",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/git-skills"
+      }
+    },
+    {
+      "name": "harness",
+      "description": "Manage the AI coding harness itself: check and author CLAUDE.md/AGENTS.md/GEMINI.md context docs, audit and refactor harness config, dissect built-in skills, and document installed plugins",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/harness-skills"
+      }
+    },
+    {
+      "name": "herdr",
+      "description": "Skills for driving Herdr (terminal multiplexer for coding agents): control panes, tabs, workspaces and agents via the herdr CLI",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/herdr-skills"
+      }
+    },
+    {
+      "name": "notes",
+      "description": "Turn finished work into written documents: root-cause analyses, reusable-pattern learnings, release notes, daily task logs, and narrative debugging blog posts",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/notes-skills"
+      }
+    },
+    {
+      "name": "packaging",
+      "description": "Build and maintain agent skill marketplace repos: scaffold a new one, mirror an external one onto GHES (mirror-repo), rename it to convention, audit its layout, and refactor it into shape",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/packaging-skills"
+      }
+    },
+    {
+      "name": "pkm",
+      "description": "Personal knowledge management across two services: clip a finished AI session, a web page, a YouTube video, or a document into a PARA Obsidian vault, resolve that vault's git pull conflicts, write Obsidian notes, Bases, and Canvas files or drive the Obsidian CLI, and add or classify URLs in Karakeep",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/pkm-skills"
+      }
+    },
+    {
+      "name": "session",
+      "description": "Nine skills grouped by when they fire rather than by what they touch: resuming an interrupted turn, closing or handing off a session, arming and firing the rate-limit safety net, deferring a command by N minutes, and creating, auditing the leftovers of, or removing the isolated git worktree a session runs in",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/session-skills"
+      }
+    },
+    {
+      "name": "spec-flow",
+      "description": "Run the PRD -> TRD -> issue planning pipeline: decompose a product spec into per-component TRDs, TRDs into Epic/Feature/Task issues, and reverse-engineer finished work back into specs and prompts",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/spec-flow-skills"
+      }
+    },
+    {
+      "name": "video",
+      "description": "Recipe-driven HyperFrames motion graphics. One skill, hf-motion, scaffolds a parameterized project from a named recipe (intro-kinetic: a 15 s kinetic-typography self-introduction), fills it from key=value parameters, lints, checks, snapshots and renders it through the official hyperframes plugin. Same skeleton, swap the content.",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/video-skills"
+      }
+    },
+    {
+      "name": "visuals",
+      "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; vertical scroll-snap decks built from a Markdown file; and Excalidraw architecture and concept diagrams. Bundles the 'visualize', 'md-to-scrolldeck', and 'excalidraw-diagram' skills.",
+      "source": {
+        "source": "github",
+        "repo": "dEitY719/visuals-skills"
+      }
+    }
+  ]
+}
