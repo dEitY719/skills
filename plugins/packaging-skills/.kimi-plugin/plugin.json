@@ -1,6 +1,6 @@
 {
   "name": "packaging",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Build and maintain agent skill marketplace repos: scaffold, rename, audit, refactor.",
   "author": {
     "name": "dEitY719",
