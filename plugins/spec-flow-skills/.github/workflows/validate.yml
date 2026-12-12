@@ -1,0 +1,50 @@
+name: validate
+
+# Validation is defined once, in `harness-skills`, and called from all fifteen
+# split-out skill repos (dotfiles #1410 D-10). Do not re-inline the checks here:
+# a copy is a fifteen-way drift risk, which is exactly what NF-2 forbids.
+#
+# To change what is checked, edit
+# dEitY719/harness-skills/.github/workflows/skill-check.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
+    with:
+      plugin-name: spec-flow
+      # Two files carry emoji as genuine subject matter, not decoration:
+      # metrics-footer.md is the ai-metrics footer template that
+      # spec-flow:pr-to-ssot-issue emits verbatim (upstream dotfiles #317 F-2 /
+      # PR #320 sanction exactly these glyphs), and decomposition-rules.md
+      # quotes GitHub priority label names as they appear on the board. The
+      # three trd-to-issues samples/ files quote the same label names for the
+      # same reason and are listed for the same sanction: they pass today only
+      # because they carry U+26A1 alone, which sits below this detector's
+      # `cp >= 0x1F000` threshold, so widening that range would turn them red
+      # without any content change. Exact file paths only — do not widen this
+      # to whole directories. See CLAUDE.md -> "Emojis".
+      allow-emoji-paths: |
+        skills/pr-to-ssot-issue/references/metrics-footer.md
+        skills/trd-to-issues/references/decomposition-rules.md
+        skills/trd-to-issues/references/samples/README.md
+        skills/trd-to-issues/references/samples/expected-plan.md
+        skills/trd-to-issues/references/samples/trd-fixture.md
+
+  # Post-merge patch bump, owned by harness-skills: on a push to main that
+  # changed shipped content, bump X.Y.Z -> X.Y.(Z+1) in every manifest and push
+  # the commit. Needs write access, which only this caller can grant.
+  version-bump:
+    if: github.event_name == 'push'
+    needs: validate
+    permissions:
+      contents: write
+    uses: dEitY719/harness-skills/.github/workflows/version-bump.yml@main

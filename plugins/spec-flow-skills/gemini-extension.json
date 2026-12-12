@@ -1,0 +1,6 @@
+{
+  "name": "spec-flow",
+  "description": "PRD to TRD to GitHub issues — spec decomposition and reverse-engineering skills",
+  "version": "0.1.10",
+  "contextFileName": "GEMINI.md"
+}

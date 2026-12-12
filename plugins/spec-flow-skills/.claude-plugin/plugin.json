@@ -1,0 +1,21 @@
+{
+  "name": "spec-flow",
+  "description": "Run the PRD -> TRD -> issue planning pipeline: decompose a product spec into per-component TRDs, TRDs into Epic/Feature/Task issues, and reverse-engineer finished work back into specs and prompts",
+  "version": "0.1.10",
+  "author": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "homepage": "https://github.com/dEitY719/spec-flow-skills",
+  "repository": "https://github.com/dEitY719/spec-flow-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "spec-flow",
+    "prd",
+    "trd",
+    "issue-planning"
+  ]
+}
