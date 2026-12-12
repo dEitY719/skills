@@ -1,0 +1,6 @@
+{
+  "name": "pkm",
+  "description": "Clip AI sessions, web pages, videos, and documents to an Obsidian vault, resolve vault conflicts, author Obsidian notes, Bases, and Canvas files, and file URLs into Karakeep",
+  "version": "0.4.2",
+  "contextFileName": "GEMINI.md"
+}

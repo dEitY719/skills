@@ -1,0 +1,22 @@
+{
+  "name": "pkm-skills",
+  "version": "0.4.2",
+  "description": "Skills for personal knowledge management — Obsidian vault clips (sessions, web pages, videos, documents), conflict resolution, and note / Bases / Canvas authoring, Karakeep bookmark filing",
+  "type": "module",
+  "main": ".opencode/plugins/pkm.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dEitY719/pkm-skills.git"
+  },
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "pkm",
+    "obsidian",
+    "karakeep",
+    "bookmarks",
+    "canvas"
+  ]
+}

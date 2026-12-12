@@ -1,0 +1,22 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pkm-skills",
+  "description": "Personal knowledge management skills — clip AI sessions, web pages, videos, and documents into an Obsidian vault, resolve vault sync conflicts, author Obsidian notes, Bases, and Canvas files, file and classify Karakeep bookmarks",
+  "owner": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "plugins": [
+    {
+      "name": "pkm",
+      "description": "Personal knowledge management across two services: clip a finished AI session, a web page, a YouTube video, or a document into a PARA Obsidian vault, resolve that vault's git pull conflicts, write Obsidian notes, Bases, and Canvas files or drive the Obsidian CLI, and add or classify URLs in Karakeep",
+      "version": "0.4.2",
+      "source": "./",
+      "author": {
+        "name": "dEitY719",
+        "url": "https://github.com/dEitY719"
+      },
+      "homepage": "https://github.com/dEitY719/pkm-skills"
+    }
+  ]
+}

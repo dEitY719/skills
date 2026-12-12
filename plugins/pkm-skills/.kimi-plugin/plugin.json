@@ -1,0 +1,35 @@
+{
+  "name": "pkm",
+  "version": "0.4.2",
+  "description": "Clip AI sessions, web pages, videos, and documents to an Obsidian vault, resolve vault sync conflicts, author Obsidian notes, Bases, and Canvas files, and file or classify Karakeep bookmarks.",
+  "author": {
+    "name": "dEitY719",
+    "url": "https://github.com/dEitY719"
+  },
+  "homepage": "https://github.com/dEitY719/pkm-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "pkm",
+    "obsidian",
+    "canvas",
+    "karakeep",
+    "bookmarks"
+  ],
+  "skills": "./skills/",
+  "skillInstructions": "Kimi Code tool mapping for the pkm skills.\n\nThe authoritative mapping is not in this repo. It lives in the sibling repo `dEitY719/harness-skills` at `references/kimi-tools.md` (https://github.com/dEitY719/harness-skills/blob/main/references/kimi-tools.md) and is the single source of truth for every repo in the `dEitY719/*-skills` family; do not copy it here. Summary:\n\n- \"Ask the user\" -> `AskUserQuestion`. `pkm:obsidian-resolve-conflict` runs destructive git operations on a real Obsidian vault: every class B (note body) and class C conflict decision must be confirmed through it before anything is written. Never auto-merge a note body.\n- `TodoWrite` -> Kimi Code's `TodoList` tool.\n- \"Dispatch a subagent\" -> `Agent` with `subagent_type: \"coder\"` (implementation) or `\"explore\"` (read-only). Never pass `general-purpose`.\n- Read / Write / Edit / Bash / Grep / Glob keep their exposed Kimi names. Search contents with `Grep`; match paths with `Glob`. The `lib/*.sh` helpers these skills call are plain bash - run them with `Bash` and pass their output through verbatim; do not reimplement them.\n- Kimi Code has no `Skill` tool. Where `pkm:karakeep-classify` says `Skill(pkm:karakeep-add, ...)`, `Read` `skills/karakeep-add/SKILL.md` and follow it inline instead; the same applies in reverse when `pkm:karakeep-add` is called without `--list`.\n- `pkm:karakeep-classify` declares `WebFetch` for reading a page title and meta description. Use Kimi's own URL-fetch tool if one is exposed, otherwise `Bash` with `curl -sL`. That fetch is optional - host and path usually decide the List, and a full-body fetch is never wanted.\n\nSafety contracts. These are part of the skills, not advice:\n\n- `pkm:karakeep-classify` is read-only and dry-run by default. It prints a proposal and writes nothing unless `--apply` is given, and even then the write is delegated to `pkm:karakeep-add`.\n- `pkm:karakeep-add` performs REST writes against the live Karakeep instance (`NEXTAUTH_URL` + `KARAKEEP_API_KEY`, never a hardcoded localhost). It is idempotent - no duplicate List or bookmark - and refuses a public or personal URL under the `Company` subtree.\n- `pkm:obsidian-resolve-conflict` merges only: never rewrite vault history, never force-push, never delete `.git/index.lock`, never create a vault to make a path resolve. Print `BACKUP_SHA` before touching anything.\n- `pkm:obsidian-markdown`, `pkm:obsidian-bases`, `pkm:obsidian-canvas`, and `pkm:obsidian-cli` edit vault files or drive the local Obsidian app only: no commit, no remote write. `pkm:obsidian-cli` needs the Obsidian desktop app running and `obsidian` on PATH - run it with `Bash`.\n- `pkm:obsidian-clip` runs `lib/clip.py` with `Bash` and relays its lines verbatim. It writes one note into the fixed vault `~/para/project/obsidian-para` only, never commits, and never installs `markitdown`, `agent-reach` or `yt-dlp`.\n- `pkm:obsidian-clip-session` must never be auto-triggered. Run it only on an explicit request. It commits the single note it created, by pathspec - never `-a`, `-A`, or `git add .` - and never contacts a remote.\n",
+  "interface": {
+    "displayName": "PKM",
+    "shortDescription": "Obsidian vault clips and notes, Karakeep bookmark filing",
+    "longDescription": "PKM bundles the nine personal-knowledge-management skills: obsidian-clip, obsidian-clip-session, obsidian-resolve-conflict, obsidian-markdown, obsidian-bases, obsidian-canvas, obsidian-cli, karakeep-add, and karakeep-classify.",
+    "developerName": "dEitY719",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/dEitY719/pkm-skills"
+  }
+}
