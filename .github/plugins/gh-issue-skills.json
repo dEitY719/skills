@@ -1,0 +1,5 @@
+{
+  "plugin-name": "gh-issue",
+  "shellcheck-exclude-paths": "lib/vendor/\nskills/*/lib/vendor/*\n",
+  "allow-emoji-paths": "lib/vendor/shell-common/functions/gh_issue_review.sh\nskills/issue-review-all/lib/vendor/shell-common/functions/gh_issue_review.sh\nlib/ai-metrics-footer.sh\nskills/issue-create/lib/ai-metrics-footer.sh\nskills/discussion-create/lib/ai-metrics-footer.sh\nskills/implement/lib/claim-issue.sh\nskills/proceed/lib/claim-issue.sh\nskills/issue-create/references/metrics-helper.md\nskills/implement/references/claim.md\nskills/proceed/references/claim.md\nskills/proceed/references/help.md\nlib/claim-issue.sh\nlib/claim-issue.selfcheck.sh\n"
+}

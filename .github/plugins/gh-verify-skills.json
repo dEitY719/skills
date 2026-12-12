@@ -1,0 +1,4 @@
+{
+  "plugin-name": "gh-verify",
+  "allow-emoji-paths": "skills/exception-merge-checklist/references/\nlib/vendor/shell-common/functions/gh_pr_review.sh\n"
+}

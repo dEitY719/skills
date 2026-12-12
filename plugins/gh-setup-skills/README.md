@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/gh-setup-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # gh-setup-skills
 
 Six skills for GitHub repo initialization and inspection — mostly the ones you run once,
@@ -62,6 +64,12 @@ Each page is generated from a Markdown source under
 ```
 /plugin marketplace add dEitY719/gh-setup-skills
 /plugin install gh-setup@gh-setup-skills
+```
+
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/gh-setup-skills
 ```
 
 ### Codex
@@ -149,7 +157,7 @@ This repo owns none — deliberately.
   `.kimi-plugin/plugin.json`'s `skillInstructions`, because Kimi CLI cannot read
   a reference file at load time — it points back to the canonical file.
 - **The reusable CI workflow** is
-  [`harness-skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
+  [`skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/skills/blob/main/.github/workflows/skill-check.yml)
   (dEitY719/dotfiles#1410 D-10). See [CI](#ci).
 
 ## Layout
@@ -191,29 +199,8 @@ a migration later.
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by `harness-skills`:
-
-```yaml
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: gh-setup
-      allow-emoji-paths: skills/add-ai-metrics/
-```
-
-It validates manifests, skill frontmatter (the `name:` must be bare and match
-the directory), progressive-disclosure line limits, the Codex description
-budget, version agreement across all seven manifests, shell scripts, and the
-no-emoji rule. There is no local copy to keep in sync; a check added upstream
-applies here on the next run.
-
-The one `allow-emoji-paths` exemption is `add-ai-metrics`: that skill exists to
-write the ai-metrics footer, whose design intentionally uses the chart / person
-/ robot glyphs (dEitY719/dotfiles#317 F-2, PR dEitY719/dotfiles#320), and its references quote the footer
-verbatim. Stripping them would break the format the skill is defined by. Nothing
-else in the repo may carry an emoji.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

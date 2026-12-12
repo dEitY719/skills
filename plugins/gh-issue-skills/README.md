@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/gh-issue-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # gh-issue-skills
 
 Eight skills for the GitHub **issue and discussion lifecycle** — everything that
@@ -75,6 +77,12 @@ reports an OPEN issue as "not found" (dEitY719/dotfiles#1403). Never drop either
 /plugin install gh-issue@gh-issue-skills
 ```
 
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/gh-issue-skills
+```
+
 ### Codex
 
 ```
@@ -149,7 +157,7 @@ This repo owns none — deliberately.
   `.kimi-plugin/plugin.json`'s `skillInstructions`, because Kimi CLI cannot read
   a reference file at load time — it points back to the canonical file.
 - **The reusable CI workflow** is
-  [`harness-skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
+  [`skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/skills/blob/main/.github/workflows/skill-check.yml)
   (dEitY719/dotfiles#1410 D-10). See [CI](#ci).
 
 ## Layout
@@ -204,34 +212,8 @@ verbatim by `dEitY719/dotfiles/claude/hooks/skill_completion_guard.py` against i
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by `harness-skills`:
-
-```yaml
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: gh-issue
-      allow-emoji-paths: |
-        lib/ai-metrics-footer.sh
-        ...
-```
-
-It validates manifests, skill frontmatter (the `name:` must be bare and match
-the directory), progressive-disclosure line limits, the Codex description budget,
-version agreement across all seven manifests, shell scripts, and the no-emoji
-rule. There is no local copy to keep in sync; a check added upstream applies here
-on the next run.
-
-The `allow-emoji-paths` entries cover text the skills **quote** rather than
-decorate with: the ai-metrics footer, whose glyphs are the wire format itself
-(dEitY719/dotfiles#317 F-2, PR dEitY719/dotfiles#320), and the `Postpone` block label that `implement` and
-`proceed` refuse to start on. Nothing else in the repo may carry an emoji.
-
-[`.github/workflows/bats.yml`](.github/workflows/bats.yml) runs the
-`tests/bats/` suite (pinned bats-core 1.13.0, bats-support 0.3.0, bats-assert
-2.2.4) on every push and PR.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

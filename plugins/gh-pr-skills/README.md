@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/gh-pr-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # gh-pr-skills
 
 Eight skills for the GitHub **commit-to-merge lifecycle** — everything that
@@ -79,6 +81,12 @@ from the same remote URL. `--repo` alone names no server: on a dual-host login
 /plugin install gh-pr@gh-pr-skills
 ```
 
+npx skills (symlink so every harness shares one copy):
+
+```bash
+npx skills add dEitY719/gh-pr-skills
+```
+
 ### Codex
 
 ```
@@ -133,7 +141,7 @@ This repo owns none — deliberately.
   `.kimi-plugin/plugin.json`'s `skillInstructions`, because Kimi CLI cannot read
   a reference file at load time — it points back to the canonical file.
 - **The reusable CI workflow** is
-  [`harness-skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/harness-skills/blob/main/.github/workflows/skill-check.yml)
+  [`skills/.github/workflows/skill-check.yml`](https://github.com/dEitY719/skills/blob/main/.github/workflows/skill-check.yml)
   (dEitY719/dotfiles#1410 D-10). See [CI](#ci).
 
 ## Layout
@@ -187,34 +195,8 @@ with it. The full old-to-new mapping and the marker details are in
 
 ## CI
 
-[`.github/workflows/validate.yml`](.github/workflows/validate.yml) calls the
-reusable workflow owned by `harness-skills`:
-
-```yaml
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: gh-pr
-      allow-emoji-paths: |
-        skills/approve/references/ai-metrics.md
-        ...
-```
-
-It validates manifests, skill frontmatter (the `name:` must be bare and match
-the directory), progressive-disclosure line limits, the Codex description budget,
-version agreement across all seven manifests, shell scripts, and the no-emoji
-rule. There is no local copy to keep in sync; a check added upstream applies here
-on the next run.
-
-`max-skill-lines` is not overridden: every `SKILL.md` is inside the shared
-100-line default. The pin that once admitted four over-length files was
-retired in #51; see [`CLAUDE.md`](CLAUDE.md) → "Known migration debt".
-
-The `allow-emoji-paths` entries cover text the skills **quote** rather than
-decorate with: the ai-metrics footer, whose chart / person / robot glyphs are the
-wire format itself (dEitY719/dotfiles#317 F-2, PR dEitY719/dotfiles#320). Nothing else in the repo may
-carry an emoji.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

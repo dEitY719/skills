@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/gh-flow-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # gh-flow-skills
 
 One-shot compositions that carry a GitHub issue all the way to a reviewed pull
@@ -230,7 +232,6 @@ gh-flow-skills/
 ├── package.json
 ├── CLAUDE.md + AGENTS.md -> CLAUDE.md
 ├── README.md · LICENSE
-└── .github/workflows/validate.yml
 ```
 
 Only Claude Code understands a nested `plugins/<name>/skills/` layout. The other
@@ -240,16 +241,8 @@ at all.
 
 ## CI
 
-`.github/workflows/validate.yml` calls the reusable `skill-check` workflow in
-`harness-skills` with `plugin-name: gh-flow`. It enforces, among other things:
-
-- `skills/<name>/` matches the bare `name:` in that skill's frontmatter, and
-  that name carries no `:`.
-- `SKILL.md` stays at or under 100 lines — detail belongs in `references/`.
-- Skill descriptions sum to at most 5,440 characters (Codex's context budget),
-  with a 1,024-character per-description cap.
-- Every manifest agrees on the version.
-- No emoji anywhere in tracked text.
+Checks run in the development monorepo `dEitY719/skills` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 

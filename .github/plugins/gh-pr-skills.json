@@ -1,0 +1,5 @@
+{
+  "plugin-name": "gh-pr",
+  "allow-emoji-paths": "skills/approve/references/ai-metrics.md\nskills/commit/references/ai-metrics-comment.md\nskills/create/references/ai-metrics-footer.md\nskills/create/references/constraints.md\nskills/create/references/help.md\nskills/merge/references/ai-metrics-comment.sh.md\nskills/merge/lib/post-merge-housekeeping.sh\nskills/reply/references/ai-metrics-comment.sh.md\nskills/review/references/post-comment.md\n",
+  "run": "for t in tests/*.sh; do printf \"== %s\\n\" \"$t\"; sh \"$t\"; done"
+}

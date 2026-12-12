@@ -15,6 +15,7 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
       custom: ${{ steps.m.outputs.custom }}
+      bats: ${{ steps.m.outputs.bats }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,11 +36,16 @@ jobs:
             [ "$all" = 1 ] || ! git diff --quiet "$BASE" HEAD -- "$dir" || continue
             cfg=".github/plugins/$name.json"
             [ -f "$cfg" ] || { echo "::error::missing $cfg"; exit 1; }
-            list=$(jq -c --arg d "plugins/$name" --slurpfile c "$cfg" '. + [$c[0] + {dir: $d}]' <<<"$list")
+            bats=false
+            [ -d "${dir}tests/bats" ] && bats=true
+            list=$(jq -c --arg d "plugins/$name" --argjson b "$bats" --slurpfile c "$cfg" '. + [$c[0] + {dir: $d, bats: $b}]' <<<"$list")
           done
-          # A config with "run" is not a skill plugin: it runs its own command.
-          echo "matrix=$(jq -c 'map(select(has("run") | not))' <<<"$list")" >>"$GITHUB_OUTPUT"
-          echo "custom=$(jq -c 'map(select(has("run")))' <<<"$list")" >>"$GITHUB_OUTPUT"
+          # "plugin-name" gets the skill checks, "run" its own command, tests/bats bats.
+          {
+            echo "matrix=$(jq -c 'map(select(has("plugin-name")))' <<<"$list")"
+            echo "bats=$(jq -c 'map(select(.bats) | .dir)' <<<"$list")"
+            echo "custom=$(jq -c 'map(select(has("run")))' <<<"$list")"
+          } >>"$GITHUB_OUTPUT"
 
   validate:
     needs: detect
@@ -55,6 +61,28 @@ jobs:
       max-skill-lines: ${{ matrix.plugin.max-skill-lines || 100 }}
       license-exceptions: ${{ matrix.plugin.license-exceptions || '' }}
       allow-emoji-paths: ${{ matrix.plugin.allow-emoji-paths || '' }}
+      shellcheck-exclude-paths: ${{ matrix.plugin.shellcheck-exclude-paths || 'lib/vendor/' }}
+
+  bats:
+    needs: detect
+    if: needs.detect.outputs.bats != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ${{ fromJSON(needs.detect.outputs.bats) }}
+    # A GHES mirror without ubuntu-latest sets the CI_RUNNER repo variable.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bats-core + libs (pinned, same versions as dEitY719/dotfiles tests/bats/lib)
+        run: |
+          git clone --depth 1 --branch v1.13.0 https://github.com/bats-core/bats-core "$RUNNER_TEMP/bats-core"
+          git clone --depth 1 --branch v0.3.0 https://github.com/bats-core/bats-support "$RUNNER_TEMP/bats-lib/bats-support"
+          git clone --depth 1 --branch v2.2.4 https://github.com/bats-core/bats-assert "$RUNNER_TEMP/bats-lib/bats-assert"
+          echo "BATS_LIB_PATH=$RUNNER_TEMP/bats-lib" >>"$GITHUB_ENV"
+          echo "$RUNNER_TEMP/bats-core/bin" >>"$GITHUB_PATH"
+      - working-directory: ${{ matrix.dir }}
+        run: bats -r tests/bats
 
   custom:
     needs: detect
@@ -84,7 +112,7 @@ jobs:
       - run: bash tests/release.sh
 
   release:
-    needs: [validate, custom, test]
+    needs: [validate, custom, bats, test]
     # validate is skipped when no plugin changed; that must not block a release.
     if: "!cancelled() && !failure() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"
     permissions:
