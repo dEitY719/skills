@@ -1,0 +1,17 @@
+name: board-sync
+
+on:
+  issues:
+    types: [opened, reopened, transferred]
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  board-sync:
+    uses: ./.github/workflows/add-to-project.yml
+    with:
+      project-url: ${{ vars.PROJECT_BOARD_URL }}
+    secrets: inherit

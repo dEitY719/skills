@@ -1,0 +1,5 @@
+{
+  "plugin-name": "herdr",
+  "max-skill-lines": 100,
+  "license-exceptions": "skills/control/SKILL.md: Apache-2.0\n"
+}

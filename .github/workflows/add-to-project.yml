@@ -1,0 +1,41 @@
+name: add-to-project
+
+# Moved from harness-skills (dotfiles #2532 D-6). The board URL comes from the
+# caller (D-13: no hardcoded owner). Missing URL or PAT soft-skips.
+
+on:
+  workflow_call:
+    inputs:
+      project-url:
+        description: Target projectV2 URL.
+        type: string
+        required: false
+        default: ""
+    secrets:
+      PROJECT_BOARD_PAT:
+        description: PAT with the `project` scope. Absent = soft-skip.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Hoisted so the step-level `if` can test it — the `secrets` context is
+      # not available in a step `if`, but `env` is.
+      PAT: ${{ secrets.PROJECT_BOARD_PAT }}
+    steps:
+      - name: Warn when the board PAT is missing
+        if: env.PAT == '' || inputs.project-url == ''
+        run: |
+          echo "::warning::PROJECT_BOARD_PAT or PROJECT_BOARD_URL is not set on ${{ github.repository }}; the item was not added to the board. Set it with: gh secret set PROJECT_BOARD_PAT --repo ${{ github.repository }} --body '<PAT-with-project-scope>'"
+
+      - name: Add the item to the board
+        if: env.PAT != '' && inputs.project-url != ''
+        uses: actions/add-to-project@v2.0.0
+        with:
+          project-url: ${{ inputs.project-url }}
+          github-token: ${{ env.PAT }}

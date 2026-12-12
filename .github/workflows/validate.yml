@@ -1,0 +1,59 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: m
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          # Validate every plugin when there is no usable base (new branch,
+          # manual run) or when the shared CI itself changed.
+          all=0
+          git cat-file -e "${BASE:-none}^{commit}" 2>/dev/null || all=1
+          [ "$all" = 1 ] || git diff --quiet "$BASE" HEAD -- .github || all=1
+          list='[]'
+          for dir in plugins/*/; do
+            name=$(basename "$dir")
+            [ "$all" = 1 ] || ! git diff --quiet "$BASE" HEAD -- "$dir" || continue
+            cfg=".github/plugins/$name.json"
+            [ -f "$cfg" ] || { echo "::error::missing $cfg"; exit 1; }
+            list=$(jq -c --arg d "plugins/$name" --slurpfile c "$cfg" '. + [$c[0] + {dir: $d}]' <<<"$list")
+            # D-7: warn, do not block.
+            if [ "$all" = 0 ] && git cat-file -e "$BASE:$dir.claude-plugin/plugin.json" 2>/dev/null; then
+              old=$(git show "$BASE:$dir.claude-plugin/plugin.json" | jq -r .version)
+              new=$(jq -r .version "$dir.claude-plugin/plugin.json")
+              [ "$old" != "$new" ] || echo "::warning::$name changed but its version is still $new"
+            fi
+          done
+          echo "matrix=$list" >>"$GITHUB_OUTPUT"
+
+  validate:
+    needs: detect
+    if: needs.detect.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: ${{ fromJSON(needs.detect.outputs.matrix) }}
+    uses: ./.github/workflows/skill-check.yml
+    with:
+      plugin-dir: ${{ matrix.plugin.dir }}
+      plugin-name: ${{ matrix.plugin.plugin-name }}
+      max-skill-lines: ${{ matrix.plugin.max-skill-lines || 100 }}
+      license-exceptions: ${{ matrix.plugin.license-exceptions || '' }}
