@@ -11,7 +11,7 @@ coding-agent harnesses.
 
 | Skill | Invoke | What it does |
 |-------|--------|--------------|
-| `scaffold-repo` | `/packaging:scaffold-repo <name>` | Scaffolds a new marketplace repo from scratch: structure, manifests, copy-only skill import, `git init`, repo create, push. New repos only. |
+| `scaffold-repo` | `/packaging:scaffold-repo <name>` | Adds a new plugin to the skills monorepo: structure, manifests, CI config, copy-only skill import, branch commit, empty mirror repo. New plugins only. |
 | `mirror-repo` | `/packaging:mirror-repo --upstream <url> --origin <url>` | Mirrors any existing repo onto another host (e.g. github.com to GHES): clone the upstream, create the mirror repo, set up origin+upstream remotes, push. New mirrors only. |
 | `rename-repo` | `/packaging:rename-repo <name>` | Renames an existing plugin repo to the team convention and fixes every hardcoded reference. Rename and push each need confirmation. |
 | `structure-check` | `/packaging:structure-check` | Audits a repo's directory layout against the standard. Read-only — it reports, it never edits. |

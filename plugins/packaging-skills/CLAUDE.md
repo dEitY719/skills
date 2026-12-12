@@ -11,7 +11,7 @@ bundles five skills used to build and maintain *other* skill marketplace repos:
 
 | Skill | Role |
 |-------|------|
-| `scaffold-repo` | Scaffold a new marketplace repo end to end. New repos only. |
+| `scaffold-repo` | Add a new plugin to the skills monorepo end to end. New plugins only. |
 | `mirror-repo` | Mirror any existing repo onto another host (e.g. GHES) from `--upstream`/`--origin` URLs. New mirrors only. |
 | `rename-repo` | Rename an existing repo to convention, fixing every hardcoded reference. |
 | `structure-check` | Audit a repo's layout. Read-only. |
@@ -57,7 +57,7 @@ manifests under a `plugins/` directory.**
   inline a reference file back into `SKILL.md`.
 - **Honour each skill's safety contract.** `structure-check` is read-only.
   `structure-refactor` is dry-run unless `--apply`. `scaffold-repo`, `mirror-repo` and
-  `rename-repo` all push to a remote and must confirm with the user first.
+  `rename-repo` all change a remote and must confirm with the user first.
 
 ## Version bumps
 

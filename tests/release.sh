@@ -71,6 +71,16 @@ bash scripts/release.sh "$tmp" m >/dev/null 2>&1
 check "$(mirror m .claude-plugin/marketplace.json | jq -r '[.plugins[].version]|join(" ")')" "0.4.1 0.4.0" "nested bump"
 check "$(mirror m x/.claude-plugin/plugin.json | jq -r .version)" 0.4.1 "nested manifest"
 
+# brand-new mirror with no main yet: published as-is, no bump
+mkdir -p plugins/n/.claude-plugin plugins/n/skills
+echo '{"version": "0.1.0"}' >plugins/n/.claude-plugin/plugin.json
+echo v1 >plugins/n/skills/s
+git add -A && save new-plugin
+git init -q --bare "$tmp/n.git"
+bash scripts/release.sh "$tmp" n >/dev/null 2>&1 || { echo "FAIL  empty mirror must publish"; exit 1; }
+check "$(ver n) $(mirror n skills/s)" "0.1.0 v1" "empty mirror published without bump"
+if bash scripts/release.sh "$tmp" missing >/dev/null 2>&1; then echo "FAIL  nonexistent mirror must fail"; exit 1; fi
+
 echo v4 >plugins/a/skills/s && save after-direct
 if run; then echo "FAIL  diverged mirror must fail"; exit 1; fi
 echo "ok    release behaves"

@@ -11,7 +11,12 @@ shift
 shipped=(skills/ lib/ hooks/ commands/ agents/ bin/ types/)
 
 for name; do
-    if ! git fetch -q "$base/$name.git" main; then
+    # ls-remote --exit-code: 2 = reachable but no main (a brand-new mirror,
+    # published as-is), anything else non-zero = unreachable.
+    rc=0
+    git ls-remote --exit-code "$base/$name.git" refs/heads/main >/dev/null || rc=$?
+    [ "$rc" = 2 ] && continue
+    if [ "$rc" != 0 ] || ! git fetch -q "$base/$name.git" main; then
         echo "::error::cannot fetch mirror $name"
         exit 1
     fi

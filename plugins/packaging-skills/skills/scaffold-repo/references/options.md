@@ -5,14 +5,14 @@ flags below. (The same surface, with examples, is in `help.md`.)
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `<repo-name>` | repo name in `<domain>-skills` form (required) | — |
+| `<repo-name>` | plugin/mirror repo name in `<domain>-skills` form (required) | — |
 | `[skill ...]` | skill directory names to copy (space-separated) | inferred from chat, else ask |
 | `--src <path>` | skill source directory (**required** — no default) | — |
-| `--dest <path>` | repo creation location | `~/para/project/skills/` |
+| `--monorepo <path>` | monorepo checkout the plugin is added to | see "Monorepo resolution" |
 | `--host <host>` | GitHub host | `github.com` |
 | `--owner <owner>` | GitHub owner | `dEitY719` |
 | `--plugin <name>` | plugin key (inner name) | `<repo-name>` minus the `-skills` suffix |
-| `--dry-run` | plan only — no writes/repo/commit | off |
+| `--dry-run` | plan only — no writes/commit/repo | off |
 | `-h`/`--help` | print help, stop | — |
 
 ## Validation rules (Step 1)
@@ -23,17 +23,28 @@ flags below. (The same surface, with examples, is in `help.md`.)
   user the convention is `<domain>-skills` and propose the rewritten name.
 - Enforce lowercase-hyphen naming (GitHub repo naming rules).
 - Abort if `--src` is missing.
-- Abort if `<dest>/<repo-name>` already exists — no overwrite, NOT idempotent.
+- Abort if `<mono>/plugins/<repo-name>` or `<mono>/.github/plugins/<repo-name>.json`
+  already exists — no overwrite, NOT idempotent.
 - `[skill ...]`: infer from the conversation when omitted; if not inferable,
   ask the user (never guess).
 
+## Monorepo resolution (Step 1)
+
+The first of these that is a monorepo (has `.github/plugins/` **and**
+`scripts/release.sh`): `--monorepo <path>` (if given, it must be one — no
+fallback), the git toplevel enclosing the current directory,
+`~/para/project/skills`, `~/para/project/skills-monorepo`. None -> abort with
+no writes. `lib/scaffold_repo.sh` applies the same rule.
+
 ## Golden split layout built in Step 3
 
-One repo = one plugin (dEitY719/dotfiles#1410 P-1). Every harness manifest sits
-at the **repo root** and points at a single flat `./skills/` tree:
+One repo = one plugin (dEitY719/dotfiles#1410 P-1). `plugins/<repo-name>/` is
+byte-identical to the root of the future mirror repo, so every harness manifest
+sits at **its root** and points at a single flat `./skills/` tree:
 
 ```
-<dest>/<repo-name>/
+<mono>/.github/plugins/<repo-name>.json  # monorepo CI settings: {"plugin-name": "<plugin>"}
+<mono>/plugins/<repo-name>/
   .claude-plugin/marketplace.json     # Claude Code — plugins[0].source = "./"
   .claude-plugin/plugin.json          # Claude Code
   .codex-plugin/plugin.json           # Codex
@@ -47,8 +58,6 @@ at the **repo root** and points at a single flat `./skills/` tree:
   GEMINI.md                           # Gemini CLI context/skill index
   CLAUDE.md                           # AI context doc (SSOT)
   AGENTS.md -> CLAUDE.md              # symlink, never a second copy
-  .github/workflows/validate.yml      # calls harness-skills/skill-check.yml
-  .github/workflows/board-sync.yml    # calls harness-skills/add-to-project.yml
   skills/<skill>/SKILL.md             # skills copied in at Step 4
   docs/skill-guides/                  # placeholder stubs
   docs/skill-output/                  # placeholder stubs
@@ -57,12 +66,17 @@ at the **repo root** and points at a single flat `./skills/` tree:
   .gitignore
 ```
 
+No `.github/` inside the plugin: CI lives only in the monorepo root
+(`.github/workflows/validate.yml` -> `skill-check.yml`, per plugin). Optional
+keys in the CI config (`allow-emoji-paths`, `license-exceptions`, `run`) are
+added by hand only when a skill needs them.
+
 ## Copied-skill frontmatter (Step 4)
 
 `--src` is copy-only, so a source skill that predates this convention will not
-have been fixed there — but the **copy** in the new repo must satisfy CI on its
-first push. After copying, check each
-`<dest>/<repo-name>/skills/<skill>/SKILL.md`:
+have been fixed there — but the **copy** in the new plugin must satisfy CI on
+its first run. After copying, check each
+`<mono>/plugins/<repo-name>/skills/<skill>/SKILL.md`:
 
 - YAML frontmatter exists, with `name:` **bare** (no `<plugin>:` prefix) and
   equal to its directory name;
@@ -76,7 +90,7 @@ the fix is not mechanical (a non-MIT licence is a decision, not a typo). Never
 edit, move or rewrite anything under `--src`.
 
 ```python
-# run over <dest>/<repo-name>/skills
+# run over <mono>/plugins/<repo-name>/skills
 import re, sys, pathlib
 fail = 0
 for md in sorted(pathlib.Path(sys.argv[1]).glob("*/SKILL.md")):
@@ -98,23 +112,23 @@ for md in sorted(pathlib.Path(sys.argv[1]).glob("*/SKILL.md")):
 sys.exit(fail)
 ```
 
-## Why not the mono layout
+## Why not a nested layout
 
-`plugins/<plugin>/skills/` (`marketplace.json` `source: "./plugins/<plugin>"`)
-is the pre-#1410 mono layout. **Only Claude Code resolves it.** Codex, Kimi,
-Hermes, OpenCode, Antigravity and Gemini CLI all look for their manifest at the
-repo root and a skills tree at `./skills/`, so nesting silently reduces a new
-plugin to Claude-Code-only. `harness-skills`' reusable `skill-check.yml` fails
-any repo that contains a `plugins/` directory — a mono skeleton is red on its
-first push.
+`plugins/<plugin>/skills/` *inside the plugin* (`marketplace.json`
+`source: "./plugins/<plugin>"`) is the pre-#1410 nested layout. **Only Claude
+Code resolves it.** Codex, Kimi, Hermes, OpenCode, Antigravity and Gemini CLI
+all look for their manifest at the repo root and a skills tree at `./skills/`,
+so nesting silently reduces a new plugin to Claude-Code-only. The monorepo's
+`skill-check.yml` fails any plugin dir that contains a `plugins/` directory.
 
-Reference implementations to copy from when a template here is ambiguous:
-`dEitY719/packaging-skills` and `dEitY719/harness-skills`.
+Reference implementations to copy from when a template here is ambiguous: any
+existing `<mono>/plugins/*-skills/`, e.g. `plugins/packaging-skills/`.
 
 ## What CI gates (so Step 3's script must get it right)
 
-`.github/workflows/validate.yml` calls
-`dEitY719/harness-skills/.github/workflows/skill-check.yml@main`, which fails on:
+The monorepo's `.github/workflows/validate.yml` runs `skill-check.yml` in
+`plugins/<repo-name>/` for every plugin whose `.github/plugins/<repo-name>.json`
+has a `plugin-name` (a missing config fails the whole run). It fails on:
 
 - any missing file from the required list above (plus `README.md`, `LICENSE`,
   `package.json`);
@@ -139,4 +153,4 @@ Reference implementations to copy from when a template here is ambiguous:
 `version`/`license` agreement — nothing about whether the keys inside are the
 ones that harness actually reads. A typo in a key name is therefore a silent
 load-time failure on that harness alone. Diff a generated manifest against the
-same file in a reference repo before pushing.
+same file in a reference plugin before committing.

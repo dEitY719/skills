@@ -1,8 +1,12 @@
 # packaging:scaffold-repo — README Template
 
-Written in Step 5 at `<dest>/<repo-name>/README.md`. Placeholders:
-`<repo-name>` = repo name, `<plugin>` = plugin key, `<owner>`/`<host>`
-from the flags, `<skill>` rows from the discovered skill list.
+Written in Step 5 at `<mono>/plugins/<repo-name>/README.md`, which becomes the
+mirror's README. Placeholders: `<repo-name>` = plugin/mirror repo name,
+`<plugin>` = plugin key, `<owner>` from the flags, `<mono-repo>` = the
+monorepo's `<owner>/<name>` (from `git -C <mono> remote get-url origin`),
+`<skill>` rows from the discovered skill list. The first line (mirror notice),
+the `npx skills add` line and the `## CI` section are the same in every plugin
+— copy them verbatim from a sibling `plugins/*/README.md` if in doubt.
 
 This template is designed to satisfy `packaging:structure-check`'s
 recommended checks out of the box: R3 ("Simple" — at least one `docs/` link,
@@ -14,6 +18,8 @@ files are placeholder stubs at create time — fill them later with
 ## Template
 
 ````markdown
+> 개발은 <mono-repo> (`plugins/<repo-name>/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # <repo-name>
 
 > 에이전트 스킬 마켓플레이스 repo. `<plugin>` 플러그인 하나가 아래 스킬들을 번들합니다.
@@ -29,6 +35,12 @@ Claude Code:
 
 다른 하네스(Codex / Kimi / Hermes / OpenCode / Antigravity / Gemini CLI)는 각자의
 플러그인 설치 경로를 씁니다. 매니페스트는 모두 repo 루트에 있습니다.
+
+npx skills (여러 하네스가 symlink 로 같은 스킬을 공유):
+
+```bash
+npx skills add <owner>/<repo-name>
+```
 
 ## 스킬 목록
 
@@ -57,6 +69,11 @@ Claude Code:
 ├── docs/skill-guides/ · docs/skill-output/
 └── README.md
 ```
+
+## CI
+
+Checks run in the development monorepo `<mono-repo>` (`.github/workflows/`, per-plugin
+settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## License
 

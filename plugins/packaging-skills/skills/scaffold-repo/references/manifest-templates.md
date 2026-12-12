@@ -1,4 +1,4 @@
-# packaging:scaffold-repo — Manifest, CI, LICENSE & .gitignore Templates
+# packaging:scaffold-repo — Manifest, CI config, LICENSE & .gitignore Templates
 
 The mechanical templates below (every file except `CLAUDE.md`/`GEMINI.md`) are
 implemented verbatim in `lib/scaffold_repo.sh`, run at Step 3. This file is
@@ -112,8 +112,8 @@ Load-bearing fields, in the order Kimi resolves them: `name` (must equal
 only. **No published JSON schema exists for this manifest**, and CI checks only
 that the file parses, is present, and agrees on `version`/`license` — so a
 misspelled key here fails silently at Kimi load time, not in CI. Diff a new
-manifest against a working one (`dEitY719/packaging-skills`,
-`dEitY719/harness-skills`) rather than trusting a green CI run.
+manifest against a working one (`<mono>/plugins/packaging-skills/`) rather
+than trusting a green CI run.
 
 ```json
 {
@@ -299,7 +299,7 @@ run it **from inside the repo** so the stored target is the bare relative name
 `CLAUDE.md`, which is what CI's `readlink AGENTS.md` check compares against:
 
 ```bash
-(cd <dest>/<repo-name> && ln -s CLAUDE.md AGENTS.md)
+(cd <mono>/plugins/<repo-name> && ln -s CLAUDE.md AGENTS.md)
 ```
 
 An absolute or `../`-prefixed target fails that check even when it resolves.
@@ -310,46 +310,16 @@ changing skills (bare `name:` matching the directory, namespaced invocation in
 prose, progressive disclosure, safety contracts), the version-bump list, and
 the no-emoji rule.
 
-## `.github/workflows/validate.yml`
+## `<mono>/.github/plugins/<repo-name>.json`
 
-Do **not** inline the checks — call the shared workflow, so a fix lands once
-for every `*-skills` repo.
+The plugin's CI settings in the monorepo — the plugin itself carries no
+`.github/`. `validate.yml` fails if a `plugins/<repo-name>/` has no config, and
+runs the skill checks only when `plugin-name` is set.
 
-```yaml
-name: validate
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: <plugin>
-```
-
-## `.github/workflows/board-sync.yml`
-
-```yaml
-name: board-sync
-
-on:
-  issues:
-    types: [opened, reopened, transferred]
-
-permissions:
-  contents: read
-
-jobs:
-  board-sync:
-    uses: dEitY719/harness-skills/.github/workflows/add-to-project.yml@main
-    secrets: inherit
+```json
+{
+  "plugin-name": "<plugin>"
+}
 ```
 
 ## `LICENSE` (MIT, current year)

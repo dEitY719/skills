@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # skills/scaffold-repo/lib/scaffold_repo.sh — deterministic half of packaging:scaffold-repo
-# Steps 3+5: golden split-layout directory tree, all seven harness
-# manifests, package.json, gemini-extension.json, the Hermes/OpenCode
-# integration files, both CI workflows, LICENSE, .gitignore.
+# Step 3: a new plugin inside a monorepo checkout -- <mono>/plugins/<name>/
+# (golden split layout: all seven harness manifests, package.json,
+# gemini-extension.json, the Hermes/OpenCode integration files, LICENSE,
+# .gitignore) plus its CI settings <mono>/.github/plugins/<name>.json. CI
+# lives only in the monorepo's root .github/, so the plugin carries none.
 #
 # Explicitly NOT handled here (left to the calling model, in SKILL.md
 # prose): copying skills into skills/ (needs post-copy frontmatter
 # judgment — Step 4), CLAUDE.md / GEMINI.md / README.md / INSTALL.md prose
-# content (needs per-skill judgment, not mechanical substitution), git
-# init/branch (Step 6), and any outward-facing call (gh repo create / git
-# push — confirmation-gated, Steps 7-8).
+# content (needs per-skill judgment, not mechanical substitution), the
+# monorepo branch/commit (Step 6), and any outward-facing call (gh repo
+# create / gh variable set — confirmation-gated, Steps 7-8).
 #
 # Usage:
 #   scaffold_repo.sh --name <repo-name> --plugin <plugin-key> \
-#     --dest <path> --owner <owner> --host <host> \
+#     [--monorepo <path>] --owner <owner> --host <host> \
 #     --description <marketplace one-liner> \
 #     --plugin-description <plugin description> \
 #     --skill <skill-name> [--skill <skill-name> ...]
@@ -22,25 +24,28 @@
 # sentinel (the alphabetically-first skill) — it does not create
 # skills/<skill> itself; Step 4 (cp -r into skills/) owns that.
 #
-# Exits non-zero (no writes) if <dest>/<repo-name> already exists.
+# Monorepo: --monorepo, else the enclosing git toplevel, else
+# ~/para/project/skills, else ~/para/project/skills-monorepo -- the first that
+# is one (has .github/plugins/ and scripts/release.sh). Exits non-zero (no
+# writes) if none is, or if the plugin dir or its CI config already exists.
 
 set -euo pipefail
 
 usage() {
-  echo "Usage: $0 --name <repo-name> --plugin <plugin-key> --dest <path> \\" >&2
+  echo "Usage: $0 --name <repo-name> --plugin <plugin-key> [--monorepo <path>] \\" >&2
   echo "          --owner <owner> --host <host> --description <text> \\" >&2
   echo "          --plugin-description <text> --skill <name> [--skill <name> ...]" >&2
   exit 1
 }
 
-NAME="" PLUGIN="" DEST="" OWNER="" HOST="" DESCRIPTION="" PLUGIN_DESCRIPTION=""
+NAME="" PLUGIN="" MONO="" OWNER="" HOST="" DESCRIPTION="" PLUGIN_DESCRIPTION=""
 SKILLS=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --name) NAME="$2"; shift 2 ;;
     --plugin) PLUGIN="$2"; shift 2 ;;
-    --dest) DEST="$2"; shift 2 ;;
+    --monorepo) MONO="$2"; shift 2 ;;
     --owner) OWNER="$2"; shift 2 ;;
     --host) HOST="$2"; shift 2 ;;
     --description) DESCRIPTION="$2"; shift 2 ;;
@@ -51,7 +56,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-for v in NAME PLUGIN DEST OWNER HOST DESCRIPTION PLUGIN_DESCRIPTION; do
+for v in NAME PLUGIN OWNER HOST DESCRIPTION PLUGIN_DESCRIPTION; do
   if [ -z "${!v}" ]; then
     echo "missing required --${v,,}" >&2
     usage
@@ -97,11 +102,25 @@ json_str() {
 DESCRIPTION_JSON="$(json_str "$DESCRIPTION")"
 PLUGIN_DESCRIPTION_JSON="$(json_str "$PLUGIN_DESCRIPTION")"
 
-REPO_DIR="$DEST/$NAME"
-if [ -e "$REPO_DIR" ]; then
-  echo "abort: $REPO_DIR already exists (not idempotent)" >&2
-  exit 1
+is_mono() { [ -d "$1/.github/plugins" ] && [ -f "$1/scripts/release.sh" ]; }
+if [ -n "$MONO" ]; then
+  is_mono "$MONO" || { echo "abort: --monorepo $MONO is not a monorepo (needs .github/plugins/ and scripts/release.sh)" >&2; exit 1; }
+else
+  for c in "$(git rev-parse --show-toplevel 2>/dev/null || true)" \
+           "$HOME/para/project/skills" "$HOME/para/project/skills-monorepo"; do
+    if [ -n "$c" ] && is_mono "$c"; then MONO="$c"; break; fi
+  done
+  [ -n "$MONO" ] || { echo "abort: no monorepo found (cwd's git toplevel, ~/para/project/skills, ~/para/project/skills-monorepo); pass --monorepo <path>" >&2; exit 1; }
 fi
+
+REPO_DIR="$MONO/plugins/$NAME"
+CONFIG="$MONO/.github/plugins/$NAME.json"
+for p in "$REPO_DIR" "$CONFIG"; do
+  if [ -e "$p" ]; then
+    echo "abort: $p already exists (not idempotent)" >&2
+    exit 1
+  fi
+done
 
 # <Plugin>: PascalCase of <plugin>, hyphens removed (gh-flow -> GhFlow).
 # A hyphenated plugin key otherwise produces an invalid JS identifier
@@ -137,12 +156,11 @@ mkdir -p \
   "$REPO_DIR/.hermes-plugin" \
   "$REPO_DIR/.opencode/plugins" \
   "$REPO_DIR/.agents/plugins" \
-  "$REPO_DIR/.github/workflows" \
   "$REPO_DIR/skills" \
   "$REPO_DIR/docs/skill-guides" \
   "$REPO_DIR/docs/skill-output"
 
-# --- Step 5: manifests, CI, LICENSE, .gitignore -----------------------------
+# --- manifests, CI config, LICENSE, .gitignore ------------------------------
 
 cat >"$REPO_DIR/.claude-plugin/marketplace.json" <<EOF
 {
@@ -344,39 +362,10 @@ cat >"$REPO_DIR/package.json" <<EOF
 }
 EOF
 
-cat >"$REPO_DIR/.github/workflows/validate.yml" <<EOF
-name: validate
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  validate:
-    uses: dEitY719/harness-skills/.github/workflows/skill-check.yml@main
-    with:
-      plugin-name: $PLUGIN
-EOF
-
-cat >"$REPO_DIR/.github/workflows/board-sync.yml" <<EOF
-name: board-sync
-
-on:
-  issues:
-    types: [opened, reopened, transferred]
-
-permissions:
-  contents: read
-
-jobs:
-  board-sync:
-    uses: dEitY719/harness-skills/.github/workflows/add-to-project.yml@main
-    secrets: inherit
+cat >"$CONFIG" <<EOF
+{
+  "plugin-name": "$PLUGIN"
+}
 EOF
 
 cat >"$REPO_DIR/LICENSE" <<EOF

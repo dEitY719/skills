@@ -12,29 +12,40 @@ trap 'rm -rf "$TMP"' EXIT
 
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
-# --- happy path --------------------------------------------------------
-OUT="$("$SCRIPT" \
-  --name demo-skills --plugin demo --dest "$TMP" \
+# A fake monorepo, and a HOME without the default checkouts so the fallback
+# can never reach a real one.
+MONO="$TMP/mono"
+mkdir -p "$MONO/.github/plugins" "$MONO/scripts" "$TMP/home" "$TMP/plain"
+touch "$MONO/scripts/release.sh"
+git init -q "$MONO"
+export HOME="$TMP/home"
+COMMON=(--owner acme --host github.com --description x --plugin-description y --skill a)
+
+# --- happy path (explicit --monorepo) ----------------------------------
+OUT="$(cd "$TMP/plain" && "$SCRIPT" \
+  --name demo-skills --plugin demo --monorepo "$MONO" \
   --owner acme --host github.com \
   --description "Demo marketplace" --plugin-description "Demo plugin" \
   --skill zeta --skill alpha)"
-REPO="$TMP/demo-skills"
-[ "$OUT" = "$REPO" ] || fail "stdout should print the repo path"
+REPO="$MONO/plugins/demo-skills"
+[ "$OUT" = "$REPO" ] || fail "stdout should print the plugin path"
 
 for f in \
   .claude-plugin/marketplace.json .claude-plugin/plugin.json \
   .codex-plugin/plugin.json .kimi-plugin/plugin.json \
   .hermes-plugin/plugin.yaml .hermes-plugin/__init__.py \
   .opencode/plugins/demo.js .agents/plugins/marketplace.json \
-  gemini-extension.json package.json \
-  .github/workflows/validate.yml .github/workflows/board-sync.yml \
-  LICENSE .gitignore
+  gemini-extension.json package.json LICENSE .gitignore
 do
   [ -f "$REPO/$f" ] || fail "missing $f"
 done
 for d in skills docs/skill-guides docs/skill-output; do
   [ -d "$REPO/$d" ] || fail "missing dir $d"
 done
+[ ! -e "$REPO/.github" ] || fail "plugin must not carry .github/ (CI is the monorepo's)"
+[ ! -e "$REPO/.git" ] || fail "plugin must not be a git repo"
+[ "$(jq -r '."plugin-name"' "$MONO/.github/plugins/demo-skills.json")" = demo ] \
+  || fail "monorepo CI config should name the plugin"
 
 # JSON must parse
 for j in .claude-plugin/marketplace.json .claude-plugin/plugin.json \
@@ -78,21 +89,43 @@ grep -q "export const DemoPlugin = " "$REPO/.opencode/plugins/demo.js" \
 grep -q '_SENTINEL = ("alpha", "SKILL.md")' "$REPO/.hermes-plugin/__init__.py" \
   || fail "hermes sentinel should pick the first skill alphabetically"
 
-# --- refuses to overwrite an existing destination -----------------------
-if "$SCRIPT" --name demo-skills --plugin demo --dest "$TMP" \
-     --owner acme --host github.com \
-     --description x --plugin-description y --skill a >/dev/null 2>&1; then
-  fail "should refuse an existing destination"
+# --- refuses an existing plugin dir, or an existing CI config alone -----
+if "$SCRIPT" --name demo-skills --plugin demo --monorepo "$MONO" "${COMMON[@]}" >/dev/null 2>&1; then
+  fail "should refuse an existing plugin dir"
+fi
+echo '{}' >"$MONO/.github/plugins/cfg-skills.json"
+if "$SCRIPT" --name cfg-skills --plugin cfg --monorepo "$MONO" "${COMMON[@]}" >/dev/null 2>&1; then
+  fail "should refuse an existing CI config"
+fi
+[ ! -e "$MONO/plugins/cfg-skills" ] || fail "an abort must write nothing"
+
+# --- monorepo discovery --------------------------------------------------
+mkdir -p "$MONO/plugins/demo-skills/skills/deep"
+OUT="$(cd "$MONO/plugins/demo-skills/skills/deep" && "$SCRIPT" --name top-skills --plugin top "${COMMON[@]}")"
+[ "$OUT" = "$MONO/plugins/top-skills" ] || fail "should use the enclosing monorepo, got $OUT"
+
+DEF="$HOME/para/project/skills-monorepo"
+mkdir -p "$HOME/para/project/skills" "$DEF/.github/plugins" "$DEF/scripts"
+touch "$DEF/scripts/release.sh"
+OUT="$(cd "$TMP/plain" && "$SCRIPT" --name home-skills --plugin home "${COMMON[@]}")"
+[ "$OUT" = "$DEF/plugins/home-skills" ] || fail "should fall back to the first default that is a monorepo, got $OUT"
+
+if "$SCRIPT" --name x-skills --plugin x --monorepo "$TMP/plain" "${COMMON[@]}" >/dev/null 2>&1; then
+  fail "should reject a --monorepo that is not a monorepo"
+fi
+rm -rf "$DEF"
+if (cd "$TMP/plain" && "$SCRIPT" --name none-skills --plugin none "${COMMON[@]}") >/dev/null 2>&1; then
+  fail "should abort when no monorepo is found"
 fi
 
 # --- descriptions with quotes/backslashes/newlines must not corrupt output
 "$SCRIPT" \
-  --name quote-skills --plugin quote --dest "$TMP" \
+  --name quote-skills --plugin quote --monorepo "$MONO" \
   --owner acme --host github.com \
   --description 'She said "hi" \o/' \
   --plugin-description $'multi\nline "desc" with a \\backslash' \
   --skill only >/dev/null
-QREPO="$TMP/quote-skills"
+QREPO="$MONO/plugins/quote-skills"
 python3 - "$QREPO" <<'PY'
 import json, pathlib, sys
 repo = pathlib.Path(sys.argv[1])
@@ -106,7 +139,7 @@ grep -q '^description: "multi\\nline \\"desc\\" with a \\\\backslash"$' \
   || fail "hermes plugin.yaml description not safely quoted"
 
 # --- rejects an unsafe identifier instead of emitting a broken manifest --
-if "$SCRIPT" --name 'not a repo name!' --plugin demo --dest "$TMP" \
+if "$SCRIPT" --name 'not a repo name!' --plugin demo --monorepo "$MONO" \
      --owner acme --host github.com \
      --description x --plugin-description y --skill a >/dev/null 2>&1; then
   fail "should reject an invalid --name"
