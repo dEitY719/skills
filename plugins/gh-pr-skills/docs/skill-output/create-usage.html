@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gh-pr:create — 사용 결과</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { interpolate-size: allow-keywords; }
+
+    html.theme-dark {
+      --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
+      --border: rgba(255,255,255,0.08);
+      --text: #EDEDED; --text-secondary: #888;
+      --accent: #3b82f6; --accent-secondary: #8b5cf6;
+      --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
+      --code-bg: rgba(255,255,255,0.05);
+    }
+    html.theme-light {
+      --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
+      --border: rgba(0,0,0,0.09);
+      --text: #0f172a; --text-secondary: #64748b;
+      --accent: #2563eb; --accent-secondary: #7c3aed;
+      --positive: #059669; --negative: #e11d48; --warning: #d97706;
+      --code-bg: rgba(0,0,0,0.045);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.72; -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.01em;
+      transition: background 0.3s, color 0.3s;
+      scrollbar-gutter: stable;
+    }
+    h1,h2,h3,h4 { color: var(--text); letter-spacing: -0.03em; line-height: 1.2; text-wrap: balance; }
+    h1 { font-weight: 800; }
+    h2 { font-weight: 700; }
+    h3 { font-weight: 600; }
+    p,li,td,th,span,label { color: var(--text); font-weight: 400; }
+    .text-secondary { color: var(--text-secondary); }
+    code, .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+    :not(pre) > code { background: var(--code-bg); padding: 0.12em 0.4em; border-radius: 4px; letter-spacing: 0; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; overflow-x: auto; line-height: 1.7; }
+    pre code { background: none; padding: 0; }
+    pre .cmt { color: var(--text-secondary); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 8px 20px rgba(0,0,0,0.10); }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeInUp 0.6s ease-out both; }
+    .animate.delay-1 { animation-delay: 0.08s; }
+    .animate.delay-2 { animation-delay: 0.16s; }
+    .animate.delay-3 { animation-delay: 0.24s; }
+    .animate.delay-4 { animation-delay: 0.32s; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      body { background: white !important; color: black !important; }
+      .viz-menu { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      .wrap { max-width: none; padding: 0; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    }
+    @page { margin: 1in; }
+
+    .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+    }
+    .viz-menu-toggle:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 200px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; backdrop-filter: blur(16px);
+    }
+    .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
+    .viz-menu-dropdown button:hover { background: var(--surface-hover); }
+    .viz-menu-dropdown svg { flex: 0 0 auto; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 28px 96px; }
+
+    header.hero { padding: 68px 0 36px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 18px; }
+    .eyebrow svg { color: var(--accent); }
+    h1 { font-size: clamp(34px, 5.4vw, 54px); }
+    h1 .ns { color: var(--text-secondary); font-weight: 500; }
+    .lede { font-size: clamp(16px, 2vw, 18.5px); color: var(--text-secondary); max-width: 66ch; margin-top: 18px; }
+
+    .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 14px; margin: 32px 0 26px; }
+    .flow-node { flex: 1 1 210px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; }
+    .flow-node .label { font-size: 11px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-secondary); }
+    .flow-node .val { font-size: 15.5px; font-weight: 600; line-height: 1.45; }
+    .flow-node.cmd { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .flow-node.cmd .val { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 16px; }
+    .flow-node.out { border-color: color-mix(in srgb, var(--positive) 45%, transparent); }
+    .flow-arrow { display: flex; align-items: center; color: var(--text-secondary); font-size: 15px; letter-spacing: 0.08em; }
+    @media (max-width: 720px) { .flow-arrow { transform: rotate(90deg); justify-content: center; width: 100%; } }
+
+    .note { border: 1px solid color-mix(in srgb, var(--warning) 42%, var(--border));
+      border-left: 3px solid var(--warning); background: color-mix(in srgb, var(--warning) 7%, var(--surface));
+      border-radius: 12px; padding: 20px 22px; display: flex; gap: 14px; align-items: flex-start; margin-bottom: 44px; }
+    .note svg { flex: 0 0 auto; margin-top: 3px; color: var(--warning); }
+    .note .tag { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--warning); margin-bottom: 7px; }
+    .note p { font-size: 14.5px; line-height: 1.72; }
+
+    section { margin-bottom: 52px; }
+    h2 { font-size: clamp(21px, 2.8vw, 27px); margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+    h2 .num { font-size: 13px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace;
+      border: 1px solid var(--border); background: var(--surface); border-radius: 7px; padding: 3px 9px; letter-spacing: 0; }
+    .sub { color: var(--text-secondary); font-size: 14.5px; margin-bottom: 22px; }
+
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .card h3 { font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .card ul { margin: 0; padding-left: 20px; }
+    .card li { margin-bottom: 9px; font-size: 14.5px; }
+    .card li:last-child { margin-bottom: 0; }
+    .card p { font-size: 14.5px; }
+    .ic-pos { color: var(--positive); } .ic-warn { color: var(--warning); } .ic-neg { color: var(--negative); }
+    .ic-acc { color: var(--accent); }
+    .card.gate { border-left: 3px solid var(--warning); }
+    .card.result { border-left: 3px solid var(--positive); }
+    .card.notleft { border-left: 3px solid var(--negative); }
+
+    .markers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .marker { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--positive);
+      background: var(--code-bg); border: 1px dashed var(--border); border-radius: 6px; padding: 4px 9px; letter-spacing: 0; }
+    .marker.fail { color: var(--negative); }
+
+    .bodystruct { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .bodystruct span { font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px;
+      border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); letter-spacing: 0; }
+
+    footer { border-top: 1px solid var(--border); padding-top: 26px; color: var(--text-secondary); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">본문으로 건너뛰기</a>
+
+  <div class="viz-menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="메뉴">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="viz-menu-dropdown" id="vizMenuDropdown">
+      <button onclick="cycleTheme()"><span id="themeIcon"></span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download PNG</span>
+      </button>
+      <button onclick="window.print()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Print / PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <main id="main-content" role="main">
+  <div class="wrap">
+
+    <header class="hero">
+      <div class="eyebrow animate">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        gh-pr plugin · 사용 결과
+      </div>
+      <h1 class="animate delay-1"><span class="ns">gh-pr:</span>create</h1>
+      <p class="lede animate delay-2">
+        base 에서 분기한 이후의 <strong>모든 커밋</strong>을 받아 Pull Request 1건을 생성합니다.
+      </p>
+
+      <div class="flow animate delay-3">
+        <div class="flow-node">
+          <span class="label">Input</span>
+          <span class="val">base 분기 이후의 모든 커밋</span>
+        </div>
+        <div class="flow-arrow">──▶</div>
+        <div class="flow-node cmd">
+          <span class="label">Skill</span>
+          <span class="val">/gh-pr:create</span>
+        </div>
+        <div class="flow-arrow">──▶</div>
+        <div class="flow-node out">
+          <span class="label">Output</span>
+          <span class="val">Pull Request</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="note animate delay-4">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>
+        <span class="tag">Note — 미실행 예시</span>
+        <p><strong>미실행 예시</strong> — gh-pr 스킬 8개는 모두 live repo 에 쓰므로 문서화 목적으로 실행하지 않았습니다.
+        명령·게이트·결과는 <code>skills/create/SKILL.md</code> 인용이며 <strong>실행 로그가 아닙니다.</strong></p>
+      </div>
+    </div>
+
+    <section data-reveal>
+      <h2><span class="num">01</span>실행할 명령</h2>
+      <p class="sub">형식 한 줄과 대표 호출 네 가지.</p>
+
+      <div class="card">
+        <h3><svg class="ic-acc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>실행할 명령</h3>
+        <pre><code>/gh-pr:create [issue-number] [remote] [--no-stack | --base &lt;branch&gt;]
+/gh-pr:create                        <span class="cmt"># base 자동 결정(신호 없음 → main)</span>
+/gh-pr:create 42                     <span class="cmt"># 본문에 Closes #42 강제</span>
+/gh-pr:create --base release/v2.0    <span class="cmt"># base 명시, stacked 탐지 우회</span>
+/gh-pr:create -h                     <span class="cmt"># references/help.md 출력 후 중단</span></code></pre>
+      </div>
+    </section>
+
+    <section data-reveal>
+      <h2><span class="num">02</span>입력</h2>
+      <p class="sub">무엇이 입력인지, 그리고 실행 전 충족돼야 하는 선행 조건.</p>
+
+      <div class="grid2">
+        <div class="card">
+          <h3><svg class="ic-acc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>입력</h3>
+          <ul>
+            <li><strong><code>&lt;base&gt;..HEAD</code> range 의 모든 커밋</strong> — HEAD 하나가 아니다.
+            <code>git log &lt;base&gt;..HEAD</code> 가 곧 PR 본문의 계약이다.</li>
+            <li><strong>이슈 번호(선택)</strong> — 명시 인자 <span class="text-secondary">──▶</span>
+            최근 대화의 <code>#N</code> <span class="text-secondary">──▶</span>
+            range 안 커밋 푸터 <span class="text-secondary">──▶</span> 없으면 생략.</li>
+          </ul>
+        </div>
+        <div class="card gate">
+          <h3><svg class="ic-warn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>게이트 — 하나라도 어기면 중단</h3>
+          <ul>
+            <li>base 브랜치 위가 아니어야 한다 — 위면 "create a feature branch first" 로 중단.</li>
+            <li><code>&lt;base&gt;..HEAD</code> 가 비어 있지 않아야 한다 — <code>nothing-to-pr</code> 이면 중단.</li>
+            <li><code>--no-stack</code> 과 <code>--base</code> 를 같이 주면 push 전에 <code>rc=2</code> 로 중단.</li>
+            <li>자동 탐지된 부모 PR 은 <code>OPEN</code> 이어야 한다 (<code>rc=5</code>).</li>
+            <li>Step 4.5 lint 게이트가 <strong>push 전에</strong> 통과해야 한다 (<code>GH_PR_LINT_BYPASS=1</code> 로 lint·pr-gate 모두 skip).</li>
+            <li>lint 다음 — lint 도구가 없어도 — repo 의 <code>pr-gate</code> mise task 가 있으면 <code>mise run pr-gate</code> 가 통과해야 한다. task 가 없거나 <code>mise</code> 가 없으면 skip. <code>GH_PR_TEST_BYPASS=1</code> 은 pr-gate 만 건너뛰며, 테스트를 직접 돌린 뒤에만 쓰고 보고에 적는다.</li>
+            <li>upstream 이 diverge 했으면 중단하고 사용자에게 묻는다 — 스스로 force-push 하지 않는다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section data-reveal>
+      <h2><span class="num">03</span>결과 (실행 시)</h2>
+      <p class="sub">생성되는 산출물이 무엇이고 어디에 남는지 — 검증 가능한 형태로.</p>
+
+      <div class="grid2" style="margin-bottom:18px;">
+        <div class="card result">
+          <h3><svg class="ic-pos" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>Pull Request 1건</h3>
+          <p><code>gh pr view &lt;N&gt;</code> 로 확인 가능. 70자 미만 명령형 제목, range 의
+          <strong>모든</strong> 커밋을 다루는 Changes, 이슈가 있으면 <code>Closes #N</code>(버그면 <code>Fixes #N</code>),
+          stacked 면 <code>Depends on #&lt;PARENT_PR&gt;</code>. <code>--assignee @me</code> 로 항상 자기 할당.</p>
+          <div class="bodystruct">
+            <span>## Summary</span><span>## Changes</span><span>## Test plan</span><span>## Related</span>
+          </div>
+        </div>
+        <div class="card result">
+          <h3><svg class="ic-pos" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>push 된 원격 브랜치</h3>
+          <p>upstream 이 없거나 mispair 면 <code>git push -u &lt;remote&gt; HEAD</code>,
+          앞서 있기만 하면 <code>git push</code>.
+          <strong>push 대상 remote 와 PR 이 열리는 서버는 동일하다.</strong></p>
+        </div>
+        <div class="card result">
+          <h3><svg class="ic-pos" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4a1 1 0 0 1 1-1h9z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>라벨</h3>
+          <p>conventional-commit 타입과 PR 범위에서 유도하되 <strong>저장소에 이미 존재하는 라벨만</strong> 적용된다.
+          없는 라벨은 조용히 skip 되고 새로 만들지 않는다.</p>
+        </div>
+        <div class="card result">
+          <h3><svg class="ic-pos" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>프로젝트 보드</h3>
+          <p>PR 카드가 <code>In review</code> 로, GitHub builtin 이 잘못 옮긴 Issue 카드는
+          <code>In progress</code> 로 교정된다.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h3><svg class="ic-acc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>stdout 보고</h3>
+        <p><code>[OK] PR: &lt;url&gt;</code> + <code>[OK] Board sync: ...</code> +
+        <code>Next: /gh-pr:reply (after CI green)</code>.
+        실패 시에는 <code>[FAIL] &lt;한 줄 이유&gt;</code> + <code>Next: &lt;복구&gt;</code>.</p>
+        <div class="markers">
+          <span class="marker">[step:gh-pr-create/push-and-create] OK</span>
+          <span class="marker">[step:gh-pr-create/labels] OK</span>
+          <span class="marker">[step:gh-pr-create/board-sync] OK</span>
+          <span class="marker">[step:gh-pr-create/report] OK</span>
+        </div>
+      </div>
+
+      <div class="card notleft">
+        <h3><svg class="ic-neg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg>남지 않는 것</h3>
+        <p>리뷰 코멘트도 승인 판정도 머지도 없다.
+        그것들은 <code>/gh-pr:review</code>, <code>/gh-pr:approve</code>, <code>/gh-pr:merge</code> 의 일이다.</p>
+      </div>
+    </section>
+
+    <footer>
+      근거: <code>skills/create/SKILL.md</code> ·
+      <code>skills/create/references/{help,options,constraints,branch-state,push-and-create,pr-body-template,stacked-pr,lint-guard,report-template}.md</code>
+    </footer>
+
+  </div>
+  </main>
+
+  <script>
+    function toggleMenu() {
+      var d = document.getElementById('vizMenuDropdown');
+      if (d) d.classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.viz-menu')) {
+        var d = document.getElementById('vizMenuDropdown');
+        if (d) d.classList.remove('open');
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var d = document.getElementById('vizMenuDropdown');
+        if (d) d.classList.remove('open');
+      }
+    });
+
+    var SVG_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    var SVG_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="3.2" y1="3.2" x2="5" y2="5"/><line x1="19" y1="19" x2="20.8" y2="20.8"/><line x1="1.5" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.5" y2="12"/><line x1="3.2" y1="20.8" x2="5" y2="19"/><line x1="19" y1="5" x2="20.8" y2="3.2"/></svg>';
+
+    var savedTheme = localStorage.getItem('viz-theme');
+    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    function applyTheme(t) {
+      document.documentElement.className = 'theme-' + t;
+      document.getElementById('themeIcon').innerHTML = t === 'dark' ? SVG_MOON : SVG_SUN;
+      document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('viz-theme', t);
+      currentTheme = t;
+    }
+    function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+    applyTheme(currentTheme);
+
+    document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+    async function downloadImage() {
+      var menu = document.querySelector('.viz-menu');
+      menu.style.display = 'none';
+      try {
+        var url = await htmlToImage.toPng(document.body, { quality: 1, pixelRatio: 2, filter: function(n) { return !n.classList || !n.classList.contains('viz-menu'); } });
+        var a = document.createElement('a'); a.href = url;
+        a.download = 'gh-pr-create-usage.png'; a.click();
+      } catch (e) { console.error('Download failed:', e); }
+      menu.style.display = '';
+    }
+  </script>
+</body>
+</html>
