@@ -1,3 +1,5 @@
+> 개발은 dEitY719/skills (`plugins/herdr-skills/`)에서 합니다. 이 저장소는 배포용 읽기 전용 미러입니다.
+
 # herdr-skills
 
 > 에이전트 스킬 마켓플레이스 repo. `herdr` 플러그인 하나가 [Herdr](https://github.com/herdrdev/herdr)(코딩 에이전트용 터미널 멀티플렉서)를 다루는 스킬을 번들합니다.
