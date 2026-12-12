@@ -1,0 +1,6 @@
+{
+  "name": "skills-map",
+  "version": "0.4.0",
+  "description": "Usage-aware skill exposure map: /skills-map pane over the CLI engine in bin/skills_map.py; re-projects saved skill overrides into settings.json on session start.",
+  "types": "./types/index.d.ts"
+}

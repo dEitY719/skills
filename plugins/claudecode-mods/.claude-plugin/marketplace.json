@@ -1,0 +1,26 @@
+{
+  "name": "claudecode-mods",
+  "owner": {
+    "name": "dEitY719"
+  },
+  "plugins": [
+    {
+      "name": "skills-map",
+      "source": "./skills-map",
+      "version": "0.4.0",
+      "tags": [
+        "mod"
+      ],
+      "description": "Usage-aware skill exposure map: /skills-map pane to see usage and token cost and toggle skills on/off."
+    },
+    {
+      "name": "cache-watch",
+      "source": "./cache-watch",
+      "version": "0.1.0",
+      "tags": [
+        "mod"
+      ],
+      "description": "Records the last prompt-cache touch per session for status line cache-TTL display."
+    }
+  ]
+}

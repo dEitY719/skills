@@ -1,0 +1,5 @@
+{
+  "name": "cache-watch",
+  "version": "0.1.0",
+  "description": "Records the last prompt-cache touch per session to a small file a status line can read to show cache TTL."
+}
