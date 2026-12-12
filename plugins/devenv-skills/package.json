@@ -1,0 +1,22 @@
+{
+  "name": "devenv-skills",
+  "version": "0.2.17",
+  "description": "Skills for one-time machine and toolchain environment setup: mise + uv migration, Makefile generation, dotfiles symlinks, SSH key delegation, self-hosted GitHub Actions runners",
+  "type": "module",
+  "main": ".opencode/plugins/devenv.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dEitY719/devenv-skills.git"
+  },
+  "keywords": [
+    "skills",
+    "plugin",
+    "marketplace",
+    "devenv",
+    "mise",
+    "makefile",
+    "symlink",
+    "ssh"
+  ]
+}
