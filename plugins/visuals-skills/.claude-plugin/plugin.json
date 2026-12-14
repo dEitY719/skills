@@ -1,6 +1,6 @@
 {
   "name": "visuals",
-  "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; vertical scroll-snap decks built from a Markdown file; and Excalidraw architecture and concept diagrams. Bundles the 'visualize', 'md-to-scrolldeck', and 'excalidraw-diagram' skills.",
+  "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; self-contained 1280x720 presentation decks built from one Markdown document; and Excalidraw architecture and concept diagrams. Bundles the 'visualize', 'slides', and 'excalidraw-diagram' skills.",
   "version": "0.6.3",
   "author": {
     "name": "dEitY719",
