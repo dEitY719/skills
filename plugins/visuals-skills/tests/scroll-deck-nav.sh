@@ -10,26 +10,24 @@ done
 dirs=""
 trap 'rm -rf $dirs' EXIT
 trap 'exit 1' INT TERM HUP
+dump_dom() { "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "$1"; }
 # Load a trivial page from $1; Chromium stderr lands in $1/probe.err.
 probe() {
   printf '<body>DECK-PROBE-OK</body>' > "$1/probe.html"
-  "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$1/probe.html" > "$1/probe.out" 2> "$1/probe.err" || :
+  dump_dom "file://$1/probe.html" > "$1/probe.out" 2> "$1/probe.err" || :
   grep -q 'DECK-PROBE-OK' "$1/probe.out"
 }
-tmp=$(mktemp -d); dirs=$tmp; home_tmp=""; readable=1
+tmp=$(mktemp -d); dirs=$tmp; home_tmp=""
 # Snap Chromium cannot read /tmp or hidden dirs under $HOME, so retry in a visible $HOME dir (#10).
 if ! probe "$tmp"; then
-  readable=0
-  if [ -n "${HOME:-}" ] && home_tmp=$(mktemp -d "$HOME/scroll-deck-nav.XXXXXX" 2>/dev/null); then
-    dirs="$dirs $home_tmp"
-    if probe "$home_tmp"; then tmp=$home_tmp; readable=1; fi
+  if [ -n "${HOME:-}" ] && home_tmp=$(mktemp -d "$HOME/scroll-deck-nav.XXXXXX" 2>/dev/null) && dirs="$dirs $home_tmp" && probe "$home_tmp"; then
+    tmp=$home_tmp
+  else
+    echo "[FAIL] slides navigation: $chrome could not load a probe page from $tmp${home_tmp:+ or $home_tmp} (snap Chromium reads only visible dirs under \$HOME); its stderr:"
+    tail -n 3 "${home_tmp:-$tmp}/probe.err"
+    exit 1
   fi
 fi
-[ "$readable" = 1 ] || {
-  echo "[FAIL] slides navigation: $chrome could not load a probe page from $tmp${home_tmp:+ or $home_tmp} (snap Chromium reads only visible dirs under \$HOME); its stderr:"
-  tail -n 3 "${home_tmp:-$tmp}/probe.err"
-  exit 1
-}
 awk '/^```html/ {on=1; next} /^```/ {on=0} on {if (/YOUR SLIDES HERE/) {for(i=1;i<=5;i++) printf "<section class=\"slide\" id=\"s%d\"><h2>Slide %d</h2></section>\n",i,i; next} print}' "$root/skills/slides/references/deck-skeleton.md" > "$tmp/deck.html"
 cat >> "$tmp/deck.html" <<'HTML'
 <script>
@@ -52,7 +50,7 @@ window.addEventListener('load', function () {
 });
 </script>
 HTML
-"$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/deck.html#5" > "$tmp/out" 2> "$tmp/err" || :
+dump_dom "file://$tmp/deck.html#5" > "$tmp/out" 2> "$tmp/err" || :
 result=$(sed -n 's/.*data-test-result="\([^"]*\)".*/\1/p' "$tmp/out")
 [ "$result" = PASS ] || { echo "[FAIL] slides navigation: ${result:-no test result in DOM} (deck-skeleton navigation)"; tail -n 3 "$tmp/err"; exit 1; }
 echo '[OK] slides navigation and #5'
