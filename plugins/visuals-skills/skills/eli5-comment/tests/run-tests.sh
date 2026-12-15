@@ -288,7 +288,7 @@ run_c --number 5 --key card --repin def5678 --post > "$WORK/q3"
 check "quote: --repin 도 인용 코멘트는 안 건드림" 'grep -q "X PATCH repos/o/r/issues/comments/91" "$FAKE_LOG" && ! grep -q "comments/90" "$FAKE_LOG"'
 printf '설명: <!-- eli5-comment:card --> 표지\n' > "$WORK/body5.md"
 run_c --number 5 --key card --body-file "$WORK/body5.md" > "$WORK/q4"
-check "quote: 본문 중간에 표지가 있어도 맨 위에 표지를 붙임" '[[ "$(sed -n 3p "$WORK/q4")" == "<!-- eli5-comment:card -->" ]]'
+check "quote: 본문 중간에 표지가 있어도 맨 위에 표지를 붙임" '[[ "$(awk '"'"'/^----$/{getline; print; exit}'"'"' "$WORK/q4")" == "<!-- eli5-comment:card -->" ]]'
 
 # ── render_png.mjs (선택) ───────────────────────────────────────────
 if ! command -v node >/dev/null 2>&1; then
