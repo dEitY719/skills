@@ -137,8 +137,17 @@ grep -qF -- '<eli5-dir>/SKILL.md and follow its steps 1-5' "$e" ||
 # The card is the comment that starts with the marker; a review quoting it is not (skills#17).
 grep -qF -- 'startswith("<!-- eli5-comment:card -->")' "$e" ||
     { say "FAIL  D4 card check does not use startswith in $e (skills#17)"; fail=1; }
-if grep -qF -- 'contains("<!-- eli5-comment:' "$e"; then
+if grep -qF -- 'contains("<!-- eli5-comment:card -->")' "$e"; then
     say "FAIL  D4 card check matches a quoted marker with contains() in $e (skills#17)"; fail=1
+fi
+# Run the D4 filter itself: a grep alone stays green on a broken regex or escape (PR #18 review).
+d4=$(sed -n "s/^  --jq '\(.*\)'$/\1/p" "$e")
+if ! command -v jq >/dev/null 2>&1; then
+    say 'SKIP  jq not installed: D4 filter not executed'
+elif [ "$(printf '%s' '[{"body":"review quotes <!-- eli5-comment:card --> mid-body"},{"body":"\t <!-- eli5-comment:card -->\ncard"},{"body":null}]' |
+    jq -r "$d4" 2>&1)" != '	 <!-- eli5-comment:card -->
+card' ]; then
+    say "FAIL  D4 filter in $e does not return exactly the card comment (skills#17)"; fail=1
 fi
 grep -qF -- '<ELI5_STEP>' skills/wave/references/lineage.md ||
     { say 'FAIL  lineage.md does not fill <ELI5_STEP> (skills#14)'; fail=1; }

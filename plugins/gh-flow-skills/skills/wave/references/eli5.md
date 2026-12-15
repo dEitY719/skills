@@ -39,8 +39,8 @@ it instead, with the wave run as the explicit request.
 
   ```
   4b. Picture comment (gh-flow:wave's references/eli5.md). Skip to step 5 if the
-     PR already has the card comment (one that starts with <!-- eli5-comment:card -->;
-     a review that only quotes the marker is not it), its pinned <sha> is
+     PR already has the card comment (one that starts with <!-- eli5-comment:card -->
+     after leading whitespace; a review that only quotes the marker is not it), its pinned <sha> is
      an ancestor of HEAD and git diff --quiet <sha> HEAD -- . ':!docs/pr-assets'
      (nothing but the picture changed since; resume). Otherwise read
      <eli5-dir>/SKILL.md and follow its steps 1-5 for PR <PR> as an explicit
