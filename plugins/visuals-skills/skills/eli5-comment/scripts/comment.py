@@ -4,7 +4,8 @@
     python3 <스킬 폴더>/scripts/comment.py --number 42 --key card --body-file body.md          # 미리 보기
     python3 <스킬 폴더>/scripts/comment.py --number 42 --key card --body-file body.md --post   # 실제 게시
 
-- 본문 맨 위에 숨은 표지 `<!-- eli5-comment:<key> -->` 를 넣고, 같은 표지가 있는 코멘트를 찾아 고친다.
+- 본문 맨 위에 숨은 표지 `<!-- eli5-comment:<key> -->` 를 넣고, 같은 표지로 시작하는 코멘트를 찾아 고친다.
+  표지를 본문 중간에 인용만 한 코멘트(리뷰 등)는 건드리지 않는다.
   그래서 다시 실행해도 코멘트가 늘어나지 않는다. PR 과 이슈는 같은 번호 체계라 --number 하나로 된다.
 - 본문의 그림이 모두 커밋 고정 주소(blob/<sha>/<경로>?raw=true)이고 실제로 있는지 게시 전에 확인한다.
   브랜치 이름 주소나 임시 주소(PLACEHOLDER 등)가 있으면 미리 보기에서도 멈춘다.
@@ -99,7 +100,8 @@ def find_comment(repo: str, number: int, marker: str) -> dict | None:
         if not line.strip():
             continue
         c = json.loads(line)
-        if marker in (c.get("body") or ""):
+        # 게시 경로가 표지를 맨 앞에 붙인다 — 본문 중간에 인용된 표지는 카드가 아니다 (skills#17).
+        if (c.get("body") or "").lstrip().startswith(marker):
             return c
     return None
 
@@ -151,7 +153,7 @@ def main() -> None:
         body = repin(old, a.repin, repo)
     else:
         body = a.body_file.read_text(encoding="utf-8").strip()
-        if marker not in body:
+        if not body.startswith(marker):
             body = f"{marker}\n{body}"
 
     problems = check_images(body)

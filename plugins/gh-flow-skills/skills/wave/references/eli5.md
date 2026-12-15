@@ -100,10 +100,12 @@ Right after the `mergeCommit.oid` check, unless `--no-eli5` or `--no-merge`:
 
 ```
 GH_HOST="$TARGET_HOST" gh api --paginate "repos/$TARGET_REPO/issues/<PR>/comments" \
-  --jq '.[] | select(.body | contains("<!-- eli5-comment:card -->")) | .body'
+  --jq '.[] | select((.body // "") | sub("^\\s+"; "") | startswith("<!-- eli5-comment:card -->")) | .body'
 ```
 
-- Exactly one comment carries the marker.
+- Exactly one comment starts with the marker (after leading whitespace). A
+  comment that only quotes it mid-body, such as a review, is not the card and
+  does not count (skills#17).
 - Every picture URL in it is `blob/<sha>/docs/pr-assets/...`, and `<sha>` is
   on base: `git -C "$MAIN" fetch <remote> <base>`, then
   `git -C "$MAIN" merge-base --is-ancestor <sha> <remote>/<base>`.
