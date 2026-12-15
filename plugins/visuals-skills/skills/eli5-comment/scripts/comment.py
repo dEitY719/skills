@@ -75,12 +75,12 @@ def check_images(body: str) -> list[str]:
     return problems
 
 
-def repin(body: str, sha: str) -> str:
-    """본문 그림 주소의 커밋 SHA 만 sha 로 바꾼다. 경로·쿼리·나머지 글은 그대로 둔다."""
+def repin(body: str, sha: str, repo: str) -> str:
+    """이 저장소(repo) 의 고정 주소 SHA 만 sha 로 바꾼다. 다른 저장소 주소·경로·쿼리·나머지 글은 그대로 둔다."""
     def swap(m: re.Match) -> str:
         url = m.group(0)
         p = IMG.match(url)
-        if not p:
+        if not p or f"{p.group(1)}/{p.group(2)}".lower() != repo.lower():
             return url
         return url[: p.start(3)] + sha + url[p.end(3) :]
 
@@ -142,7 +142,7 @@ def main() -> None:
         old = (existing.get("body") or "").strip()
         if not any(IMG.match(m.group(1) or m.group(2)) for m in SRC.finditer(old)):
             raise SystemExit("--repin: 코멘트에 커밋 고정 그림 주소가 없습니다")
-        body = repin(old, a.repin)
+        body = repin(old, a.repin, repo)
     else:
         body = a.body_file.read_text(encoding="utf-8").strip()
         if marker not in body:

@@ -38,7 +38,7 @@ repo_url() {
 
 if [[ "$IN_REPO" == 1 ]]; then
   if [[ $# -lt 2 ]]; then
-    sed -n '2,19p' "$0" >&2
+    sed -n '2,18p' "$0" >&2
     exit 2
   fi
   DIR="${1%/}"
@@ -87,7 +87,7 @@ if [[ "$IN_REPO" == 1 ]]; then
 fi
 
 if [[ $# -lt 3 ]]; then
-  sed -n '2,19p' "$0" >&2
+  sed -n '2,18p' "$0" >&2
   exit 2
 fi
 BRANCH="$1"

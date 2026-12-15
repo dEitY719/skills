@@ -38,15 +38,15 @@ check (D5) resolved; the coordinator writes it into the brief literally.
      session (a PR-body number only with its source); start no app, so no
      compare/image/markers sheets, only before/after/flow/tiles/unverified, and
      a PR that changes a screen gets 화면 미촬영 in unverified; publish with
-     bash <eli5-dir>/scripts/publish_assets.sh --in-repo docs/pr-assets <out>/pr<PR>-card.png
+     GH_HOST=<host> ELI5_REMOTE=<remote> bash <eli5-dir>/scripts/publish_assets.sh --in-repo docs/pr-assets <out>/pr<PR>-card.png
      (never a pr-assets/* branch), key card, post only through
-     <eli5-dir>/scripts/comment.py, never gh pr comment; keep scratch output in
+     GH_HOST=<host> <eli5-dir>/scripts/comment.py --repo <owner/repo>, never gh pr comment; keep scratch output in
      your scratchpad and rm only as a standalone one-line command; open the PNG
      yourself (visual_check: done, or skipped if you cannot read images). Then
      run gh pr checks <PR> --watch once more. On failure retry 4b once; still
      failing -> do not merge, report [FAIL] eli5 — <reason>.
   5b. Right after step 5 prints MERGED <oid>:
-     python3 <eli5-dir>/scripts/comment.py --number <PR> --key card --repin <oid> --post
+     GH_HOST=<host> python3 <eli5-dir>/scripts/comment.py --number <PR> --key card --repin <oid> --post --repo <owner/repo>
      It rewrites only the SHA of each pinned URL and stops if the path is
      missing at <oid>. A failure here does not undo the merge: report
      [OK] merged with eli5: [WARN] repin failed.
