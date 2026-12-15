@@ -15,7 +15,7 @@
 # - --in-repo: 그림 브랜치 대신 지금 작업 브랜치에 <폴더>/<이름> 으로 커밋하고 그 브랜치를 push 한 뒤,
 #   그 head 커밋 고정 주소를 출력한다. 그림이 PR 과 함께 base 에 머지되므로 브랜치를 지워도 남는다.
 #   그 경로들만 커밋한다(이미 스테이징된 다른 변경은 그대로 둔다). 내용이 같으면 새 커밋 없이 HEAD 를 쓴다.
-#   분리된 HEAD 와 main·master 브랜치는 거부한다. 코드 브랜치이므로 pre-push 훅은 건너뛰지 않는다.
+#   분리된 HEAD 와 main·master 브랜치는 거부한다. 코드 브랜치이므로 훅은 건너뛰지 않는다. --dry-run 도 로컬 커밋은 만든다.
 set -euo pipefail
 
 DRY=0
@@ -29,8 +29,11 @@ REMOTE="${ELI5_REMOTE:-origin}"
 # 커밋 고정 주소 출력. 웹 주소: gh 가 있으면 저장소 주소를, 없으면 remote URL 을 https 로 바꿔 쓴다.
 print_urls() {
   local url f
-  if ! url="$(gh repo view --json url --jq .url 2>/dev/null)" || [[ -z "$url" ]]; then
-    url="$(git remote get-url "$REMOTE" | sed -E 's#^git@([^:]+):#https://\1/#; s#\.git$##')"
+  local remote_url
+  remote_url="$(git remote get-url "$REMOTE")"
+  # gh 에 이 remote 주소를 넘겨 그 저장소의 주소를 받는다(gh 의 기본 저장소가 아니라 push 한 곳).
+  if ! url="$(gh repo view "$remote_url" --json url --jq .url 2>/dev/null)" || [[ -z "$url" ]]; then
+    url="$(printf '%s\n' "$remote_url" | sed -E 's#^git@([^:]+):#https://\1/#; s#\.git$##')"
   fi
   echo "commit $COMMIT"
   [[ "$DRY" == 1 ]] && echo "(dry-run: push 하지 않음)"

@@ -140,8 +140,14 @@ def main() -> None:
                 f"--repin: {repo}#{a.number} 에 {marker} 코멘트가 없습니다 — 먼저 --body-file 로 게시하세요"
             )
         old = (existing.get("body") or "").strip()
-        if not any(IMG.match(m.group(1) or m.group(2)) for m in SRC.finditer(old)):
-            raise SystemExit("--repin: 코멘트에 커밋 고정 그림 주소가 없습니다")
+        ours = [
+            p
+            for m in SRC.finditer(old)
+            if (p := IMG.match(m.group(1) or m.group(2)))
+            and f"{p.group(1)}/{p.group(2)}".lower() == repo.lower()
+        ]
+        if not ours:
+            raise SystemExit(f"--repin: 코멘트에 {repo} 의 커밋 고정 그림 주소가 없습니다")
         body = repin(old, a.repin, repo)
     else:
         body = a.body_file.read_text(encoding="utf-8").strip()
