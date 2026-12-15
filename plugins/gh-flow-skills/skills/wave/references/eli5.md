@@ -114,7 +114,7 @@ failing, `Next:` carries the exact command.
 [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] || case "<skill-base-dir>" in /*) CLAUDE_PLUGIN_ROOT=$(cd -P -- "<skill-base-dir>/../.." 2>/dev/null && pwd) ;; esac  # tier 2, agent-filled (#41)
 d=${ELI5_COMMENT_DIR:-}
 if [ -z "$d" ] && [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then  # sibling plugin in the same cache: <cache>/<marketplace>/visuals/<version>/
-    for c in "$CLAUDE_PLUGIN_ROOT"/../../../*/visuals/*/skills/eli5-comment; do [ -f "$c/scripts/comment.py" ] && d=$c; done
+    d=$(for c in "$CLAUDE_PLUGIN_ROOT"/../../../*/visuals/*/skills/eli5-comment; do [ -f "$c/scripts/comment.py" ] && printf '%s\n' "$c"; done | sort -V | tail -n 1)
 fi
 miss=''
 [ -n "$d" ] && [ -f "$d/scripts/comment.py" ] || miss="$miss visuals:eli5-comment skill (set ELI5_COMMENT_DIR);"
@@ -125,8 +125,7 @@ node -e 'process.exit(+process.versions.node.split(".")[0] < 18 ? 1 : 0)' 2>/dev
 [ -z "$miss" ] && printf 'eli5-dir %s\n' "$d" || printf 'gh-flow:wave stopped — eli5 prerequisites missing (%s)\n' "$miss"
 ```
 
-The glob loop keeps the last match, which sorts highest for same-width
-versions; set `ELI5_COMMENT_DIR` to pin one. Playwright is found by
+The loop keeps the highest version by `sort -V` (`1.10.0` after `1.9.0`); set `ELI5_COMMENT_DIR` to pin one. Playwright is found by
 eli5-comment's own rules (`ELI5_PLAYWRIGHT_DIR`, `ELI5_CHROME`); when only npm
 is present the worker installs it into a temp dir, never into the target repo.
 The dependency on the `visuals` plugin is documented only (README, CLAUDE.md);
