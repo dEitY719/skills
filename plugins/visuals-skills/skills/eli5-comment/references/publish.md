@@ -37,4 +37,31 @@
    python3 "$_skill/scripts/comment.py" --number <PR·이슈 번호> --key <card|overview> --body-file <out>/body.md --post
    ```
 
-4. 게시한 코멘트 주소를 사용자에게 알리고, 가능하면 브라우저에서 그림이 보이는지 확인한다. 못 봤으면 못 봤다고 말한다.
+4. 가능하면 브라우저에서 게시한 코멘트의 그림이 보이는지 확인한다. 못 봤으면 못 봤다고 말한다.
+
+## 결과 보고
+
+마지막 답은 아래 셋 중 하나로 한다. `visual_check`는 4단계에서 PNG를 직접 열어 본 여부다.
+
+미리 보기(게시 안 함):
+
+```
+[OK] preview, 게시 안 함
+sheets=2 visual_check=done out=<out>
+next: "올려 줘"라고 답하면 그림을 push하고 코멘트를 게시한다(comment.py --post).
+```
+
+게시 완료:
+
+```
+[OK] posted
+comment=<코멘트 주소> sheets=2 visual_check=done
+next: 고치려면 명세를 수정하고 4·5단계를 같은 --key로 다시 실행한다. 새 코멘트는 생기지 않는다.
+```
+
+실패:
+
+```
+[FAIL] step=<1-5> reason=<에러 한 줄>
+next: <고칠 것 또는 다시 실행할 명령>
+```
