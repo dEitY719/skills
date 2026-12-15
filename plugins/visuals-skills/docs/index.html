@@ -138,18 +138,18 @@
     <header class="page animate">
       <span class="eyebrow">visuals plugin &middot; skill docs</span>
       <h1>visuals skills</h1>
-      <p class="lede">가진 내용을 <strong>보여 줄 수 있는 파일 하나</strong>로 바꾸는 스킬 3개 &mdash; 자체 완결형 HTML, 1280×720 발표 덱, 그리고 <code>.excalidraw</code> 다이어그램. 스킬마다 설명서 1건과 사용 예시 1건이 있고, 실제로 만들어진 산출물이 이 저장소에 그대로 들어 있습니다.</p>
+      <p class="lede">가진 내용을 <strong>보여 줄 수 있는 파일 하나</strong>로 바꾸는 스킬 4개 &mdash; 자체 완결형 HTML, 1280×720 발표 덱, <code>.excalidraw</code> 다이어그램, 그리고 PR·이슈 그림 코멘트. 스킬마다 설명서 1건과 사용 예시 1건이 있고, 실제로 만들어진 산출물이 이 저장소에 그대로 들어 있습니다.</p>
 
       <div class="flow"><span class="node">내용 &middot; 문서 &middot; 주제</span><span class="arrow">&#9472;&#9654;</span> <span class="node mid">스킬 1개</span><span class="arrow">&#9472;&#9654;</span> <span class="node out">파일 1개</span></div>
 
       <div class="warn">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-        <span><strong>세 스킬은 서로를 명시적으로 배제합니다</strong> &mdash; 겹치는 영역을 협상하지 않고 산출물 종류로 잘라 놓았습니다. 고를 때 보는 것은 주제가 아니라 <strong>손에 남는 파일이 무엇인가</strong>입니다. 아래 2번이 그 분기입니다.</span>
+        <span><strong>네 스킬은 산출물로 나뉘고 서로를 명시적으로 배제합니다</strong> &mdash; 겹치는 영역을 협상하지 않고 산출물 종류로 잘라 놓았습니다. 고를 때 보는 것은 주제가 아니라 <strong>손에 남는 파일이 무엇인가</strong>입니다. 아래 2번이 그 분기입니다.</span>
       </div>
     </header>
 
     <section data-reveal>
-      <h2><span class="num">1</span>스킬 3개</h2>
+      <h2><span class="num">1</span>스킬 4개</h2>
       <div class="skill-grid">
       <article class="card" data-reveal>
         <h3>visualize</h3>
@@ -180,13 +180,26 @@
           <a href="skill-output/pmic-system.png"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4h18v16H3z"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5"/></svg><span>렌더 결과</span></a>
         </div>
       </article>
+      <article class="card" data-reveal>
+        <h3>eli5-comment</h3>
+        <code class="inv">/visuals:eli5-comment &lt;PR-또는-이슈&gt;</code>
+        <p>PR·이슈·상위 이슈를 1200px 그림 장으로 설명하고, 확인을 받은 뒤 GitHub 코멘트 하나로 올린다.</p>
+        <div class="links">
+          <a href="skill-guides/eli5-comment.html"><span>설명서</span></a>
+          <a class="usage" href="skill-output/eli5-comment-usage.html"><span>사용 예시</span></a>
+        </div>
+      </article>
       </div>
     </section>
 
     <section data-reveal>
       <h2><span class="num">2</span>산출물이 라우팅을 결정한다</h2>
-      <p>세 스킬은 각자의 <code>SKILL.md</code> 에서 나머지 둘을 이름으로 지목해 배제합니다. 그래서 고르는 기준은 무엇을 다루느냐가 아니라 <strong>끝나고 남는 파일의 종류</strong> 하나뿐입니다.</p>
+      <p>각 스킬은 <code>SKILL.md</code> 에서 겹칠 수 있는 다른 스킬을 이름으로 지목해 배제합니다. 그래서 고르는 기준은 무엇을 다루느냐가 아니라 <strong>끝나고 남는 파일의 종류</strong> 하나뿐입니다.</p>
       <div class="stack">
+        <article class="card out-card">
+          <h3>PR·이슈에 그림 코멘트를 달아야 한다 &rarr; eli5-comment</h3>
+          <p>리뷰어가 그림만 보고 변경을 알아야 할 때. 게시 전에 사용자 확인을 받는다.</p>
+        </article>
         <article class="card out-card">
           <h3>&period;excalidraw 파일이 필요하다 &rarr; excalidraw-diagram</h3>
           <p>Excalidraw 로 열어 손으로 계속 고칠 수 있는 다이어그램이 목적일 때. 결과물은 JSON 과 그 렌더 PNG 이며, HTML 은 만들지 않는다.</p>
