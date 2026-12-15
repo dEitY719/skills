@@ -26,14 +26,17 @@ while [[ "${1:-}" == --dry-run || "${1:-}" == --in-repo ]]; do
 done
 REMOTE="${ELI5_REMOTE:-origin}"
 
-# 웹 주소: gh 가 있으면 저장소 주소를, 없으면 remote URL 을 https 로 바꿔 쓴다.
-repo_url() {
-  local u
-  if u="$(gh repo view --json url --jq .url 2>/dev/null)" && [[ -n "$u" ]]; then
-    echo "$u"
-  else
-    git remote get-url "$REMOTE" | sed -E 's#^git@([^:]+):#https://\1/#; s#\.git$##'
+# 커밋 고정 주소 출력. 웹 주소: gh 가 있으면 저장소 주소를, 없으면 remote URL 을 https 로 바꿔 쓴다.
+print_urls() {
+  local url f
+  if ! url="$(gh repo view --json url --jq .url 2>/dev/null)" || [[ -z "$url" ]]; then
+    url="$(git remote get-url "$REMOTE" | sed -E 's#^git@([^:]+):#https://\1/#; s#\.git$##')"
   fi
+  echo "commit $COMMIT"
+  [[ "$DRY" == 1 ]] && echo "(dry-run: push 하지 않음)"
+  for f in "$@"; do
+    echo "$url/blob/$COMMIT/$DIR/$(basename "$f")?raw=true"
+  done
 }
 
 if [[ "$IN_REPO" == 1 ]]; then
@@ -77,12 +80,7 @@ if [[ "$IN_REPO" == 1 ]]; then
   COMMIT="$(git rev-parse HEAD)"
   # 내용이 같아도 push 한다: 앞선 실행이 커밋만 하고 push 전에 멈췄을 수 있다(재개).
   [[ "$DRY" == 1 ]] || git -C "$TOP" push -q "$REMOTE" "HEAD:refs/heads/$BRANCH"
-  URL="$(repo_url)"
-  echo "commit $COMMIT"
-  [[ "$DRY" == 1 ]] && echo "(dry-run: push 하지 않음)"
-  for p in "${PATHS[@]}"; do
-    echo "$URL/blob/$COMMIT/$p?raw=true"
-  done
+  print_urls "$@"
   exit 0
 fi
 
@@ -143,9 +141,4 @@ if [[ "$DRY" == 0 && "$COMMIT" != "$PARENT" ]]; then
   git push -q --no-verify "$REMOTE" "$COMMIT:refs/heads/$BRANCH"
 fi
 
-URL="$(repo_url)"
-echo "commit $COMMIT"
-[[ "$DRY" == 1 ]] && echo "(dry-run: push 하지 않음)"
-for f in "$@"; do
-  echo "$URL/blob/$COMMIT/$DIR/$(basename "$f")?raw=true"
-done
+print_urls "$@"
