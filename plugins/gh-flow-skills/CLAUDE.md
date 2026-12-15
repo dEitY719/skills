@@ -16,7 +16,7 @@ sibling repos of this family.
 | `issue` | An issue number | The ordinary chain: `gh-issue:implement` → `gh-pr:commit` → `gh-pr:create` → `gh-verify:review-all` → `gh-resolve:conflict` → `gh-resolve:outdated`, then a metrics report. Stops dead at the first failing step with a resume hint. |
 | `autopilot` | An approved spec | One step earlier: writes the plan, files the issue, implements, opens the PR, answers review comments — with no approval checkpoints. Never merges. |
 | `waves` | A set of issues with dependencies between them (default: every open issue) | Plans dependency waves, then per wave runs one worktree + one background worker per issue (`issue` → `gh-pr:merge`), and a serial `gh-verify:live` barrier before re-planning the next wave. |
-| `wave` | One issue number | One issue through `issue` → `gh-pr:merge` → `gh-verify:merged` (fresh clone), then only its descendants (open issues marked `Spawned-from: #<parent>`), serially, via an internal queue loop capped by `--max-depth 3` / `--max-issues 10`. |
+| `wave` | One issue number | One issue through `issue` → `gh-pr:merge` → `gh-verify:merged` (fresh clone), then only its descendants (open issues marked `Spawned-from: #<parent>`), serially, via an internal queue loop capped by `--max-depth 3` / `--max-issues 10`. Each PR also gets a `visuals:eli5-comment` picture comment, committed into the PR and re-pinned to the merge commit (`skills/wave/references/eli5.md`; `--no-eli5` skips it). |
 
 `waves` sits on top of `issue`. It starts from a set of issues whose order
 matters — by default the whole open backlog: it runs independent ones in
@@ -42,6 +42,15 @@ gh-flow plugin incomplete (<missing path>)` rather than guess. Do not vendor the
 shared contracts into each skill to fix this: copies drift (#45). If a lone
 install ever becomes a requirement, vendor only `lib/target-binding.sh` under
 `lib/vendor/`, behind a drift guard proven red first.
+
+**`wave` also needs the `visuals` plugin's `eli5-comment`** (dEitY719/skills#14),
+the same way it needs the whole `gh-flow` plugin: a release whose
+`publish_assets.sh` has `--in-repo` and whose `comment.py` has `--repin`. The
+dependency is documented here and in the README only, not in a manifest; the
+prerequisite check in `skills/wave/references/eli5.md` D5 detects the features
+and stops with `gh-flow:wave stopped — eli5 prerequisites missing (<what>)`.
+`--no-eli5` runs without it. `waves` does not use it: its `<ELI5_STEP>` fill is
+`none`.
 
 The remaining two split on how much of the lifecycle they own: `issue` starts
 at an issue, `autopilot` at a spec. Merging them would erase exactly the

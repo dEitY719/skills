@@ -18,6 +18,10 @@
 #    reuse-mode endings stay pinned.
 # 7. One verification point (#74): constraints say the merge passes
 #    --no-post-verify (the brief checks are in waves-contract.sh).
+# 8. Picture comment per PR (skills#14): the shared brief's <ELI5_STEP> slot sits
+#    between steps 4 and 5, eli5.md carries the 4b/5b fill with --in-repo and
+#    --repin, --no-eli5 is a documented flag, the prerequisite stop string and
+#    the eli5 report column stay pinned.
 set -euo pipefail
 cd -- "$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
@@ -102,5 +106,29 @@ done
 # the gh-pr:merge sweep over skills/wave/ + skills/waves/ live in waves-contract.sh.
 grep -qF -- '--no-post-verify' skills/wave/references/constraints.md ||
     { say "FAIL  single verification point (--no-post-verify) missing from skills/wave/references/constraints.md (#74)"; fail=1; }
+
+e=skills/wave/references/eli5.md
+[ -f "$e" ] || { say "FAIL  $e missing (skills#14)"; fail=1; }
+# The slot line, alone, right between step 4's last line and step 5.
+brief=skills/waves/references/worker-brief.md # $b is reused by the branch table above
+awk '/^4\. /{s=1} s&&/^<ELI5_STEP>$/{print "ok"; exit} /^5\. /{exit}' "$brief" | grep -qx ok ||
+    { say "FAIL  '<ELI5_STEP>' slot not between steps 4 and 5 in $brief (skills#14)"; fail=1; }
+for s in '4b. Picture comment' '5b. Right after step 5 prints MERGED <oid>' 'publish_assets.sh --in-repo docs/pr-assets' \
+    'comment.py --number <PR> --key card --repin <oid> --post' 'do not merge, report [FAIL] eli5' \
+    'eli5: [WARN] repin failed' '4b. No picture comment (--no-eli5). Report eli5: [SKIP] --no-eli5.' \
+    'merge-base --is-ancestor' 'visual_check:'; do
+    grep -qF -- "$s" "$e" 2>/dev/null || { say "FAIL  '$s' missing from $e (skills#14)"; fail=1; }
+done
+stop='gh-flow:wave stopped — eli5 prerequisites missing ('
+for f in "$e" skills/wave/SKILL.md skills/wave/references/report-template.md skills/wave/references/constraints.md skills/wave/references/help.md; do
+    grep -qF -- "$stop" "$f" || { say "FAIL  '$stop' missing from $f (skills#14)"; fail=1; }
+done
+for f in skills/wave/SKILL.md skills/wave/references/help.md; do
+    grep -qF -- '--no-eli5' "$f" || { say "FAIL  --no-eli5 flag missing from $f (skills#14)"; fail=1; }
+done
+grep -qF -- '| merged-verify | eli5 |' skills/wave/references/report-template.md ||
+    { say 'FAIL  eli5 column missing from the final table in report-template.md (skills#14)'; fail=1; }
+grep -qF -- '<ELI5_STEP>' skills/wave/references/lineage.md ||
+    { say 'FAIL  lineage.md does not fill <ELI5_STEP> (skills#14)'; fail=1; }
 
 [ "$fail" = 0 ] && say 'OK    wave contract' || exit 1

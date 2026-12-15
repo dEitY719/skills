@@ -37,6 +37,21 @@
     "note": "unrelated worktree (#71): triggers, then stops with 'running in an unrelated worktree (<branch>)'"
   },
   {
+    "query": "/gh-flow:wave 58 --no-eli5",
+    "should_trigger": true,
+    "note": "skills#14: run without the per-PR picture comment; each issue reports eli5 [SKIP] --no-eli5"
+  },
+  {
+    "query": "이슈 #58 머지까지 처리하고 PR마다 그림 설명 코멘트도 달아줘. 머지 후에도 그림 안 깨지게",
+    "should_trigger": true,
+    "note": "skills#14: eli5 picture comment is on by default and re-pinned to the merge commit (5b)"
+  },
+  {
+    "query": "/gh-flow:wave 58 --no-merge",
+    "should_trigger": true,
+    "note": "skills#14: 4b only; the comment stays pinned to the PR head and Next: names repin pending"
+  },
+  {
     "query": "이 이슈 8개 의존성 순서대로 웨이브 나눠서 병렬로 처리해줘",
     "should_trigger": false,
     "note": "a set of issues in dependency waves -> gh-flow:waves"
@@ -65,5 +80,10 @@
     "query": "머지된 PR 61 신선한 클론에서 재검증만 해줘",
     "should_trigger": false,
     "note": "verify only -> gh-verify:merged"
+  },
+  {
+    "query": "PR 42에 그림으로 쉽게 설명 달아줘",
+    "should_trigger": false,
+    "note": "one picture comment, no issue pipeline -> visuals:eli5-comment"
   }
 ]

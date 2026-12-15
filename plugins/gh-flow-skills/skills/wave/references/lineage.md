@@ -33,6 +33,11 @@ is not a marker. One parent per issue — the first `Spawned-from:` line wins.
     are the worker's too: before the final report, append the line with
     `gh issue edit` to any of them that lacks it, and list them all under
     `follow-ups:`.
+  - `<ELI5_STEP>` is the `gh-flow:wave` fill from `references/eli5.md` "Slot
+    fills": steps `4b` and `5b` by default, the `--no-merge` variant under
+    `--no-merge`, and the one-line skip under `--no-eli5`. `<eli5-dir>` in it is
+    the directory the prerequisite check printed (`references/eli5.md` D5).
+    The final report then also carries `eli5:` and `visual_check:` lines.
   - The final report's first word is `wave-worker` and its `live check:` line
     names what `gh-verify:merged` should prove in a fresh clone.
 - **The coordinator.** Every `Skill(gh-issue:issue-create, "--no-ask ...")` it

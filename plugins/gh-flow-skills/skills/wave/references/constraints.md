@@ -87,6 +87,17 @@
   the shared root worktree (NF-2), and descendants always get a sibling
   worktree. `MAIN`, and the brief's `<main-path>`, come from
   `--git-common-dir`, never from the cwd.
+- **Every PR gets one picture comment** (skills#14). Unless `--no-eli5`, the
+  worker's brief carries `<ELI5_STEP>` (`references/eli5.md`): 4b commits
+  `docs/pr-assets/pr<PR>-card.png` into the PR and posts one
+  `<!-- eli5-comment:card -->` comment through `visuals:eli5-comment`'s
+  `comment.py` before the merge; 5b re-pins its URLs to the merge commit with
+  `comment.py --repin`. A 4b failure, retried once, is `[FAIL] eli5` and blocks
+  the merge; a 5b failure is `[WARN]`. The prerequisite check runs once before
+  the first spawn and stops with
+  `gh-flow:wave stopped — eli5 prerequisites missing (<what>)`. The coordinator
+  re-reads the comment itself after the merge (D4). `gh-flow:waves` fills the
+  slot with `none`.
 - **Never reimplement an atom.** Worktrees are `session:worktree-spawn`'s,
   the chain is `gh-flow:issue`'s, merging is `gh-pr:merge`'s, fresh-clone
   verification is `gh-verify:merged`'s, issue filing is `gh-issue:issue-create`'s.

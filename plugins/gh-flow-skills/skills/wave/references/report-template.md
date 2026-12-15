@@ -9,6 +9,7 @@ reads as an unfinished run. Same rule as the sibling skills in this repo.
 ```
 gh-flow:wave #<N> (depth <d>, <i>/<max-issues>, <owner/repo> on <remote>)
   PR #<P>  [OK] merged <oid7>   verify [OK]
+  eli5     [OK] <comment url> pinned <oid7>   visual_check done
   triage   fixed-in-place <a>   declined <b>   child issues <c>
   queued   #<C> #<D>   overflow #<E> (depth > <max-depth>)
 ```
@@ -21,12 +22,13 @@ immediately after it (`references/constraints.md`).
 ```
 gh-flow:wave complete  (<owner/repo>, root #<R>, <n> issues, depth <d>)
 
-| issue | parent | PR | mergeCommit | merged-verify |
-|-------|--------|----|-------------|---------------|
-| #58   | -      | #61 | a1b2c3d | [OK] |
-| #62   | #58    | #64 | e4f5a6b | [FAIL] filed #65 |
-| #65   | #62    | #66 | c7d8e9f | [OK] |
-| #63   | #58    | #67 | -       | [FAIL] not merged — gh-pr:merge refused: <reason> |
+| issue | parent | PR | mergeCommit | merged-verify | eli5 |
+|-------|--------|----|-------------|---------------|------|
+| #58   | -      | #61 | a1b2c3d | [OK] | [OK] |
+| #62   | #58    | #64 | e4f5a6b | [FAIL] filed #65 | [WARN] repin failed |
+| #65   | #62    | #66 | c7d8e9f | [OK] | [OK] |
+| #63   | #58    | #67 | -       | [FAIL] not merged — gh-pr:merge refused: <reason> | [OK] |
+| #68   | #58    | #69 | -       | [FAIL] eli5 | [FAIL] <reason> |
 
 filed this run #<X> ... (each with its Spawned-from parent)
 deferred       #<C> (parent #<M> failed)
@@ -37,9 +39,15 @@ Next: <overflow and failed issue numbers, as the command that continues them>
 ```
 
 Rows are in processing order, so the `parent` column draws the tree. A root
-already closed at start has the row `| #<R> | - | - | - | [SKIP] closed |`.
+already closed at start has the row `| #<R> | - | - | - | [SKIP] closed | - |`.
 `merged-verify` is `[OK]`, `[FAIL] filed #<X>`, `[SKIP] --no-verify`,
 `[SKIP] --no-merge`, or `[FAIL] <step>` when there was no merge to verify.
+`eli5` (`references/eli5.md` D4, D9) is `[OK]` (one marker comment, every
+picture pinned to a commit on base), `[WARN] repin failed` or `[WARN] <check>`
+(the coordinator's own D4 re-read disagreed — `Next:` gives the exact
+`comment.py --repin` command), `[SKIP] --no-eli5`, `[OK] repin pending` under
+`--no-merge` (pinned to the PR head; `Next:` names `repin pending`), or
+`[FAIL] <reason>` (4b failed twice; the PR was not merged).
 
 `excluded` lists every descendant the exclude-label gate skipped
 (`references/lineage.md` "Exclude-label gate", dEitY719/gh-flow-skills#70);
@@ -73,6 +81,12 @@ with whatever finished. One ending, one `Next:`:
 - `gh-flow:wave stopped — label lookup failed (<reason>)` — the root's labels
   could not be read, so the run did not start (never fail-open). `Next:`
   `gh auth status` on `$TARGET_HOST`, then re-run on the root.
+- `gh-flow:wave stopped — eli5 prerequisites missing (<what>)` — the check of
+  `references/eli5.md` D5 found no `visuals:eli5-comment` skill, a version
+  without `comment.py --repin` or `publish_assets.sh --in-repo`, no Node 18+,
+  or no Playwright and no npm to install it; no worktree was made. `Next:`
+  re-run with `--no-eli5`, or install or update the `visuals` plugin (or set
+  `ELI5_COMMENT_DIR`), then re-run on the root.
 - `gh-flow:wave stopped — target mismatch (<url> vs <remote>)` — `Next:` the
   same command with the remote that points at the URL's repo.
 - `gh-flow:wave stopped — descendant query failed (<reason>)` — `Next:` the fix
