@@ -1,6 +1,6 @@
 """Hermes Agent registration for the `visuals` skills plugin.
 
-Registers the three visuals skills with Hermes' native skill loader so
+Registers the visuals skills with Hermes' native skill loader so
 `skill_view("visuals:<name>")` can load them on demand.
 
 Unlike superpowers, this plugin injects no session bootstrap context: the

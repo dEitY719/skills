@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""PR·이슈에 eli5-comment 코멘트를 하나만 유지한다 — 처음이면 새로 달고, 다음부터는 같은 코멘트를 고친다.
+
+    python3 <스킬 폴더>/scripts/comment.py --number 42 --key card --body-file body.md          # 미리 보기
+    python3 <스킬 폴더>/scripts/comment.py --number 42 --key card --body-file body.md --post   # 실제 게시
+
+- 본문 맨 위에 숨은 표지 `<!-- eli5-comment:<key> -->` 를 넣고, 같은 표지가 있는 코멘트를 찾아 고친다.
+  그래서 다시 실행해도 코멘트가 늘어나지 않는다. PR 과 이슈는 같은 번호 체계라 --number 하나로 된다.
+- 본문의 그림이 모두 커밋 고정 주소(blob/<sha>/<경로>?raw=true)이고 실제로 있는지 게시 전에 확인한다.
+  브랜치 이름 주소나 임시 주소(PLACEHOLDER 등)가 있으면 미리 보기에서도 멈춘다.
+- --post 가 없으면 아무것도 바꾸지 않고, 할 일과 본문만 보여 준다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+IMG = re.compile(
+    r"https://[^/\s\"')]+/([^/\s]+)/([^/\s]+)/blob/([0-9a-f]{7,40})/([^?\s\"')]+)"
+)
+
+
+def gh(*args: str) -> str:
+    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"gh {' '.join(args[:3])} 실패: {r.stderr.strip()[:300]}")
+    return r.stdout
+
+
+def default_repo() -> str:
+    return gh(
+        "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"
+    ).strip()
+
+
+# 본문의 그림 주소: <img src="..."> 와 ![...](...) 둘 다 본다.
+SRC = re.compile(r"""<img\b[^>]*\bsrc=["']([^"']+)["']|!\[[^\]]*\]\(([^)\s]+)""", re.I)
+
+
+def check_images(body: str) -> list[str]:
+    """그림마다 커밋 고정 주소인지, 그 커밋에 파일이 실제로 있는지 본다. 문제 목록을 돌려준다."""
+    problems = []
+    for m in SRC.finditer(body):
+        url = m.group(1) or m.group(2)
+        pinned = IMG.match(url)
+        if not pinned:
+            problems.append(
+                f"커밋 고정 주소(…/blob/<커밋 SHA>/…?raw=true)가 아님: {url}"
+            )
+            continue
+        owner, repo, sha, path = pinned.groups()
+        r = subprocess.run(
+            [
+                "gh",
+                "api",
+                f"repos/{owner}/{repo}/contents/{path}?ref={sha}",
+                "--jq",
+                ".size",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            problems.append(f"저장소에 없음: {owner}/{repo}@{sha[:9]}:{path}")
+    return problems
+
+
+def find_comment(repo: str, number: int, marker: str) -> dict | None:
+    out = gh(
+        "api",
+        "--paginate",
+        f"repos/{repo}/issues/{number}/comments",
+        "--jq",
+        ".[] | {id, html_url, body}",
+    )
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        c = json.loads(line)
+        if marker in (c.get("body") or ""):
+            return c
+    return None
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--repo", help="OWNER/REPO (기본값: 현재 저장소)")
+    ap.add_argument("--number", type=int, required=True, help="PR 또는 이슈 번호")
+    ap.add_argument(
+        "--key",
+        required=True,
+        help="이 코멘트의 이름(예: card, overview). 같은 key 는 같은 코멘트",
+    )
+    ap.add_argument("--body-file", required=True, type=Path)
+    ap.add_argument(
+        "--post", action="store_true", help="실제로 게시한다(없으면 미리 보기만)"
+    )
+    a = ap.parse_args()
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", a.key):
+        raise SystemExit("--key 는 영문·숫자·._- 만 씁니다")
+    repo = a.repo or default_repo()
+    marker = f"<!-- eli5-comment:{a.key} -->"
+    body = a.body_file.read_text(encoding="utf-8").strip()
+    if marker not in body:
+        body = f"{marker}\n{body}"
+
+    problems = check_images(body)
+    if problems:
+        print(
+            "본문 그림에 문제가 있어 멈춥니다 — publish_assets.sh 가 출력한 주소를 쓰세요:",
+            file=sys.stderr,
+        )
+        for m in problems:
+            print(f"  - {m}", file=sys.stderr)
+        raise SystemExit(1)
+
+    existing = find_comment(repo, a.number, marker)
+    action = (
+        f"고침 {existing['html_url']}" if existing else f"새로 닮 {repo}#{a.number}"
+    )
+    if not a.post:
+        print(
+            f"[미리 보기] {action}\n----\n{body}\n----\n게시하려면 --post 를 붙여 다시 실행하세요."
+        )
+        return
+
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".md", delete=False, encoding="utf-8"
+    ) as f:
+        f.write(body)
+        path = f.name
+    try:
+        if existing:
+            url = gh(
+                "api",
+                "-X",
+                "PATCH",
+                f"repos/{repo}/issues/comments/{existing['id']}",
+                "-F",
+                f"body=@{path}",
+                "--jq",
+                ".html_url",
+            )
+        else:
+            url = gh(
+                "api",
+                "-X",
+                "POST",
+                f"repos/{repo}/issues/{a.number}/comments",
+                "-F",
+                f"body=@{path}",
+                "--jq",
+                ".html_url",
+            )
+    finally:
+        Path(path).unlink(missing_ok=True)
+    print(url.strip())
+
+
+if __name__ == "__main__":
+    main()

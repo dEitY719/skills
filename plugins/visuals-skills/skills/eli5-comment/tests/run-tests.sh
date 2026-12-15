@@ -1,0 +1,207 @@
+#!/usr/bin/env bash
+# eli5-comment 스크립트 시험. 실제 GitHub 에 접속하지 않는다.
+#
+#   bash <스킬 폴더>/tests/run-tests.sh
+#
+# - build_sheets.py: 네 종류 장을 모두 쓰는 명세로 HTML 을 만들고, 잘못된 명세는 거부하는지 본다.
+# - publish_assets.sh: 임시 bare 저장소를 원격으로 삼아 push·고정 주소·두 번째 커밋을 보고,
+#   pr-assets/* 가 아닌 브랜치 이름은 거부하는지 본다.
+# - comment.py: 가짜 gh 로 미리 보기 / 새 코멘트 / 같은 key 고침 / 없는 그림 거부를 본다.
+# - render_png.mjs: playwright 와 Chromium 이 있으면 PNG 크기까지 본다(없으면 exit 3 → 건너뜀).
+# 픽스처는 모두 이 파일이 임시 디렉터리에 만든다.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPTS="$(cd "$HERE/../scripts" && pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+# publish_assets.sh 가 commit-tree 를 쓰므로, git 사용자 설정이 없는 CI 에서도 돌게 한다.
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+
+pass=0
+fail=0
+ok() { pass=$((pass + 1)); printf 'ok   - %s\n' "$1"; }
+not_ok() { fail=$((fail + 1)); printf 'FAIL - %s\n' "$1"; }
+check() { if eval "$2"; then ok "$1"; else not_ok "$1"; fi; }
+
+# ── 픽스처: 1280x900 PNG 한 장(표준 라이브러리로 만든다) ──────────────
+mkdir -p "$WORK/spec/shots"
+python3 - "$WORK/spec/shots/screen.png" <<'PY'
+import struct, sys, zlib
+w, h = 1280, 900
+raw = b"".join(b"\x00" + bytes([240, 244, 250]) * w for _ in range(h))
+def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+open(sys.argv[1], "wb").write(png)
+PY
+
+cat > "$WORK/spec/spec.json" <<'JSON'
+{
+  "title": "시험",
+  "refs": {"order": ["101", "102"]},
+  "sheets": [
+    {"id": "card", "kind": "change", "tag": "이슈 #101", "title": "결론 <script>alert(1)</script> **굵게** `코드`",
+     "before": {"items": [{"t": "전 1", "d": "이유"}]}, "after": {"items": [{"t": "후 1"}]},
+     "image": "shots/screen.png", "crop_left": 100, "crop_right": 700, "markers": [{"key": "A", "y": 200, "x": 650, "title": "표지", "refs": ["102"]}],
+     "compare": {"before": {"image": "shots/screen.png", "crop_left": 0, "crop_right": 620}, "after": {"image": "shots/screen.png", "markers": [{"key": "B", "y": 10, "x": 10}]}, "notes": [{"key": "B", "title": "바뀐 곳"}]},
+     "flow": {"lanes": [{"label": "전", "tone": "before", "steps": [{"t": "요청"}, {"t": "옛 단계", "state": "removed", "key": "1"}]},
+                        {"label": "후", "tone": "after", "steps": [{"t": "요청"}, {"t": "새 단계", "state": "new", "via": "넘김"}, {"t": "고친 단계", "state": "changed"}]}],
+              "notes": [{"key": "1", "title": "없앤 이유"}]},
+     "terms": [{"t": "API", "d": "화면이 서버에 숫자를 물어보는 창구"}],
+     "thumbs": [{"image": "shots/screen.png", "w": 400, "title": "작은 화면"}],
+     "decide": {"items": [{"t": "정할 것", "d": "이유"}]},
+     "tiles": [{"big": "3", "title": "테스트"}], "unverified": {"items": ["운영 미확인"]}},
+    {"id": "map", "kind": "screen-map", "title": "지도", "image": "shots/screen.png", "crop_top": 60,
+     "markers": [{"key": "A", "y": 100, "title": "가", "refs": [101, 999, "설명"]}],
+     "hidden": {"text": "안 보임", "refs": [102]},
+     "thumbs": [{"image": "shots/screen.png", "x": 0, "y": 0, "w": 600, "title": "썸네일"}]},
+    {"id": "layers", "kind": "layers", "title": "층",
+     "bands": [{"title": "바닥", "tone": "base", "rows": [{"n": 1, "ids": ["이슈 #101"], "title": "규칙", "where": "A"}]}],
+     "side": [{"title": "규칙", "rules": [{"t": "하나", "d": "왜"}]}, {"title": "설명", "callout": ["줄"]}]},
+    {"id": "next", "kind": "checks-next", "title": "다음",
+     "tiles": [{"big": "1", "title": "t"}], "steps": [{"title": "정할 것", "items": [{"t": "a", "d": "b"}]}],
+     "unverified": {"title": "못 한 것", "items": ["x"]}}
+  ]
+}
+JSON
+
+# ── build_sheets.py ─────────────────────────────────────────────────
+OUT="$WORK/out/sheets.html"
+python3 "$SCRIPTS/build_sheets.py" "$WORK/spec/spec.json" "$OUT" >/dev/null
+check "build: 장 4개" '[[ $(grep -o "class='"'"'sheet'"'"'" "$OUT" | wc -l) -eq 4 ]]'
+check "build: 장 id 유지" 'grep -q "id='"'"'card'"'"'" "$OUT" && grep -q "id='"'"'next'"'"'" "$OUT"'
+check "build: 명세 속 HTML 은 이스케이프" '! grep -q "<script>alert" "$OUT" && grep -q "&lt;script&gt;" "$OUT"'
+check "build: **굵게**·\`코드\` 변환" 'grep -q "<b>굵게</b>" "$OUT" && grep -q "<code>코드</code>" "$OUT"'
+check "build: 순서 꼬리표(①#101)" 'grep -q "<b>1</b>#101" "$OUT"'
+check "build: 순서 밖 번호는 #번호만" 'grep -q "ref plain.>#999" "$OUT"'
+check "build: 스크린샷을 HTML 에 넣음" 'grep -q "data:image/png;base64," "$OUT"'
+check "build: 화면 전·후 두 칸" 'grep -q "pill before" "$OUT" && grep -q "pill after" "$OUT"'
+check "build: 흐름 단계 상태(새로·바뀜·없앰)" 'grep -q "st new" "$OUT" && grep -q "st changed" "$OUT" && grep -q "st removed" "$OUT"'
+check "build: 흐름 화살표 글" 'grep -q "<small>넘김</small>" "$OUT"'
+check "build: 정할 것 칸" 'grep -q "class='"'"'decide'"'"'" "$OUT"'
+check "build: PR 장의 작은 화면" 'grep -q "작은 화면" "$OUT"'
+check "build: 용어 칸" 'grep -q "class='"'"'terms'"'"'" "$OUT" && grep -q "창구" "$OUT"'
+
+bad() { # 이름, 명세 JSON → build 가 실패해야 한다
+  printf '%s' "$2" > "$WORK/spec/bad.json"
+  if python3 "$SCRIPTS/build_sheets.py" "$WORK/spec/bad.json" "$WORK/out/bad.html" >/dev/null 2>"$WORK/err"; then
+    not_ok "거부: $1"
+  else
+    ok "거부: $1 — $(sed -n 1p "$WORK/err")"
+  fi
+}
+bad "모르는 kind" '{"sheets":[{"kind":"pie","title":"x"}]}'
+bad "제목 없음" '{"sheets":[{"kind":"layers"}]}'
+bad "없는 그림" '{"sheets":[{"kind":"screen-map","title":"x","image":"shots/none.png"}]}'
+bad "겹치는 id" '{"sheets":[{"id":"a","kind":"layers","title":"x"},{"id":"a","kind":"layers","title":"y"}]}'
+bad "빈 sheets" '{"sheets":[]}'
+bad "모르는 흐름 상태" '{"sheets":[{"kind":"change","title":"x","flow":{"lanes":[{"steps":[{"t":"a","state":"moved"}]}]}}]}'
+
+# ── publish_assets.sh ───────────────────────────────────────────────
+git init -q --bare "$WORK/remote.git"
+git init -q "$WORK/repo"
+(
+  cd "$WORK/repo"
+  git -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m init
+  git remote add origin "$WORK/remote.git"
+  echo a > "$WORK/a.png"
+  echo b > "$WORK/b.png"
+  PATH="/usr/bin:/bin" bash "$SCRIPTS/publish_assets.sh" pr-assets/t topic "$WORK/a.png" "$WORK/b.png" > "$WORK/pub1" 2>&1
+  echo c > "$WORK/a.png"
+  PATH="/usr/bin:/bin" bash "$SCRIPTS/publish_assets.sh" pr-assets/t topic "$WORK/a.png" > "$WORK/pub2" 2>&1
+  PATH="/usr/bin:/bin" bash "$SCRIPTS/publish_assets.sh" --dry-run pr-assets/t topic "$WORK/a.png" > "$WORK/pub3" 2>&1
+  git status --porcelain > "$WORK/status"
+  git rev-parse --abbrev-ref HEAD > "$WORK/head"
+) || true
+# shellcheck disable=SC2034 # C1·C2 는 check() 의 eval 문자열 안에서 쓴다
+C1="$(awk '/^commit/{print $2}' "$WORK/pub1")"
+# shellcheck disable=SC2034
+C2="$(awk '/^commit/{print $2}' "$WORK/pub2")"
+check "publish: 원격 브랜치 생성" '[[ "$(git --git-dir="$WORK/remote.git" rev-parse pr-assets/t 2>/dev/null)" == "$C2" ]]'
+check "publish: 두 번째는 첫 커밋 위에 쌓임" '[[ "$(git --git-dir="$WORK/remote.git" rev-parse "$C2^" 2>/dev/null)" == "$C1" ]]'
+check "publish: 앞서 올린 파일 유지" '[[ "$(git --git-dir="$WORK/remote.git" show "$C2:topic/b.png")" == b ]]'
+check "publish: 새 내용 반영" '[[ "$(git --git-dir="$WORK/remote.git" show "$C2:topic/a.png")" == c ]]'
+check "publish: 커밋 고정 주소 출력" 'grep -q "/blob/$C1/topic/a.png?raw=true" "$WORK/pub1"'
+check "publish: 바뀐 것 없으면 같은 커밋" 'grep -q "^commit $C2" "$WORK/pub3"'
+check "publish: 작업 트리·브랜치 그대로" '[[ ! -s "$WORK/status" && "$(cat "$WORK/head")" == master || "$(cat "$WORK/head")" == main ]]'
+for bad_branch in main master feature/x worktree-a pr-assets/ pr-assets/a..b xpr-assets/a; do
+  rc=0
+  (cd "$WORK/repo" && bash "$SCRIPTS/publish_assets.sh" --dry-run "$bad_branch" x "$WORK/a.png" >/dev/null 2>"$WORK/rej.err") || rc=$?
+  check "publish: pr-assets/* 가 아닌 브랜치 거부 ($bad_branch)" '[[ "$rc" -eq 2 ]] && grep -qF "$bad_branch" "$WORK/rej.err"'
+done
+
+# ── comment.py (가짜 gh) ────────────────────────────────────────────
+mkdir -p "$WORK/bin"
+cat > "$WORK/bin/gh" <<'SH'
+#!/usr/bin/env bash
+# 가짜 gh: 호출을 기록하고, 코멘트 목록은 $FAKE_COMMENTS 파일에서 읽는다.
+echo "$*" >> "$FAKE_LOG"
+case "$*" in
+  "repo view"*) echo "o/r" ;;
+  *"/contents/"*) [[ "$*" == *exists* ]] && echo 10 || { echo "Not Found" >&2; exit 1; } ;;
+  *"--paginate"*) cat "$FAKE_COMMENTS" ;;
+  *"-X PATCH"*) echo "https://example.invalid/patched" ;;
+  *"-X POST"*) echo "https://example.invalid/posted" ;;
+  *) echo "unexpected: $*" >&2; exit 9 ;;
+esac
+SH
+chmod +x "$WORK/bin/gh"
+export FAKE_LOG="$WORK/gh.log" FAKE_COMMENTS="$WORK/comments.jsonl"
+: > "$FAKE_LOG"
+: > "$FAKE_COMMENTS"
+printf '## 제목\n\n<img src="https://github.com/o/r/blob/abc1234/topic/exists.png?raw=true">\n' > "$WORK/body.md"
+run_c() { PATH="$WORK/bin:$PATH" python3 "$SCRIPTS/comment.py" "$@"; }
+
+run_c --number 5 --key card --body-file "$WORK/body.md" > "$WORK/c1"
+check "comment: 기본은 미리 보기(게시 안 함)" '! grep -q -- "-X" "$FAKE_LOG" && grep -q "미리 보기" "$WORK/c1"'
+check "comment: 숨은 표지를 맨 위에" 'grep -q "^<!-- eli5-comment:card -->" "$WORK/c1"'
+run_c --number 5 --key card --body-file "$WORK/body.md" --post > "$WORK/c2"
+check "comment: 처음이면 새로 닮(POST)" 'grep -q "posted" "$WORK/c2" && grep -q "X POST repos/o/r/issues/5/comments" "$FAKE_LOG"'
+printf '%s\n' '{"id": 77, "html_url": "https://example.invalid/c/77", "body": "<!-- eli5-comment:card -->\nold"}' > "$FAKE_COMMENTS"
+run_c --number 5 --key card --body-file "$WORK/body.md" --post > "$WORK/c3"
+check "comment: 같은 key 면 고침(PATCH)" 'grep -q "patched" "$WORK/c3" && grep -q "X PATCH repos/o/r/issues/comments/77" "$FAKE_LOG"'
+run_c --number 5 --key overview --body-file "$WORK/body.md" > "$WORK/c4"
+check "comment: 다른 key 는 새 코멘트" 'grep -q "새로 닮" "$WORK/c4"'
+printf '<img src="https://github.com/o/r/blob/abc1234/topic/missing.png?raw=true">\n' > "$WORK/body2.md"
+: > "$FAKE_LOG"
+if run_c --number 5 --key card --body-file "$WORK/body2.md" --post >/dev/null 2>"$WORK/c5err"; then
+  not_ok "comment: 저장소에 없는 그림이면 게시 안 함"
+else
+  check "comment: 저장소에 없는 그림이면 게시 안 함" '! grep -q -- "-X" "$FAKE_LOG" && grep -q "missing.png" "$WORK/c5err"'
+fi
+
+for bad_url in "https://github.com/o/r/blob/PLACEHOLDER/x.png?raw=true" "https://github.com/o/r/blob/main/x.png?raw=true"; do
+  printf '<img src="%s">\n' "$bad_url" > "$WORK/body3.md"
+  : > "$FAKE_LOG"
+  if run_c --number 5 --key card --body-file "$WORK/body3.md" >/dev/null 2>"$WORK/c6err"; then
+    not_ok "comment: 고정 주소가 아닌 그림이면 미리 보기도 멈춤 ($bad_url)"
+  else
+    check "comment: 고정 주소가 아닌 그림이면 미리 보기도 멈춤 (${bad_url##*/blob/})" 'grep -q "고정 주소" "$WORK/c6err"'
+  fi
+done
+printf '![그림](https://github.com/o/r/blob/abc1234/topic/missing.png?raw=true)\n' > "$WORK/body4.md"
+if run_c --number 5 --key card --body-file "$WORK/body4.md" >/dev/null 2>"$WORK/c7err"; then
+  not_ok "comment: 마크다운 그림도 확인"
+else
+  check "comment: 마크다운 그림도 확인" 'grep -q "missing.png" "$WORK/c7err"'
+fi
+
+# ── render_png.mjs (선택) ───────────────────────────────────────────
+if ! command -v node >/dev/null 2>&1; then
+  echo "skip - render: node 없음"
+else
+  rc=0
+  node "$SCRIPTS/render_png.mjs" "$OUT" "$WORK/png" t >"$WORK/render" 2>"$WORK/render.err" || rc=$?
+  if [[ "$rc" -eq 0 ]]; then
+    check "render: 장마다 PNG 4장" '[[ $(find "$WORK/png" -name "t-*.png" | wc -l) -eq 4 ]]'
+    check "render: 폭 1200px" '[[ $(grep -c $'"'"'\t1200x'"'"' "$WORK/render") -eq 4 ]]'
+  elif [[ "$rc" -eq 3 ]]; then
+    printf 'skip - render: %s\n' "$(grep -m1 MISSING "$WORK/render.err")"
+  else
+    not_ok "render: 예상하지 못한 실패(exit $rc): $(tail -1 "$WORK/render.err")"
+  fi
+fi
+
+echo
+echo "통과 $pass · 실패 $fail"
+[[ "$fail" -eq 0 ]]
