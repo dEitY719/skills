@@ -1,7 +1,7 @@
 {
   "name": "gh-flow",
   "description": "Carry a GitHub issue all the way to a reviewed PR in one run. Four skills: the ordinary path from an issue number; autopilot, from an approved spec; dependency waves that run a set of issues (by default the whole open backlog) in parallel worktrees with a live-verify barrier between waves; and a single-issue wave that merges one issue and then only its marked descendants, verified from a fresh clone.",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "author": {
     "name": "dEitY719",
     "url": "https://github.com/dEitY719"

@@ -1,6 +1,6 @@
 {
   "name": "gh-flow-skills",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Skills that chain one GitHub issue to a reviewed PR",
   "type": "module",
   "main": ".opencode/plugins/gh-flow.js",
