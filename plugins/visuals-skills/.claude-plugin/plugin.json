@@ -1,7 +1,7 @@
 {
   "name": "visuals",
   "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; self-contained 1280x720 presentation decks built from one Markdown document; Excalidraw architecture and concept diagrams; and picture-sheet GitHub comments that explain a PR or issue. Bundles the 'visualize', 'slides', 'excalidraw-diagram', and 'eli5-comment' skills.",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "author": {
     "name": "dEitY719",
     "url": "https://github.com/dEitY719"
