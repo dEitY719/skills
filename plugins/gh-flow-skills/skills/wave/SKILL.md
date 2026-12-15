@@ -29,15 +29,13 @@ metadata:
 파이프라인으로 다시 처리한다. 레포의 다른 열린 이슈는 절대 건드리지 않는다. `gh-flow:waves`
 의 "단일 이슈 + 자손 트리 · 직렬 · fresh-clone 검증" 판이다 — 이슈 집합의 의존성 웨이브 ·
 병렬 · live 장벽은 `waves` 몫이다. 새 로직은 **자손 큐 · 상한** 둘뿐이고 나머지는 원자 스킬 호출이다.
-**전제조건**: 조율자는 저장소의 **main 체크아웃**(기본 브랜치)에서 돈다 — worktree 는 워커 몫. 예외: 루트 이슈의 worktree 안에서 시작하면 그 worktree 를 재사용한다(#71, `references/spawn.md`).
-**gh-flow 플러그인 전체 설치** 필수(#47).
+**전제조건**: 조율자는 저장소의 **main 체크아웃**(기본 브랜치)에서 돈다 — worktree 는 워커 몫. 예외: 루트 이슈의 worktree 안에서 시작하면 그 worktree 를 재사용한다(#71, `references/spawn.md`). **gh-flow 플러그인 전체 설치** 필수(#47), `--no-eli5` 가 아니면 `visuals` 플러그인의 `eli5-comment` 도(skills#14).
 
-**조율자는 `gh-flow:issue` 를 절대 직접 부르지 않는다** — `--help` 조회로도 부르지 않는다
-(NF-1; stop guard 가 그 호출을 체인 시작으로 센다, #39). 도움말은 `gh-flow:issue` 의 `references/help.md` 를 `Read`.
+**조율자는 `gh-flow:issue` 를 절대 직접 부르지 않는다** — `--help` 조회로도 부르지 않는다 (NF-1; stop guard 가 그 호출을 체인 시작으로 센다, #39). 도움말은 `gh-flow:issue` 의 `references/help.md` 를 `Read`.
 
 ## Step 1: Parse Args + Bind Target
 
-`/gh-flow:wave <issue-number|issue-url> [remote] [--max-depth 3] [--max-issues 10] [--no-merge] [--no-verify]`. `-h`/`--help`/`help` 는 `references/help.md` 를 **그대로 출력하고 정지** — API 호출 없음.
+`/gh-flow:wave <issue-number|issue-url> [remote] [--max-depth 3] [--max-issues 10] [--no-merge] [--no-verify] [--no-eli5]`. `-h`/`--help`/`help` 는 `references/help.md` 를 **그대로 출력하고 정지** — API 호출 없음.
 
 **대상 바인딩** — `gh-flow:issue` 의 `references/target-binding.md` 의 **bash 블록만** 그대로 쓴다(복사 금지, SSOT:
 `$CLAUDE_PLUGIN_ROOT` 가드 → `[ -f ]` 증명 → `skills/issue/lib/target-binding.sh` source, 기본값을 경로에 끼우는 형태 금지). 모든 `gh` 호출은 `GH_HOST="$TARGET_HOST" gh ... --repo "$TARGET_REPO"`.
@@ -52,6 +50,7 @@ host/repo 가 바인딩과 다르면 둘 다 출력하고 정지한다. 형제 �
 루트가 이미 닫혀 있으면 1~4 를 건너뛰고 5 만 한다 — 자손이 없으면 `complete`.
 **제외 라벨 게이트**(#70) — spawn 전에 이슈마다 `skills/issue/lib/manual-gate.sh` 판정(`references/lineage.md` "Exclude-label gate"). 루트가 걸리면
 worktree 없이 `gh-flow:wave stopped — excluded label (<label>)`, 자손은 처리 없이 `Next:` 에 사유와 나열. 조회 실패도 건너뜀(fail-open 금지).
+**eli5 사전 점검**(skills#14) — `--no-eli5` 가 아니면 첫 spawn 전에 1회 `references/eli5.md` D5 블록(기능 탐지). 하나라도 없으면 worktree 없이 `gh-flow:wave stopped — eli5 prerequisites missing (<what>)`, `Next:` 에 `--no-eli5` 또는 설치 방법.
 
 1. **spawn** — 절차·모드 판정: `references/spawn.md`(첫 spawn 전에 읽는다). `MAIN` 은 항상 `--git-common-dir` 로 구한다.
    main 모드: `git symbolic-ref --short HEAD` 가 `<base>` 인지 확인(아니면 정지, 사유 `not on <base>`), `git pull --ff-only <remote> <base>` 후 `Skill(session:worktree-spawn, "--no-enter --task issue-<N> --base <remote>/<base>")`
@@ -59,9 +58,9 @@ worktree 없이 `gh-flow:wave stopped — excluded label (<label>)`, 자손은 �
    재사용 모드(루트 이슈 브랜치의 linked worktree): 루트는 spawn·pull 없이 현재 경로를 `Path:` 로 쓰고 `<remote>/<base>` 위 rebase 가능성만 본다. 자손은 pull 대신 `git fetch` 후 같은 `--no-enter` spawn 으로 sibling worktree. 무관한 worktree 면 정지.
 2. **dispatch** — 백그라운드 `Agent`(model `opus`) **정확히 1개**. 프롬프트는 `gh-flow:waves` 의
    `references/worker-brief.md` 템플릿을 채운 것 — wave 의 채움·차이(계보 마커 지시 포함):
-   `references/lineage.md`, `<PROMOTION_RULE>` 는 `references/triage.md`(현장 수정 / 거절 / 자식 이슈). 한 worktree 에 워커 둘 금지(NF-2).
+   `references/lineage.md`, `<PROMOTION_RULE>` 는 `references/triage.md`(현장 수정 / 거절 / 자식 이슈), `<ELI5_STEP>`(4b 그림 코멘트 → 5b 머지 커밋 재고정)은 `references/eli5.md`. 한 worktree 에 워커 둘 금지(NF-2).
 3. **collect** — 완료 **알림**을 기다린다(폴링·sleep 금지). 워커 보고를 믿지 않고
-   `mergeCommit.oid` 로 머지를 직접 확인한다(NF-3) — 절차는 `gh-flow:waves` 의 `references/barrier.md` "Collect".
+   `mergeCommit.oid` 로 머지를 직접 확인한다(NF-3) — 절차는 `gh-flow:waves` 의 `references/barrier.md` "Collect". 이어서 eli5 코멘트를 직접 읽어 검증한다(`references/eli5.md` D4, 어긋나면 `eli5` 열 `[WARN]`).
 4. **verify** — 머지된 PR 마다 `Skill(gh-verify:merged, "<PR>")`. 실제 결함은
    `Skill(gh-issue:issue-create, "--no-ask ...")` 로 이슈화하되 본문에 `Spawned-from: #<N>` 한 줄
    — 그 이슈는 자손으로 큐에 들어간다. 사소한 차이는 PR 코멘트 리포트에만(F-5, `references/triage.md`). `--no-verify`/`--no-merge` 면 `[SKIP]`.
@@ -91,7 +90,7 @@ worktree 없이 `gh-flow:wave stopped — excluded label (<label>)`, 자손은 �
 ## Constraints
 
 `references/constraints.md`: 조율자 NF-1, 워커 1개/worktree, oid 판정, 머지 위임, 마커 자손만,
-상한, 마커 이슈 생성 실패는 치명, 상태는 GitHub 에만, 이연 항목 triage(`references/triage.md`), ff-only base, 제외 라벨 게이트, 플러그인 전체 설치.
+상한, 마커 이슈 생성 실패는 치명, 상태는 GitHub 에만, 이연 항목 triage(`references/triage.md`), ff-only base, 제외 라벨 게이트, 플러그인 전체 설치, PR 마다 eli5 그림 코멘트(`references/eli5.md`).
 
 ## Related Skills
 

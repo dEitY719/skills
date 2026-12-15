@@ -10,6 +10,14 @@
 
    출력되는 주소(`…/blob/<커밋>/…?raw=true`)는 커밋에 고정되어 있어서, 나중에 다시 올려도 이미 단 코멘트의 그림은 바뀌지 않는다. 비공개 저장소의 그림은 저장소 권한이 있는 사람에게만 보이고, 공개 저장소의 그림은 누구나 본다. 공개 저장소에 비공개 화면·데이터를 올리지 않는다. 대상 저장소의 pre-push 훅은 작업 트리 전체를 검사하는 것이라 코드가 없는 그림 커밋에는 맞지 않으므로 `--no-verify`로 건너뛴다.
 
+   **in-repo 모드** — 그림을 PR 브랜치 안 `docs/pr-assets/`에 커밋한다. 그림이 PR과 함께 base에 머지되므로, 머지 뒤 PR 브랜치와 워크트리를 지워도 그림이 남는다. `gh-flow:wave`가 PR마다 쓰는 방식이다. 이름은 PR마다 유일하게 `pr<PR>-card.png`로 한다(rebase 충돌 없음). PR 브랜치를 체크아웃한 작업 트리에서 실행한다. 분리된 HEAD와 `main`·`master`는 거부하고, 그 경로만 커밋하며(스테이징된 다른 변경은 섞지 않는다), 코드 브랜치이므로 pre-push 훅을 건너뛰지 않는다. 내용이 같으면 새 커밋 없이 HEAD를 쓰고 push만 다시 한다(재개).
+
+   ```bash
+   bash "$_skill/scripts/publish_assets.sh" --in-repo docs/pr-assets <out>/pr<PR>-card.png
+   ```
+
+   출력 주소는 push한 PR head 커밋에 고정된다. rebase 머지는 그 커밋을 base에 남기지 않으므로, **머지한 뒤 주소를 머지 커밋으로 옮긴다**(아래 6).
+
 2. **코멘트 본문 쓰기** — 그림이 맨 위, 자세한 글은 접어 둔다.
 
    PR 한 장:
@@ -38,6 +46,15 @@
    ```
 
 4. 가능하면 브라우저에서 게시한 코멘트의 그림이 보이는지 확인한다. 못 봤으면 못 봤다고 말한다.
+
+5. **무인 실행** — 호출자가 "올려 줘"를 넘기면(예: `gh-flow:wave` 워커) 확인 없이 게시한다. 이때 앱을 띄우지 않으므로 스크린샷 장(`compare`·`image`·`markers`)은 만들지 않고 `before`·`after`·`flow`·`tiles`·`unverified`만 쓴다. 화면이 바뀐 PR이면 `unverified`에 `화면 미촬영`을 적는다.
+
+6. **머지 후 주소 고정(`--repin`)** — in-repo 모드로 올린 그림의 주소를 머지 커밋으로 옮긴다. 같은 `--key` 코멘트를 읽어 고정 주소의 SHA 부분만 바꾸고, 새 SHA에 그 경로가 있는지 먼저 확인한다(없으면 멈춘다). 본문은 다시 쓰지 않는다. `--body-file`과 함께 쓸 수 없다.
+
+   ```bash
+   python3 "$_skill/scripts/comment.py" --number <PR> --key card --repin <mergeCommit SHA>          # 미리 보기
+   python3 "$_skill/scripts/comment.py" --number <PR> --key card --repin <mergeCommit SHA> --post
+   ```
 
 ## 결과 보고
 

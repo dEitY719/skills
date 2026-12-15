@@ -59,10 +59,11 @@ remote <remote>). Wave <w>. Carry this one issue to a merged PR, then report.
    `Skill(gh-resolve:ci-fail, "<PR>")`, then watch again. Still red -> [FAIL].
 4. `Skill(gh-resolve:outdated, "<PR>")`, or `Skill(gh-resolve:conflict, "<PR>")`
    when it reports conflicts. Re-run the repo's tests after any rebase.
+<ELI5_STEP>
 5. <MERGE_STEP>
 6. <PROMOTION_RULE>
 
-## Final report (fixed) — your last message, exactly this shape plus any lines step 6 adds
+## Final report (fixed) — your last message, exactly this shape plus any lines step 6 or <ELI5_STEP> adds
 waves-worker #<N>: [OK] merged | [OK] pr-only | [FAIL] <step> — <reason> | [FAIL] manual — <reason>
   PR:           #<PR> <url>
   mergeCommit:  <oid | none>
@@ -91,6 +92,15 @@ waves-worker #<N>: [OK] merged | [OK] pr-only | [FAIL] <step> — <reason> | [FA
   or waves without `--run` (live step `[SKIP]`). `gh-pr:merge`'s own post-merge
   verify is then the only check, so it must not be switched off.
 - `--no-merge` — `Do not merge. Report [OK] pr-only with mergeCommit: none.`
+
+`<ELI5_STEP>` is one of:
+
+- `gh-flow:waves` — `none`: delete the slot line, so steps 4 and 5 are adjacent
+  and a waves worker runs exactly as before.
+- `gh-flow:wave` — the steps `4b` (picture comment before the merge) and `5b`
+  (re-pin it to the merge commit after), or their `--no-merge` / `--no-eli5`
+  variants, verbatim from gh-flow:wave's `references/eli5.md` "Slot fills".
+  The numbers stay `4b`/`5b` so steps 1-6 keep their pinned numbering.
 
 `<PROMOTION_RULE>` is one of:
 

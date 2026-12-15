@@ -6,7 +6,8 @@
 # - build_sheets.py: 네 종류 장을 모두 쓰는 명세로 HTML 을 만들고, 잘못된 명세는 거부하는지 본다.
 # - publish_assets.sh: 임시 bare 저장소를 원격으로 삼아 push·고정 주소·두 번째 커밋을 보고,
 #   pr-assets/* 가 아닌 브랜치 이름은 거부하는지 본다.
-# - comment.py: 가짜 gh 로 미리 보기 / 새 코멘트 / 같은 key 고침 / 없는 그림 거부를 본다.
+# - publish_assets.sh --in-repo: 작업 브랜치에 docs/pr-assets/<이름> 커밋·push·head 고정 주소, 재실행, 거부 경우를 본다.
+# - comment.py: 가짜 gh 로 미리 보기 / 새 코멘트 / 같은 key 고침 / 없는 그림 거부 / --repin 을 본다.
 # - render_png.mjs: playwright 와 Chromium 이 있으면 PNG 크기까지 본다(없으면 exit 3 → 건너뜀).
 # 픽스처는 모두 이 파일이 임시 디렉터리에 만든다.
 set -euo pipefail
@@ -130,6 +131,46 @@ for bad_branch in main master feature/x worktree-a pr-assets/ pr-assets/a..b xpr
   check "publish: pr-assets/* 가 아닌 브랜치 거부 ($bad_branch)" '[[ "$rc" -eq 2 ]] && grep -qF "$bad_branch" "$WORK/rej.err"'
 done
 
+# ── publish_assets.sh --in-repo ─────────────────────────────────────
+git init -q --bare "$WORK/remote2.git"
+git init -q "$WORK/repo2"
+(
+  cd "$WORK/repo2"
+  git commit -q --allow-empty -m init
+  git remote add origin "$WORK/remote2.git"
+  git checkout -q -b feat
+  echo other > other.txt
+  git add other.txt # 미리 스테이징된 다른 변경은 그림 커밋에 섞이면 안 된다
+  echo p > "$WORK/pr7-card.png"
+  PATH="/usr/bin:/bin" bash "$SCRIPTS/publish_assets.sh" --in-repo docs/pr-assets "$WORK/pr7-card.png" > "$WORK/in1" 2>&1
+  PATH="/usr/bin:/bin" bash "$SCRIPTS/publish_assets.sh" --in-repo docs/pr-assets/ "$WORK/pr7-card.png" > "$WORK/in2" 2>&1
+  git diff --cached --name-only > "$WORK/in-staged"
+  git checkout -q --detach
+  rc=0
+  bash "$SCRIPTS/publish_assets.sh" --in-repo docs/pr-assets "$WORK/pr7-card.png" > /dev/null 2> "$WORK/in-detached" || rc=$?
+  echo "$rc" > "$WORK/in-detached.rc"
+  git checkout -q feat
+  for bad_dir in /abs ../up docs/../x; do
+    rc=0
+    bash "$SCRIPTS/publish_assets.sh" --dry-run --in-repo "$bad_dir" "$WORK/pr7-card.png" > /dev/null 2>&1 || rc=$?
+    echo "$bad_dir $rc" >> "$WORK/in-baddir"
+  done
+  git checkout -q -b main
+  rc=0
+  bash "$SCRIPTS/publish_assets.sh" --dry-run --in-repo docs/pr-assets "$WORK/pr7-card.png" > /dev/null 2>&1 || rc=$?
+  echo "$rc" > "$WORK/in-main.rc"
+) || true
+# shellcheck disable=SC2034 # I1 은 check() 의 eval 문자열 안에서 쓴다
+I1="$(awk '/^commit/{print $2}' "$WORK/in1")"
+check "in-repo: 작업 브랜치에 커밋하고 push" '[[ -n "$I1" && "$(git --git-dir="$WORK/remote2.git" rev-parse feat 2>/dev/null)" == "$I1" ]]'
+check "in-repo: docs/pr-assets/<이름> 경로에 커밋" '[[ "$(git --git-dir="$WORK/remote2.git" show "$I1:docs/pr-assets/pr7-card.png")" == p ]]'
+check "in-repo: 그림 경로만 커밋(스테이징된 다른 파일은 남김)" '[[ "$(git --git-dir="$WORK/remote2.git" show --name-only --format= "$I1")" == docs/pr-assets/pr7-card.png ]] && grep -qx other.txt "$WORK/in-staged"'
+check "in-repo: head 커밋 고정 주소 출력" 'grep -q "/blob/$I1/docs/pr-assets/pr7-card.png?raw=true" "$WORK/in1"'
+check "in-repo: 같은 내용이면 새 커밋 없음(재개)" 'grep -q "^commit $I1" "$WORK/in2"'
+check "in-repo: 분리된 HEAD 거부" '[[ "$(cat "$WORK/in-detached.rc")" == 2 ]] && grep -q "분리된 HEAD" "$WORK/in-detached"'
+check "in-repo: 기본 브랜치 거부" '[[ "$(cat "$WORK/in-main.rc")" == 2 ]]'
+check "in-repo: 절대·상위 경로 폴더 거부" '[[ "$(grep -c " 2$" "$WORK/in-baddir")" == 3 ]]'
+
 # ── comment.py (가짜 gh) ────────────────────────────────────────────
 mkdir -p "$WORK/bin"
 cat > "$WORK/bin/gh" <<'SH'
@@ -184,6 +225,42 @@ if run_c --number 5 --key card --body-file "$WORK/body4.md" >/dev/null 2>"$WORK/
   not_ok "comment: 마크다운 그림도 확인"
 else
   check "comment: 마크다운 그림도 확인" 'grep -q "missing.png" "$WORK/c7err"'
+fi
+
+# ── comment.py --repin ──────────────────────────────────────────────
+pinned='https://github.com/o/r/blob/abc1234/docs/pr-assets/exists.png?raw=true'
+printf '%s\n' "{\"id\": 78, \"html_url\": \"https://example.invalid/c/78\", \"body\": \"<!-- eli5-comment:card -->\\n<img src=\\\"$pinned\\\">\\n[원본]($pinned)\"}" > "$FAKE_COMMENTS"
+: > "$FAKE_LOG"
+run_c --number 5 --key card --repin 0123456789abcdef0123456789abcdef01234567 > "$WORK/r1"
+check "repin: 미리 보기는 게시 안 함" '! grep -q -- "-X" "$FAKE_LOG" && grep -q "미리 보기" "$WORK/r1"'
+check "repin: 모든 고정 주소의 SHA 만 바꿈" '[[ "$(grep -o "blob/0123456789abcdef0123456789abcdef01234567/docs/pr-assets/exists.png?raw=true" "$WORK/r1" | wc -l)" -eq 2 ]] && ! grep -q abc1234 "$WORK/r1"'
+check "repin: 새 SHA 에서 경로 확인" 'grep -q "contents/docs/pr-assets/exists.png?ref=0123456789abcdef0123456789abcdef01234567" "$FAKE_LOG"'
+run_c --number 5 --key card --repin 0123456789abcdef0123456789abcdef01234567 --post > "$WORK/r2"
+check "repin: --post 면 같은 코멘트를 고침(PATCH)" 'grep -q "X PATCH repos/o/r/issues/comments/78" "$FAKE_LOG" && ! grep -q "X POST" "$FAKE_LOG"'
+printf '%s\n' '{"id": 79, "html_url": "https://example.invalid/c/79", "body": "<!-- eli5-comment:card -->\n<img src=\"https://github.com/o/r/blob/abc1234/docs/pr-assets/missing.png?raw=true\">"}' > "$FAKE_COMMENTS"
+: > "$FAKE_LOG"
+if run_c --number 5 --key card --repin def5678 --post >/dev/null 2>"$WORK/r3err"; then
+  not_ok "repin: 새 SHA 에 경로가 없으면 멈춤"
+else
+  check "repin: 새 SHA 에 경로가 없으면 멈춤" '! grep -q -- "-X" "$FAKE_LOG" && grep -q "def5678" "$WORK/r3err"'
+fi
+: > "$FAKE_COMMENTS"
+if run_c --number 5 --key card --repin def5678 >/dev/null 2>"$WORK/r4err"; then
+  not_ok "repin: 코멘트가 없으면 멈춤"
+else
+  check "repin: 코멘트가 없으면 멈춤" 'grep -q "코멘트가 없습니다" "$WORK/r4err"'
+fi
+for bad_sha in main HEAD abc12 "abc1234;x"; do
+  if run_c --number 5 --key card --repin "$bad_sha" >/dev/null 2>"$WORK/r5err"; then
+    not_ok "repin: SHA 가 아닌 값 거부 ($bad_sha)"
+  else
+    check "repin: SHA 가 아닌 값 거부 ($bad_sha)" 'grep -q "16진수" "$WORK/r5err"'
+  fi
+done
+if run_c --number 5 --key card --repin def5678 --body-file "$WORK/body.md" >/dev/null 2>&1; then
+  not_ok "repin: --body-file 과 함께 쓰면 거부"
+else
+  ok "repin: --body-file 과 함께 쓰면 거부"
 fi
 
 # ── render_png.mjs (선택) ───────────────────────────────────────────

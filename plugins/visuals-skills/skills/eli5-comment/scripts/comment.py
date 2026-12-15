@@ -9,6 +9,10 @@
 - 본문의 그림이 모두 커밋 고정 주소(blob/<sha>/<경로>?raw=true)이고 실제로 있는지 게시 전에 확인한다.
   브랜치 이름 주소나 임시 주소(PLACEHOLDER 등)가 있으면 미리 보기에서도 멈춘다.
 - --post 가 없으면 아무것도 바꾸지 않고, 할 일과 본문만 보여 준다.
+- --repin <sha>: 본문을 새로 받지 않고, 같은 --key 의 기존 코멘트에서 고정 주소의 SHA 만 <sha> 로 바꾼다.
+  새 SHA 에 그 경로가 없으면 멈춘다. 머지 후 그림 주소를 base 에 닿는 머지 커밋으로 옮길 때 쓴다.
+
+    python3 <스킬 폴더>/scripts/comment.py --number 42 --key card --repin <머지 커밋 SHA> --post
 """
 
 from __future__ import annotations
@@ -71,6 +75,18 @@ def check_images(body: str) -> list[str]:
     return problems
 
 
+def repin(body: str, sha: str) -> str:
+    """본문 그림 주소의 커밋 SHA 만 sha 로 바꾼다. 경로·쿼리·나머지 글은 그대로 둔다."""
+    def swap(m: re.Match) -> str:
+        url = m.group(0)
+        p = IMG.match(url)
+        if not p:
+            return url
+        return url[: p.start(3)] + sha + url[p.end(3) :]
+
+    return re.sub(r"https://[^\s\"')]+", swap, body)
+
+
 def find_comment(repo: str, number: int, marker: str) -> dict | None:
     out = gh(
         "api",
@@ -99,7 +115,13 @@ def main() -> None:
         required=True,
         help="이 코멘트의 이름(예: card, overview). 같은 key 는 같은 코멘트",
     )
-    ap.add_argument("--body-file", required=True, type=Path)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--body-file", type=Path)
+    src.add_argument(
+        "--repin",
+        metavar="SHA",
+        help="기존 --key 코멘트의 고정 주소 SHA 만 이 커밋으로 바꾼다(새 SHA 에 경로가 없으면 멈춤)",
+    )
     ap.add_argument(
         "--post", action="store_true", help="실제로 게시한다(없으면 미리 보기만)"
     )
@@ -107,11 +129,24 @@ def main() -> None:
 
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", a.key):
         raise SystemExit("--key 는 영문·숫자·._- 만 씁니다")
+    if a.repin and not re.fullmatch(r"[0-9a-f]{7,40}", a.repin):
+        raise SystemExit("--repin 은 커밋 SHA(16진수 7~40자)만 받습니다")
     repo = a.repo or default_repo()
     marker = f"<!-- eli5-comment:{a.key} -->"
-    body = a.body_file.read_text(encoding="utf-8").strip()
-    if marker not in body:
-        body = f"{marker}\n{body}"
+    existing = find_comment(repo, a.number, marker)
+    if a.repin:
+        if not existing:
+            raise SystemExit(
+                f"--repin: {repo}#{a.number} 에 {marker} 코멘트가 없습니다 — 먼저 --body-file 로 게시하세요"
+            )
+        old = (existing.get("body") or "").strip()
+        if not any(IMG.match(m.group(1) or m.group(2)) for m in SRC.finditer(old)):
+            raise SystemExit("--repin: 코멘트에 커밋 고정 그림 주소가 없습니다")
+        body = repin(old, a.repin)
+    else:
+        body = a.body_file.read_text(encoding="utf-8").strip()
+        if marker not in body:
+            body = f"{marker}\n{body}"
 
     problems = check_images(body)
     if problems:
@@ -123,7 +158,6 @@ def main() -> None:
             print(f"  - {m}", file=sys.stderr)
         raise SystemExit(1)
 
-    existing = find_comment(repo, a.number, marker)
     action = (
         f"고침 {existing['html_url']}" if existing else f"새로 닮 {repo}#{a.number}"
     )

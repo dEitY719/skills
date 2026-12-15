@@ -20,6 +20,8 @@
 #    skills/, docs or a manifest, and blocked.md lives here and is what wave and waves point at.
 # 9. One verification point (#74): every gh-pr:merge call passes
 #    --no-post-verify, the --no-merge variant never calls it, constraints say so.
+# 10. waves behaviour unchanged by skills#14: the waves fill of <ELI5_STEP> is
+#    none, and skills/waves/ never fills it with the wave picture steps.
 set -euo pipefail
 cd -- "$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fail=0
@@ -120,5 +122,10 @@ if awk '/^- `--no-merge` —/{on=1;print;next} on&&(/^- /||/^$/){exit} on' "$b" 
     say "FAIL  the --no-merge MERGE_STEP in $b calls gh-pr:merge (#74)"; fail=1
 fi
 need "$r/constraints.md" '--no-post-verify' 'single verification point (#74)'
+
+need "$b" '- `gh-flow:waves` — `none`: delete the slot line' 'ELI5_STEP waves fill (skills#14)'
+if grep -rnE '4b\. Picture comment|--repin' skills/waves/; then
+    say 'FAIL  skills/waves/ fills <ELI5_STEP> with the wave picture steps (skills#14)'; fail=1
+fi
 
 [ "$fail" = 0 ] && say 'OK    waves contract' || exit 1

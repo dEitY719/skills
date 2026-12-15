@@ -89,7 +89,7 @@ node "$_skill/scripts/render_png.mjs" <out>/sheets.html <out> <접두어>   # �
 
 ## 스크립트
 
-`scripts/build_sheets.py`(명세 → HTML, 표준 라이브러리만) · `scripts/render_png.mjs`(HTML → 장마다 PNG) · `scripts/publish_assets.sh`(`pr-assets/*` 브랜치에 그림 커밋·push, 고정 주소 출력) · `scripts/comment.py`(숨은 표지로 코멘트 하나를 만들거나 고침, 기본은 미리 보기). 시험은 `tests/run-tests.sh`이고 실제 GitHub에 접속하지 않는다.
+`scripts/build_sheets.py`(명세 → HTML, 표준 라이브러리만) · `scripts/render_png.mjs`(HTML → 장마다 PNG) · `scripts/publish_assets.sh`(`pr-assets/*` 브랜치에, 또는 `--in-repo`로 PR 브랜치의 `docs/pr-assets/`에 그림 커밋·push, 고정 주소 출력) · `scripts/comment.py`(숨은 표지로 코멘트 하나를 만들거나 고침, 기본은 미리 보기, `--repin <sha>`는 머지 후 주소 SHA만 바꿈). 시험은 `tests/run-tests.sh`이고 실제 GitHub에 접속하지 않는다.
 
 ## Related Skills
 
