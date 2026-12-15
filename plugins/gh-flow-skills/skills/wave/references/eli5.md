@@ -25,25 +25,36 @@ workers behave exactly as before.
 ## Slot fills
 
 `<eli5-dir>` is the `visuals:eli5-comment` skill directory the prerequisite
-check (D5) resolved; the coordinator writes it into the brief literally.
+check (D5) resolved; the coordinator writes it into the brief literally, and
+fills `<host>`, `<remote>`, `<base>` and `<owner/repo>` exactly as it fills
+them in the rest of the brief. `<PR>`, `<oid>` and `<out>` stay for the worker:
+the PR number, the merge commit, and a scratch directory of its own.
+
+The worker never calls `Skill(visuals:eli5-comment, ...)`: that skill sets
+`disable-model-invocation: true` (a public post must not start from a model's
+guess), so the call is refused. The worker reads its `SKILL.md` and follows
+it instead, with the wave run as the explicit request.
 
 - default — the slot takes this text verbatim:
 
   ```
   4b. Picture comment (gh-flow:wave's references/eli5.md). Skip to step 5 if the
-     PR already has the <!-- eli5-comment:card --> comment and
-     docs/pr-assets/pr<PR>-card.png is on the PR branch (resume). Otherwise run
-     Skill(visuals:eli5-comment, "<PR> 올려 줘") with these rules: ground every
+     PR already has the <!-- eli5-comment:card --> comment, its pinned <sha> is
+     an ancestor of HEAD and git diff --quiet <sha> HEAD -- . ':!docs/pr-assets'
+     (nothing but the picture changed since; resume). Otherwise read
+     <eli5-dir>/SKILL.md and follow its steps 1-5 for PR <PR> as an explicit
+     "올려 줘" request (no confirmation; do not call it via Skill(), it is not
+     model-invocable), with these rules: ground every
      claim in git diff <remote>/<base>...HEAD and tests you ran in this
      session (a PR-body number only with its source); start no app, so no
      compare/image/markers sheets, only before/after/flow/tiles/unverified, and
      a PR that changes a screen gets 화면 미촬영 in unverified; publish with
      GH_HOST=<host> ELI5_REMOTE=<remote> bash <eli5-dir>/scripts/publish_assets.sh --in-repo docs/pr-assets <out>/pr<PR>-card.png
      (never a pr-assets/* branch), key card, post only through
-     GH_HOST=<host> <eli5-dir>/scripts/comment.py --repo <owner/repo>, never gh pr comment; keep scratch output in
+     GH_HOST=<host> python3 <eli5-dir>/scripts/comment.py --repo <owner/repo>, never gh pr comment; keep scratch output in
      your scratchpad and rm only as a standalone one-line command; open the PNG
      yourself (visual_check: done, or skipped if you cannot read images). Then
-     run gh pr checks <PR> --watch once more. On failure retry 4b once; still
+     run GH_HOST=<host> gh pr checks <PR> --watch -R <owner/repo> once more. On failure retry 4b once; still
      failing -> do not merge, report [FAIL] eli5 — <reason>.
   5b. Right after step 5 prints MERGED <oid>:
      GH_HOST=<host> python3 <eli5-dir>/scripts/comment.py --number <PR> --key card --repin <oid> --post --repo <owner/repo>
@@ -56,7 +67,7 @@ check (D5) resolved; the coordinator writes it into the brief literally.
 
 - `--no-merge` — the same 4b; 5b reads `5b. No merge, so no repin: report
   eli5: [OK] <comment url> pinned <head7> and put "repin pending" in blocked:
-  with the exact command comment.py --number <PR> --key card --repin <mergeCommit> --post.`
+  with the exact command GH_HOST=<host> python3 <eli5-dir>/scripts/comment.py --repo <owner/repo> --number <PR> --key card --repin <mergeCommit> --post.`
   The comment stays pinned to the PR head, which a later rebase merge does not
   keep on base — the report says so instead of hiding it.
 - `--no-eli5` — `4b. No picture comment (--no-eli5). Report eli5: [SKIP] --no-eli5.`
@@ -71,7 +82,9 @@ URL pinned to the pushed head. `pr<PR>-card.png` is unique per PR, so no
 rebase conflicts. Posting is unattended: the `올려 줘` argument is
 eli5-comment's own confirm-skip (its `references/help.md`); the wave run is the
 approval. The picture push can wake a reviewer bot again; that is accepted, and
-the picture is pushed once, before the merge.
+the picture is pushed once, before the merge. Where branch protection dismisses
+stale approvals on a new push, `gh-pr:merge` then refuses: the worker reports
+`[FAIL] not merged` and the PR waits for a human, as for any other refusal.
 
 ## D3. 5b detail
 
@@ -121,7 +134,7 @@ miss=''
 [ -z "$d" ] || python3 "$d/scripts/comment.py" --help 2>/dev/null | grep -q -- '--repin' || miss="$miss comment.py --repin;"
 [ -z "$d" ] || grep -q -- '--in-repo' "$d/scripts/publish_assets.sh" 2>/dev/null || miss="$miss publish_assets.sh --in-repo;"
 node -e 'process.exit(+process.versions.node.split(".")[0] < 18 ? 1 : 0)' 2>/dev/null || miss="$miss Node 18+;"
-{ [ -n "${ELI5_PLAYWRIGHT_DIR:-}" ] || npm ls -g playwright >/dev/null 2>&1 || command -v npm >/dev/null; } || miss="$miss playwright (or npm to install it in a temp dir);"
+{ [ -n "${ELI5_PLAYWRIGHT_DIR:-}" ] || command -v npm >/dev/null; } || miss="$miss playwright (or npm to install it in a temp dir);"
 [ -z "$miss" ] && printf 'eli5-dir %s\n' "$d" || printf 'gh-flow:wave stopped — eli5 prerequisites missing (%s)\n' "$miss"
 ```
 

@@ -244,6 +244,16 @@ if run_c --number 5 --key card --repin def5678 --post >/dev/null 2>"$WORK/r3err"
 else
   check "repin: 새 SHA 에 경로가 없으면 멈춤" '! grep -q -- "-X" "$FAKE_LOG" && grep -q "def5678" "$WORK/r3err"'
 fi
+printf '%s\n' '{"id": 80, "html_url": "https://example.invalid/c/80", "body": "<!-- eli5-comment:card -->\n<img src=\"https://github.com/other/x/blob/abc1234/docs/pr-assets/exists.png?raw=true\">"}' > "$FAKE_COMMENTS"
+: > "$FAKE_LOG"
+if run_c --number 5 --key card --repin def5678 --post >/dev/null 2>"$WORK/r6err"; then
+  not_ok "repin: 이 저장소 그림 주소가 없으면 멈춤"
+else
+  check "repin: 이 저장소 그림 주소가 없으면 멈춤" '! grep -q -- "-X" "$FAKE_LOG" && grep -q "o/r 의 커밋 고정" "$WORK/r6err"'
+fi
+printf '%s\n' "{\"id\": 81, \"html_url\": \"https://example.invalid/c/81\", \"body\": \"<!-- eli5-comment:card -->\\n<img src=\\\"$pinned\\\">\\n[x](https://github.com/other/x/blob/abc1234/a.py)\"}" > "$FAKE_COMMENTS"
+run_c --number 5 --key card --repin def5678 > "$WORK/r7"
+check "repin: 다른 저장소 주소는 그대로" 'grep -q "other/x/blob/abc1234/a.py" "$WORK/r7" && grep -q "o/r/blob/def5678/docs" "$WORK/r7"'
 : > "$FAKE_COMMENTS"
 if run_c --number 5 --key card --repin def5678 >/dev/null 2>"$WORK/r4err"; then
   not_ok "repin: 코멘트가 없으면 멈춤"

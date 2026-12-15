@@ -128,6 +128,12 @@ for f in skills/wave/SKILL.md skills/wave/references/help.md; do
 done
 grep -qF -- '| merged-verify | eli5 |' skills/wave/references/report-template.md ||
     { say 'FAIL  eli5 column missing from the final table in report-template.md (skills#14)'; fail=1; }
+# eli5-comment is disable-model-invocation: a Skill() call to it is refused (PR #15 review, agy BLOCKER).
+if grep -rnF 'Skill(visuals:eli5-comment, "' skills/wave/ skills/waves/; then
+    say 'FAIL  a brief calls Skill(visuals:eli5-comment, ...), which is not model-invocable (skills#14)'; fail=1
+fi
+grep -qF -- '<eli5-dir>/SKILL.md and follow its steps 1-5' "$e" ||
+    { say "FAIL  4b does not follow <eli5-dir>/SKILL.md in $e (skills#14)"; fail=1; }
 grep -qF -- '<ELI5_STEP>' skills/wave/references/lineage.md ||
     { say 'FAIL  lineage.md does not fill <ELI5_STEP> (skills#14)'; fail=1; }
 
