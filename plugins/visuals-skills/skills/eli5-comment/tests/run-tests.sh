@@ -273,6 +273,23 @@ else
   ok "repin: --body-file 과 함께 쓰면 거부"
 fi
 
+# ── comment.py: 표지를 인용만 한 코멘트는 카드가 아니다 (skills#17) ─────
+quoted='{"id": 90, "html_url": "https://example.invalid/c/90", "body": "리뷰: 카드는 <!-- eli5-comment:card --> 로 찾는다\n<img src=\"https://github.com/o/r/blob/abc1234/docs/pr-assets/exists.png?raw=true\">"}'
+printf '%s\n' "$quoted" > "$FAKE_COMMENTS"
+: > "$FAKE_LOG"
+run_c --number 5 --key card --body-file "$WORK/body.md" --post > "$WORK/q1"
+check "quote: 인용 코멘트만 있으면 새로 닮(PATCH 안 함)" 'grep -q "X POST repos/o/r/issues/5/comments" "$FAKE_LOG" && ! grep -q "X PATCH" "$FAKE_LOG"'
+printf '%s\n' "$quoted" '{"id": 91, "html_url": "https://example.invalid/c/91", "body": "\n <!-- eli5-comment:card -->\n<img src=\"https://github.com/o/r/blob/abc1234/docs/pr-assets/exists.png?raw=true\">"}' > "$FAKE_COMMENTS"
+: > "$FAKE_LOG"
+run_c --number 5 --key card --body-file "$WORK/body.md" --post > "$WORK/q2"
+check "quote: 표지로 시작하는 코멘트만 고침" 'grep -q "X PATCH repos/o/r/issues/comments/91" "$FAKE_LOG" && ! grep -q "comments/90" "$FAKE_LOG"'
+: > "$FAKE_LOG"
+run_c --number 5 --key card --repin def5678 --post > "$WORK/q3"
+check "quote: --repin 도 인용 코멘트는 안 건드림" 'grep -q "X PATCH repos/o/r/issues/comments/91" "$FAKE_LOG" && ! grep -q "comments/90" "$FAKE_LOG"'
+printf '설명: <!-- eli5-comment:card --> 표지\n' > "$WORK/body5.md"
+run_c --number 5 --key card --body-file "$WORK/body5.md" > "$WORK/q4"
+check "quote: 본문 중간에 표지가 있어도 맨 위에 표지를 붙임" '[[ "$(sed -n 3p "$WORK/q4")" == "<!-- eli5-comment:card -->" ]]'
+
 # ── render_png.mjs (선택) ───────────────────────────────────────────
 if ! command -v node >/dev/null 2>&1; then
   echo "skip - render: node 없음"

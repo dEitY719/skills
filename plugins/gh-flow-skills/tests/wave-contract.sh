@@ -134,6 +134,12 @@ if grep -rnF 'Skill(visuals:eli5-comment, "' skills/wave/ skills/waves/; then
 fi
 grep -qF -- '<eli5-dir>/SKILL.md and follow its steps 1-5' "$e" ||
     { say "FAIL  4b does not follow <eli5-dir>/SKILL.md in $e (skills#14)"; fail=1; }
+# The card is the comment that starts with the marker; a review quoting it is not (skills#17).
+grep -qF -- 'startswith("<!-- eli5-comment:card -->")' "$e" ||
+    { say "FAIL  D4 card check does not use startswith in $e (skills#17)"; fail=1; }
+if grep -qF -- 'contains("<!-- eli5-comment:' "$e"; then
+    say "FAIL  D4 card check matches a quoted marker with contains() in $e (skills#17)"; fail=1
+fi
 grep -qF -- '<ELI5_STEP>' skills/wave/references/lineage.md ||
     { say 'FAIL  lineage.md does not fill <ELI5_STEP> (skills#14)'; fail=1; }
 
