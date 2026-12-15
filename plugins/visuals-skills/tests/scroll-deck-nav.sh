@@ -8,8 +8,9 @@ for c in google-chrome google-chrome-stable chromium chromium-browser; do
 done
 [ -n "$chrome" ] || { echo '[SKIP] slides navigation: no Chromium'; exit 0; }
 # Snap Chromium cannot read /tmp, so keep fixtures under $HOME when it is writable (#10).
-tmp=$({ mkdir -p "$HOME/.cache" && mktemp -d "$HOME/.cache/scroll-deck-nav.XXXXXX"; } 2>/dev/null || mktemp -d)
+tmp=$({ [ -n "${HOME:-}" ] && mkdir -p "$HOME/.cache" && mktemp -d "$HOME/.cache/scroll-deck-nav.XXXXXX"; } 2>/dev/null || mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' INT TERM HUP
 printf '<body>DECK-PROBE-OK</body>' > "$tmp/probe.html"
 "$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/probe.html" > "$tmp/probe.out" 2> "$tmp/probe.err" || :
 grep -q 'DECK-PROBE-OK' "$tmp/probe.out" || {
@@ -39,7 +40,7 @@ window.addEventListener('load', function () {
 });
 </script>
 HTML
-"$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/deck.html#5" > "$tmp/out" 2>/dev/null || :
+"$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/deck.html#5" > "$tmp/out" 2> "$tmp/err" || :
 result=$(sed -n 's/.*data-test-result="\([^"]*\)".*/\1/p' "$tmp/out")
-[ "$result" = PASS ] || { echo "[FAIL] slides navigation: ${result:-no test result in DOM} (deck-skeleton navigation)"; exit 1; }
+[ "$result" = PASS ] || { echo "[FAIL] slides navigation: ${result:-no test result in DOM} (deck-skeleton navigation)"; tail -n 3 "$tmp/err"; exit 1; }
 echo '[OK] slides navigation and #5'
