@@ -7,8 +7,16 @@ for c in google-chrome google-chrome-stable chromium chromium-browser; do
   if command -v "$c" >/dev/null 2>&1; then chrome=$c; break; fi
 done
 [ -n "$chrome" ] || { echo '[SKIP] slides navigation: no Chromium'; exit 0; }
-tmp=$(mktemp -d)
+# Snap Chromium cannot read /tmp, so keep fixtures under $HOME when it is writable (#10).
+tmp=$({ mkdir -p "$HOME/.cache" && mktemp -d "$HOME/.cache/scroll-deck-nav.XXXXXX"; } 2>/dev/null || mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+printf '<body>DECK-PROBE-OK</body>' > "$tmp/probe.html"
+"$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/probe.html" > "$tmp/probe.out" 2> "$tmp/probe.err" || :
+grep -q 'DECK-PROBE-OK' "$tmp/probe.out" || {
+  echo "[FAIL] slides navigation: $chrome cannot read file://$tmp (snap confinement? point HOME or TMPDIR at a dir it can read)"
+  tail -n 3 "$tmp/probe.err"
+  exit 1
+}
 awk '/^```html/ {on=1; next} /^```/ {on=0} on {if (/YOUR SLIDES HERE/) {for(i=1;i<=5;i++) printf "<section class=\"slide\" id=\"s%d\"><h2>Slide %d</h2></section>\n",i,i; next} print}' "$root/skills/slides/references/deck-skeleton.md" > "$tmp/deck.html"
 cat >> "$tmp/deck.html" <<'HTML'
 <script>
@@ -31,6 +39,7 @@ window.addEventListener('load', function () {
 });
 </script>
 HTML
-"$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/deck.html#5" > "$tmp/out" 2>/dev/null
-grep -q 'data-test-result="PASS"' "$tmp/out" || { echo '[FAIL] slides navigation'; exit 1; }
+"$chrome" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom "file://$tmp/deck.html#5" > "$tmp/out" 2>/dev/null || :
+result=$(sed -n 's/.*data-test-result="\([^"]*\)".*/\1/p' "$tmp/out")
+[ "$result" = PASS ] || { echo "[FAIL] slides navigation: ${result:-no test result in DOM} (deck-skeleton navigation)"; exit 1; }
 echo '[OK] slides navigation and #5'
