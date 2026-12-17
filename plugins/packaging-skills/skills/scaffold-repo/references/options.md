@@ -17,14 +17,16 @@ flags below. (The same surface, with examples, is in `help.md`.)
 
 ## Host branching (GHES)
 
-`scaffold_repo.sh` classifies `--host`: `github.com` keeps the output as is;
-any other host is GHES. The plugin carries no workflow on either host — CI is
+`scaffold_repo.sh` classifies `--host`: `github.com` (or `www.github.com`)
+keeps the output as is; any other host is GHES. The plugin carries no workflow on either host — CI is
 the monorepo's own `validate.yml` -> `./.github/workflows/skill-check.yml`
 (`plugin-dir: plugins/<repo-name>`), which calls no github.com-only reusable
 workflow. So on GHES the generated files differ only by the host in their
-URLs, no `board-sync.yml` is generated (`actions/add-to-project` does not
-exist on GHES), and the script prints a stderr note that the monorepo's CI
-needs a self-hosted runner there.
+URLs, no `board-sync.yml` is generated on either host, and the script
+prints a stderr note: the monorepo's CI needs a self-hosted runner with the
+`ubuntu-latest` label there (`skill-check.yml` hardcodes `runs-on`), and the
+monorepo's own `board-sync.yml` cannot work (`actions/add-to-project` does
+not exist on GHES).
 
 ## Validation rules (Step 1)
 

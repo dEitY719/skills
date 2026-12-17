@@ -153,6 +153,9 @@ HOSTARGS=(--owner acme --description "Demo marketplace" --plugin-description "De
 "$SCRIPT" --name gh-skills --plugin hosted --monorepo "$MONO" --host github.com \
   "${HOSTARGS[@]}" >/dev/null 2>"$TMP/gh.err"
 [ ! -s "$TMP/gh.err" ] || fail "github.com run should print no note: $(cat "$TMP/gh.err")"
+"$SCRIPT" --name www-skills --plugin hosted --monorepo "$MONO" --host WWW.GitHub.com \
+  "${HOSTARGS[@]}" >/dev/null 2>"$TMP/www.err"
+[ ! -s "$TMP/www.err" ] || fail "www.github.com is github.com, not GHES: $(cat "$TMP/www.err")"
 "$SCRIPT" --name ghes-skills --plugin hosted --monorepo "$MONO" --host ghes.example.invalid \
   "${HOSTARGS[@]}" >/dev/null 2>"$TMP/ghes.err"
 grep -q 'self-hosted runner' "$TMP/ghes.err" || fail "GHES run should note the self-hosted runner"
