@@ -199,6 +199,7 @@ emit() {
 _replace_literal() {
     local f="$1" from="$2" to="$3" t
     t="$(mktemp)"
+    cp -p "$f" "$t" # mktemp is 0600; keep the target's mode (also below)
     awk -v from="$from" -v to="$to" '{
         out = ""; s = $0
         while ((i = index(s, from)) > 0) { out = out substr(s, 1, i - 1) to; s = substr(s, i + length(from)) }
@@ -213,6 +214,7 @@ _replace_literal() {
 _replace_bare_root_in_comments() {
     local f="$1" from="$2/" t
     t="$(mktemp)"
+    cp -p "$f" "$t"
     awk -v from="$from" '/^[[:space:]]*(#|\/\/)/ {
         out = ""; s = $0
         while ((i = index(s, from)) > 0) {
@@ -265,14 +267,24 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
     [ -f "$repo/$pr/.claude-plugin/plugin.json" ] &&
         moves+=("$pr/.claude-plugin/plugin.json" ".claude-plugin/plugin.json")
     # The R12 list, read from the checker so the two never drift (#27). Only
-    # manifests that exist move; missing ones stay an R12 WARN.
+    # manifests that exist move; missing ones stay an R12 WARN. A manifest dir
+    # moves whole (.hermes-plugin/__init__.py), and GEMINI.md follows
+    # gemini-extension.json (its contextFileName).
     read -r -a harness_manifests < <(sed -n 's/^HARNESS_MANIFESTS=(\(.*\))$/\1/p' "$CHECK")
     [ "${#harness_manifests[@]}" -gt 0 ] || echo "warn: HARNESS_MANIFESTS not found in $CHECK — manifests not moved" >&2
     rm_subs=(skills scripts .claude-plugin)
+    root_files=()
     for m in "${harness_manifests[@]}"; do
-        [ -f "$repo/$pr/$m" ] && moves+=("$pr/$m" "$m")
-        case "$m" in */*) rm_subs+=("${m%%/*}") ;; esac
+        case "$m" in
+        */*)
+            rm_subs+=("${m%%/*}")
+            _dir_moves "${m%%/*}"
+            ;;
+        *) [ -f "$repo/$pr/$m" ] && root_files+=("$m") ;;
+        esac
     done
+    [ -f "$repo/$pr/gemini-extension.json" ] && [ -f "$repo/$pr/GEMINI.md" ] && root_files+=(GEMINI.md)
+    for m in "${root_files[@]}"; do moves+=("$pr/$m" "$m"); done
     _dir_moves scripts
 
     conflicts=()
@@ -281,13 +293,13 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
     done
 
     # Text files whose path references get rewritten (pre-move paths): the
-    # moved skills/scripts, README.md, docs/ and .github/ (CI). The rule per
-    # reference kind is in references/plan-and-report-templates.md (#35).
+    # moved skills/scripts/manifests, README.md, docs/ and .github/ (CI). The
+    # rule per reference kind is in references/plan-and-report-templates.md (#35).
     ref_files=()
     while IFS= read -r f; do ref_files+=("$f"); done < <(
         cd "$repo" || exit
         ref_scope=()
-        for d in "$pr/skills" "$pr/scripts" README.md docs .github; do [ -e "$d" ] && ref_scope+=("$d"); done
+        for d in "${rm_subs[@]/#/$pr/}" "${root_files[@]/#/$pr/}" README.md docs .github; do [ -e "$d" ] && ref_scope+=("$d"); done
         [ "${#ref_scope[@]}" -eq 0 ] || grep -rlIF -- "$pr/" "${ref_scope[@]}"
     )
 
@@ -347,6 +359,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
             mfj="$repo/.claude-plugin/marketplace.json"
             if [ -e "$mfj" ] && jq empty "$mfj" >/dev/null 2>&1; then
                 tmp="$(mktemp)"
+                cp -p "$mfj" "$tmp"
                 # Only sources naming this plugin dir become "./"; url sources
                 # and anything else are left alone.
                 jq --arg pr "$pr" '
@@ -375,8 +388,11 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
                 # minus the "plugins/<p>/" prefix IS its post-move path
                 # ("skills/a/x.py"); README.md, docs/, .github/ carry no prefix.
                 case "$f" in "$pr/"*) f="${f#"$pr/"}" ;; esac
-                for sub in skills scripts .claude-plugin; do
+                for sub in "${rm_subs[@]}"; do
                     _replace_literal "$repo/$f" "$pr/$sub/" "$sub/" >/dev/null
+                done
+                for m in "${root_files[@]}"; do
+                    _replace_literal "$repo/$f" "$pr/$m" "$m" >/dev/null
                 done
                 # Markdown "#" lines are headings, not comments: prose keeps
                 # its bare root mention for a human to reword.
@@ -386,7 +402,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
             # Files outside the rewrite scope (configs, other root files) are
             # only reported, never rewritten — their meaning needs a human.
             (cd "$repo" && grep -rlIF --exclude-dir=.git -- "$pr/" . 2>/dev/null) | while IFS= read -r f; do
-                case " ${ref_files[*]} " in *" ${f#./} "*) continue ;; esac
+                case " ${ref_files[*]#"$pr/"} " in *" ${f#./} "*) continue ;; esac
                 echo "warn: ${f#./} mentions $pr/ (not auto-fixed) — review by hand" >&2
             done
             converted=1
@@ -402,6 +418,7 @@ fi
 _trim_trailing_blank() {
     local f="$1" t
     t="$(mktemp)"
+    cp -p "$f" "$t"
     awk '{a[NR]=$0} END{n=NR; while (n>0 && a[n]=="") n--; for (i=1;i<=n;i++) print a[i]}' "$f" >"$t" && mv "$t" "$f"
 }
 
@@ -516,6 +533,7 @@ if [ -e "$mf" ] && jq empty "$mf" >/dev/null 2>&1 && [ "$plugins_type" = "array"
         add_plan "[M7] source  marketplace.json ← plugins[].source 주입 ($missing_before)"
         if [ "$apply" -eq 1 ]; then
             tmp="$(mktemp)"
+            cp -p "$mf" "$tmp"
             jq --arg mode "$mode" '
               (.plugins // []) |= map(
                 if (type == "object") and (has("source") | not) then
@@ -569,6 +587,7 @@ for root in "${ROOTS[@]}"; do
                 echo "warn: could not create $pj.bak — skipping the M10 prune for $pj (never prune without a verified backup)" >&2
             else
                 tmp="$(mktemp)"
+                cp -p "$pj" "$tmp"
                 jq --argjson k "$KNOWN_PLUGIN_JSON_FIELDS" \
                     'with_entries(select(.key as $x | $k | index($x)))' "$pj" >"$tmp" && mv "$tmp" "$pj"
                 # Count from the post-transform file, not the pre-transform
@@ -680,6 +699,7 @@ if [ "$scope" = op ]; then
                 # `name:`-looking line in the body is never touched, and only
                 # the first frontmatter `name:` is rewritten.
                 rtmp="$(mktemp)"
+                cp -p "$sm" "$rtmp"
                 if awk -v newname="name: $s" '
                     NR==1 && $0=="---" { infm=1; print; next }
                     infm && $0=="---" { infm=0; print; next }
