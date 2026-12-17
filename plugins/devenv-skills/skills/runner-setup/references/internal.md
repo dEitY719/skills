@@ -33,7 +33,8 @@ it from three variables:
 | `REG_TOKEN` | the registration token |
 
 The image builds the runner URL from `REPO` on `github.samsungds.net`, so
-`runner_url` always shows that host; setting `RUNNER_GHES_HOST` to another
+`runner_url` shows that host (`RUNNER_INTERNAL_IMAGE_HOST`, for an image built
+for another one); setting `RUNNER_GHES_HOST` to another
 host changes only the API host and makes `--plan` print a `warn=` line.
 The container runs with `--restart always`.
 
@@ -43,7 +44,11 @@ The container runs with `--restart always`.
 - **Token exposure.** The token reaches the host only on `ssh ... sh -s`
   stdin, never on a command line. Inside the container it is an environment
   variable, so anyone with `docker inspect` on the host can read it until it
-  expires (one hour); it is a registration token, not a PAT.
+  expires (one hour); it is a registration token, not a PAT. Unless
+  `start.sh` unsets it, job steps inherit `REG_TOKEN` for that hour too.
+- **Same name.** If registration fails because a runner of that name already
+  exists (`start.sh` without `--replace`), delete the stale one first
+  (`references/help.md`, Undo).
 - **`su` and the environment.** `start.sh` is assumed to read `REPO`,
   `NAME` and `REG_TOKEN` itself, or to pass them through any `su` to the
   runner user. A plain `su` (without `-m`/`-p`) drops them and the
