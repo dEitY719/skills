@@ -306,9 +306,10 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
         [ -f "$repo/$pr/$m" ] || continue
         if [ -e "$repo/$m" ] || [ -L "$repo/$m" ]; then
             echo "warn: $m already exists — $pr/$m left in place" >&2
-        elif [ -L "$repo/$pr/$m" ] && [ ! -e "$repo/$(readlink "$repo/$pr/$m")" ]; then
-            # AGENTS.md -> CLAUDE.md would dangle: CLAUDE.md does not move.
-            echo "warn: $pr/$m is a symlink that would dangle at the root — left in place" >&2
+        elif [ -L "$repo/$pr/$m" ]; then
+            # AGENTS.md -> CLAUDE.md: CLAUDE.md does not move, so at the root the
+            # link would dangle or silently retarget to the root's own file.
+            echo "warn: $pr/$m is a symlink (its target does not move) — left in place" >&2
         else
             root_files+=("$m")
         fi
