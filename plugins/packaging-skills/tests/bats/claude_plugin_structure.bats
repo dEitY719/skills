@@ -560,7 +560,7 @@ build_single_perfect() {
     : > "$REPO/plugins/demo/GEMINI.md"
     _seed_docs_dirs "$REPO"; _seed_readme "$REPO"
     printf 'plugins/demo/gemini-extension.json plugins/demo/.codex-plugin/plugin.json\n' >> "$REPO/README.md"
-    chmod 755 "$REPO/README.md"
+    chmod 555 "$REPO/README.md" # read-only: the rewrite must still work
     run cps_refactor "$REPO" mp apply single
     assert_success
     [ ! -d "$REPO/plugins" ]
