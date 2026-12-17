@@ -44,9 +44,12 @@ Layout conversion — mono (1 plugin) -> single only:
   plugin.json -> .claude-plugin/, the R12 harness manifests (gemini, codex,
   hermes; manifest dirs whole, GEMINI.md along with gemini-extension.json)
   plus .kimi-plugin/, .opencode/, .agents/, package.json, AGENTS.md
-  -> repo root (README, docs/, CLAUDE.md, LICENSE, tests/ stay, with a warning), plugins/<p>/scripts/* -> scripts/, rewrite
+  -> repo root, plugins/<p>/scripts/* -> scripts/, rewrite
   marketplace.json (source "./", pluginRoot removed), rmdir the empty
   plugins/, fix plugins/<p>/ path references in moved files, README, docs/, .github/.
+  README, docs/, CLAUDE.md, LICENSE, tests/ stay, with a warning; so does a
+  Kimi/OpenCode/Agents/package.json/AGENTS.md item the root already has, or
+  a symlink that would dangle.
   --apply performs it (never over an existing destination); re-run
   afterwards for the remaining fixes. Already single -> no-op. --mono keeps
   the repo mono (M11 stays FAIL).

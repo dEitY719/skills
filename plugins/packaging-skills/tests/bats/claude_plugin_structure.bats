@@ -594,6 +594,23 @@ build_single_perfect() {
     [ -f "$REPO/AGENTS.md" ]
 }
 
+@test "M11 leaves non-R12 files the root already has, without blocking (#29)" {
+    _seed_skill "$REPO"; _seed_mandatory_json "$REPO"
+    mkdir -p "$REPO/.agents/plugins" "$REPO/plugins/demo/.agents/plugins"
+    echo root > "$REPO/package.json"
+    echo plugin > "$REPO/plugins/demo/package.json"
+    : > "$REPO/plugins/demo/CLAUDE.md"
+    ln -s CLAUDE.md "$REPO/plugins/demo/AGENTS.md"
+    run cps_refactor "$REPO" mp apply single
+    assert_success
+    [ -f "$REPO/skills/visualize/SKILL.md" ]
+    [ "$(cat "$REPO/package.json")" = root ]
+    [ -f "$REPO/plugins/demo/package.json" ]
+    [ -d "$REPO/plugins/demo/.agents/plugins" ]
+    [ -L "$REPO/plugins/demo/AGENTS.md" ]
+    [ ! -L "$REPO/AGENTS.md" ]
+}
+
 @test "forced --single on a detected-single repo proceeds (target == current)" {
     _seed_single_skill "$REPO"; _seed_single_mandatory_json "$REPO"
     _seed_docs_dirs "$REPO"; _seed_readme "$REPO"

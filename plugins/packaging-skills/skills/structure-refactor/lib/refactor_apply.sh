@@ -287,10 +287,32 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
     # Non-R12 harness files a plugin root also ships (#29): Kimi, OpenCode and
     # Agents manifests move too. Prose/docs (README, docs/, CLAUDE.md, LICENSE,
     # tests/) stay behind for a human merge, reported by the not-empty warning.
+    # Unlike the R12 set these never block the conversion: one the root already
+    # has (a mono root's own AGENTS.md, package.json, .agents/) stays behind.
     for m in .kimi-plugin .opencode .agents; do
-        [ -d "$repo/$pr/$m" ] && { rm_subs+=("$m"); _dir_moves "$m"; }
+        [ -d "$repo/$pr/$m" ] || continue
+        clash=0
+        while IFS= read -r e; do
+            { [ -e "$repo/$m/$e" ] || [ -L "$repo/$m/$e" ]; } && clash=1
+        done < <(ls -A "$repo/$pr/$m")
+        if [ "$clash" -eq 1 ]; then
+            echo "warn: $m/ already has these entries — $pr/$m/ left in place" >&2
+        else
+            rm_subs+=("$m")
+            _dir_moves "$m"
+        fi
     done
-    for m in package.json AGENTS.md; do [ -f "$repo/$pr/$m" ] && root_files+=("$m"); done
+    for m in package.json AGENTS.md; do
+        [ -f "$repo/$pr/$m" ] || continue
+        if [ -e "$repo/$m" ] || [ -L "$repo/$m" ]; then
+            echo "warn: $m already exists — $pr/$m left in place" >&2
+        elif [ -L "$repo/$pr/$m" ] && [ ! -e "$repo/$(readlink "$repo/$pr/$m")" ]; then
+            # AGENTS.md -> CLAUDE.md would dangle: CLAUDE.md does not move.
+            echo "warn: $pr/$m is a symlink that would dangle at the root — left in place" >&2
+        else
+            root_files+=("$m")
+        fi
+    done
     for m in "${root_files[@]}"; do moves+=("$pr/$m" "$m"); done
     _dir_moves scripts
 
@@ -395,6 +417,8 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
                 # minus the "plugins/<p>/" prefix IS its post-move path
                 # ("skills/a/x.py"); README.md, docs/, .github/ carry no prefix.
                 case "$f" in "$pr/"*) f="${f#"$pr/"}" ;; esac
+                # Rewriting through a symlink would replace it with a copy.
+                [ -L "$repo/$f" ] && continue
                 for sub in "${rm_subs[@]}"; do
                     _replace_literal "$repo/$f" "$pr/$sub/" "$sub/" >/dev/null
                 done
