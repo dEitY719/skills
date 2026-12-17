@@ -1,6 +1,6 @@
 {
   "name": "packaging-skills",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Skills for creating, mirroring, renaming, auditing, and refactoring agent skill marketplace repos",
   "type": "module",
   "main": ".opencode/plugins/packaging.js",
