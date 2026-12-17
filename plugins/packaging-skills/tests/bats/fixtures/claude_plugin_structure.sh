@@ -2,7 +2,7 @@
 # tests/bats/fixtures/claude_plugin_structure.sh
 # Thin adapter over the SHIPPED engines, so the bats suite pins their real
 # behavior instead of a hand-written mirror:
-#   skills/structure-check/lib/structure_check.sh     (M1-M11 / R1,R2,R4-R8,R10,R11)
+#   skills/structure-check/lib/structure_check.sh     (M1-M11 / R1,R2,R4-R8,R10-R14)
 #   skills/structure-refactor/lib/refactor_apply.sh   (dry-run / --apply fixes)
 # Spec: skills/structure-check/references/structure-spec.md and
 #       skills/structure-refactor/references/plan-and-report-templates.md

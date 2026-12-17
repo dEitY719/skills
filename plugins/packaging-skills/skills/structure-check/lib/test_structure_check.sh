@@ -39,12 +39,25 @@ printf -- '---\nname: foo\ndescription: test\n---\nbody\n' >"$r/skills/foo/SKILL
 printf '<!-- guide -->' >"$r/docs/skill-guides/foo.html"
 printf '<!-- usage -->' >"$r/docs/skill-output/foo-usage.md"
 printf '# repo\nsee [guide](docs/skill-guides/foo.html) and [usage](docs/skill-output/foo-usage.md)\n' >"$r/README.md"
+harness() {
+    # $1=plugin root $2=name $3=version -> the three R12 harness manifests
+    mkdir -p "$1/.codex-plugin" "$1/.hermes-plugin"
+    printf '{"name":"%s","version":"%s"}' "$2" "$3" >"$1/gemini-extension.json"
+    printf '{"name":"%s","version":"%s"}' "$2" "$3" >"$1/.codex-plugin/plugin.json"
+    printf 'name: %s\nversion: "%s"\n' "$2" "$3" >"$1/.hermes-plugin/plugin.yaml"
+}
+harness "$r" foo-plugin 0.0.0
+printf '# ctx\n' >"$r/CLAUDE.md"
+ln -s CLAUDE.md "$r/AGENTS.md"
 out="$(bash "$sc" "$r")"
 code=$?
 assert_line "$out" "SUMMARY PASS fail=0 warn=0 na=3" "single-pass summary"
 assert_line "$out" "M11 PASS" "single-pass M11"
 assert_line "$out" "R10 PASS" "single-pass R10"
 assert_line "$out" "R11 N/A" "single-pass R11"
+assert_line "$out" "R12 PASS" "single-pass R12"
+assert_line "$out" "R13 PASS" "single-pass R13"
+assert_line "$out" "R14 PASS" "single-pass R14"
 assert_exit "$code" 0 "single-pass exit"
 
 # ---- case 2: missing plugin.json (mono) -> M3 FAIL, verdict FAIL, exit 2 ---
@@ -192,6 +205,66 @@ printf '# ctx\n' >"$r/CLAUDE.md"
 ln -s CLAUDE.md "$r/AGENTS.md"
 out="$(bash "$sc" "$r")"
 assert_line "$out" "R10 PASS" "agents-link R10"
+
+# ---- case 12: R12-R14 harness manifests -> WARN only, never FAIL ----------
+hrepo() {
+    # $1=repo -> clean single repo with harness manifests, CLAUDE.md + AGENTS.md link
+    mkdir -p "$1/.claude-plugin" "$1/skills/foo" "$1/docs/skill-guides" "$1/docs/skill-output"
+    # shellcheck disable=SC2016 # literal "$schema" JSON key, not a shell expansion
+    printf '{"$schema":"x","description":"d","plugins":["./"]}' >"$1/.claude-plugin/marketplace.json"
+    printf '{"name":"foo-plugin","version":"1.2.3"}' >"$1/.claude-plugin/plugin.json"
+    printf -- '---\nname: foo\ndescription: test\n---\n' >"$1/skills/foo/SKILL.md"
+    printf 'x' >"$1/docs/skill-guides/foo.html"
+    printf 'x' >"$1/docs/skill-output/foo-usage.md"
+    printf '[g](docs/skill-guides/foo.html) [u](docs/skill-output/foo-usage.md)\n' >"$1/README.md"
+    harness "$1" foo-plugin 1.2.3
+    printf '# ctx\n' >"$1/CLAUDE.md"
+    printf 'Read CLAUDE.md.\n' >"$1/AGENTS.md"
+}
+r="$tmp/h-clean"
+hrepo "$r"
+out="$(bash "$sc" "$r")"
+code=$?
+assert_line "$out" "R12 PASS" "h-clean R12"
+assert_line "$out" "R13 PASS" "h-clean R13"
+assert_line "$out" "R14 PASS" "h-clean R14"
+assert_exit "$code" 0 "h-clean exit"
+
+r="$tmp/h-missing"
+hrepo "$r"
+rm "$r/gemini-extension.json" "$r/.hermes-plugin/plugin.yaml"
+out="$(bash "$sc" "$r")"
+code=$?
+assert_line "$out" "R12 WARN gemini-extension.json .hermes-plugin/plugin.yaml" "h-missing R12"
+assert_line "$out" "R13 PASS" "h-missing R13"
+assert_line "$out" "SUMMARY WARN fail=0 warn=1 na=3" "h-missing summary"
+assert_exit "$code" 1 "h-missing exit"
+
+r="$tmp/h-drift"
+hrepo "$r"
+printf '{"name":"foo-plugin","version":"1.2.2"}' >"$r/.codex-plugin/plugin.json"
+out="$(bash "$sc" "$r")"
+assert_line "$out" "R13 WARN .codex-plugin/plugin.json version (1.2.2 != 1.2.3)" "h-drift R13"
+
+r="$tmp/h-yaml-name"
+hrepo "$r"
+printf "name: 'other'\nversion: 1.2.3\n" >"$r/.hermes-plugin/plugin.yaml"
+out="$(bash "$sc" "$r")"
+assert_line "$out" "R13 WARN .hermes-plugin/plugin.yaml name (other != foo-plugin)" "h-yaml-name R13"
+
+r="$tmp/h-agents"
+hrepo "$r"
+printf '# standalone\n' >"$r/AGENTS.md"
+out="$(bash "$sc" "$r")"
+code=$?
+assert_line "$out" "R14 WARN AGENTS.md does not link CLAUDE.md" "h-agents R14"
+assert_exit "$code" 1 "h-agents exit"
+rm "$r/AGENTS.md"
+out="$(bash "$sc" "$r")"
+assert_line "$out" "R14 WARN AGENTS.md missing" "h-agents-missing R14"
+ln -s README.md "$r/AGENTS.md"
+out="$(bash "$sc" "$r")"
+assert_line "$out" "R14 WARN AGENTS.md -> README.md" "h-agents-wronglink R14"
 
 if [ "$fail" -eq 0 ]; then
     echo "PASS: all structure_check.sh smoke cases"

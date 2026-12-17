@@ -32,6 +32,9 @@ claude-plugin structure check — <repo-path>
  N/A   R8 (README 에 marketplace add 예시 없음)
  PASS  R10 스킬 트리에 symlink 없음
  N/A   R11 (plugin root 1개 — 중복 불가)
+ PASS  R12 harness manifest 3종 존재
+ PASS  R13 name/version 일치 (.claude-plugin/plugin.json)
+ PASS  R14 AGENTS.md -> CLAUDE.md
 
 요약: FAIL (필수 4, 권장 3, N/A 4)
 → Fix: /packaging:structure-refactor <repo-path>  (먼저 dry-run, 이후 --apply)
@@ -69,6 +72,9 @@ claude-plugin structure check — <repo-path>
  N/A   R8 (README 에 marketplace add 예시 없음)
  PASS  R10 스킬 트리에 symlink 없음
  N/A   R11 (plugin root 1개 — 중복 불가)
+ PASS  R12 harness manifest 3종 존재
+ PASS  R13 name/version 일치 (.claude-plugin/plugin.json)
+ PASS  R14 AGENTS.md -> CLAUDE.md
 
 요약: PASS — 표준 구조 준수
 ```
@@ -81,7 +87,7 @@ When the mode was inferred by the ambiguous fallback, append `, 추정` —
 - One line per item: `<RESULT>  <ID> <subject> <note>`.
 - `<RESULT>` is one of `PASS` / `WARN` / `FAIL` / `N/A` (uppercase),
   left-padded so the IDs align.
-- `[필수]` block lists M1-M11 in order; `[권장]` block lists R1-R8, R10, R11 in order.
+- `[필수]` block lists M1-M11 in order; `[권장]` block lists R1-R8, R10-R14 in order.
 - R5 is per-skill: when more than one skill misses a link, emit one R5 line
   naming the first offender (or summarize `<n>개 스킬`); a clean repo → PASS,
   no skills → N/A.

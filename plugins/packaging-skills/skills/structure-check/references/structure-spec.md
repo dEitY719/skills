@@ -190,6 +190,9 @@ one plugin root (mono→single conversion); 2+ roots need a human split.
 | R8 | README add-URL hint | a `/plugin marketplace add` example uses a `.git` clone URL |
 | R10 | no symlinks in skill trees | any symlink under a plugin root's `skills/`, or (mono) under the repo-root `skills/` |
 | R11 | no duplicate skill names across plugins | the same `<skill>` basename under two different plugin roots |
+| R12 | harness manifests exist | a plugin root lacks `gemini-extension.json`, `.codex-plugin/plugin.json` or `.hermes-plugin/plugin.yaml` |
+| R13 | harness manifests agree | a present harness manifest's `name` or `version` differs from `.claude-plugin/plugin.json` |
+| R14 | `AGENTS.md` links `CLAUDE.md` | `CLAUDE.md` exists and `AGENTS.md` is missing, or neither a symlink to it nor a file naming it |
 
 **R3 README "Simple" heuristic** — PASS only if all hold; any miss → WARN:
 - at least one link into a `docs/` sub-document (evidence of progressive split);
@@ -264,6 +267,28 @@ skill basename under two plugin roots → **WARN**, detail
 `<skill> (<root1> <root2>)` for the first duplicate. One plugin root or fewer →
 **N/A** (duplicates within one plugin are impossible on a filesystem).
 Cross-repo duplicates are out of scope for a single-repo audit.
+
+**R12-R14 harness-manifest rules** — the other harnesses install from their
+own manifest, not `.claude-plugin/`. WARN only, so a Claude-Code-only repo
+never FAILs; the verdict rollup is unchanged.
+
+**R12 harness manifests exist** — every plugin root carries
+`gemini-extension.json`, `.codex-plugin/plugin.json` and
+`.hermes-plugin/plugin.yaml`. Any missing → **WARN**, detail lists the
+missing paths relative to the repo. No plugin root → **N/A** (M2 owns it).
+
+**R13 harness manifests agree** — for each present R12 manifest, top-level
+`name` and `version` equal those of the same root's
+`.claude-plugin/plugin.json` (`plugin.yaml` is read as flat `key: value`
+lines, quotes stripped). First mismatch → **WARN**, detail
+`<path> <field> (<got> != <want>)`. No valid `plugin.json` or no harness
+manifest present → **N/A** (R12 owns the absence).
+
+**R14 `AGENTS.md` links `CLAUDE.md`** — at the repo root, `AGENTS.md` is a
+symlink whose target's basename is `CLAUDE.md`, or a regular file that names
+`CLAUDE.md`, so every harness reads one context document. A symlink
+elsewhere, a file without the link, or `CLAUDE.md` with no `AGENTS.md` →
+**WARN**. Neither file present → **N/A**.
 
 ## N/A rule
 

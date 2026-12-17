@@ -145,4 +145,26 @@ if "$SCRIPT" --name 'not a repo name!' --plugin demo --monorepo "$MONO" \
   fail "should reject an invalid --name"
 fi
 
+# --- host branching: github.com vs GHES (skills#23) ----------------------
+# github.com: no note. GHES: a stderr note, no workflow / board-sync.yml
+# anywhere, no github.com-only reusable workflow reference, and otherwise the
+# same files as github.com with only the host swapped.
+HOSTARGS=(--owner acme --description "Demo marketplace" --plugin-description "Demo plugin" --skill a)
+"$SCRIPT" --name gh-skills --plugin hosted --monorepo "$MONO" --host github.com \
+  "${HOSTARGS[@]}" >/dev/null 2>"$TMP/gh.err"
+[ ! -s "$TMP/gh.err" ] || fail "github.com run should print no note: $(cat "$TMP/gh.err")"
+"$SCRIPT" --name ghes-skills --plugin hosted --monorepo "$MONO" --host ghes.example.invalid \
+  "${HOSTARGS[@]}" >/dev/null 2>"$TMP/ghes.err"
+grep -q 'self-hosted runner' "$TMP/ghes.err" || fail "GHES run should note the self-hosted runner"
+grep -q 'board-sync' "$TMP/ghes.err" || fail "GHES run should note the missing board-sync"
+GHES="$MONO/plugins/ghes-skills"
+[ -z "$(find "$GHES" "$MONO/.github" -name 'board-sync.yml' -o -name 'validate.yml')" ] \
+  || fail "GHES run must generate no board-sync.yml / validate.yml"
+! grep -rqE 'dEitY719|harness-skills|uses:' "$GHES" || fail "GHES output references a github.com-only workflow"
+grep -q '"url": "https://ghes.example.invalid/acme"' "$GHES/.claude-plugin/plugin.json" \
+  || fail "GHES manifests should carry the GHES host"
+cp -r "$MONO/plugins/gh-skills" "$TMP/gh-norm"
+find "$TMP/gh-norm" -type f -exec sed -i 's/github\.com/ghes.example.invalid/g; s/gh-skills/ghes-skills/g; s/Gh Skills/Ghes Skills/g' {} +
+diff -r "$TMP/gh-norm" "$GHES" >/dev/null || fail "GHES output should differ from github.com only by host"
+
 echo "OK: scaffold_repo.sh smoke test passed"

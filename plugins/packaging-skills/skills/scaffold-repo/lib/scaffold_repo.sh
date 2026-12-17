@@ -90,6 +90,14 @@ for s in "${SKILLS[@]}"; do
 done
 FIRST_SKILL="$(printf '%s\n' "${SKILLS[@]}" | sort | head -n1)"
 
+# Host branching (skills#23): github.com, or any other host = GHES. The plugin
+# itself carries no workflow on either -- CI is the monorepo's own
+# validate.yml -> ./.github/workflows/skill-check.yml, which never calls a
+# github.com-only reusable workflow -- so the generated files differ only by
+# the host in their URLs. GHES gets a note on stderr instead.
+IS_GHES=0
+[ "${HOST,,}" = github.com ] || IS_GHES=1
+
 # DESCRIPTION / PLUGIN_DESCRIPTION are genuine free text (a marketplace
 # one-liner) — they can't be charset-restricted like the identifiers above,
 # so they get real JSON-string escaping instead. json.dumps' escaping is
@@ -399,5 +407,14 @@ __pycache__/
 .DS_Store
 .venv/
 EOF
+
+if [ "$IS_GHES" -eq 1 ]; then
+  {
+    echo "note: $HOST is a GHES host. The plugin gets no workflow and no board-sync.yml"
+    echo "      (actions/add-to-project does not exist on GHES). The monorepo's validate.yml"
+    echo "      checks plugins/$NAME with its own skill-check.yml (plugin-dir: plugins/$NAME);"
+    echo "      on GHES that needs a self-hosted runner."
+  } >&2
+fi
 
 echo "$REPO_DIR"
