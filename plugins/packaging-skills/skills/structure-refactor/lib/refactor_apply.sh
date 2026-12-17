@@ -419,7 +419,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
                 # ("skills/a/x.py"); README.md, docs/, .github/ carry no prefix.
                 case "$f" in "$pr/"*) f="${f#"$pr/"}" ;; esac
                 # Rewriting through a symlink would replace it with a copy.
-                [ -L "$repo/$f" ] && continue
+                [ -L "$repo/$f" ] && { echo "warn: $f is a symlink — its target is not rewritten, review by hand" >&2; continue; }
                 for sub in "${rm_subs[@]}"; do
                     _replace_literal "$repo/$f" "$pr/$sub/" "$sub/" >/dev/null
                 done
