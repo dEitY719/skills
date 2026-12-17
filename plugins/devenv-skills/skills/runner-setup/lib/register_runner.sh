@@ -34,6 +34,8 @@
 #   RUNNER_GHES_HOST       internal API host            (github.samsungds.net;
 #                          the image itself always registers against
 #                          INTERNAL_IMAGE_HOST, so --plan warns on a mismatch)
+#   RUNNER_INTERNAL_IMAGE_HOST  host the internal image registers against
+#                          (github.samsungds.net; change it with the image)
 #   RUNNER_INTERNAL_HOST   internal default SSH alias   (ssai-ops)
 #   RUNNER_INTERNAL_IMAGE  internal image               (skills_runner:26.09)
 #   RUNNER_PROXY           internal http(s)_proxy       (http://12.26.204.100:8080)
@@ -69,7 +71,7 @@ err() { printf '[FAIL] devenv:runner-setup %s\n' "$*" >&2; }
 
 # The host baked into the internal image's start.sh: it builds its runner URL
 # from REPO on this host, whatever RUNNER_GHES_HOST says.
-INTERNAL_IMAGE_HOST=github.samsungds.net
+INTERNAL_IMAGE_HOST=${RUNNER_INTERNAL_IMAGE_HOST:-github.samsungds.net}
 INTERNAL_LABELS=self-hosted,Linux,X64
 
 # q <value> -- single-quote for a POSIX shell.
@@ -94,7 +96,10 @@ resolve() {
             IMAGE=${RUNNER_INTERNAL_IMAGE:-skills_runner:26.09}
             BUILD=0 EXTRA_CA=''
             PROXY=${RUNNER_PROXY:-http://12.26.204.100:8080}
-            NO_PROXY_V=${RUNNER_NO_PROXY:-localhost,127.0.0.1,$API_HOST,.${API_HOST#*.}}
+            np=localhost,127.0.0.1,$API_HOST,.${API_HOST#*.}
+            # The container talks to the image's host, which must bypass the proxy too.
+            [ "$API_HOST" = "$INTERNAL_IMAGE_HOST" ] || np=$np,$INTERNAL_IMAGE_HOST
+            NO_PROXY_V=${RUNNER_NO_PROXY:-$np}
             ;;
         public)
             API_HOST=github.com
@@ -249,9 +254,12 @@ register() {
         got=$(GH_HOST=$API_HOST gh api "repos/$REPO/actions/runners" \
             --jq ".runners[] | select(.name == \"$CONTAINER\") | .status + \" \" + ([.labels[].name] | join(\",\"))" 2>/dev/null) || got=''
         status=${got%% *} labels=${got#* } missing=''
-        for l in $(printf '%s' "$EXPECT" | tr , ' '); do
-            printf ',%s,' "$labels" | grep -q ",$l," || missing=$missing${missing:+,}$l
+        # Split on commas only: a label may contain spaces.
+        IFS=,
+        for l in $EXPECT; do
+            printf ',%s,' "$labels" | grep -qF ",$l," || missing=$missing${missing:+,}$l
         done
+        unset IFS
         if [ "$status" = online ] && [ -z "$missing" ]; then
             say "status=online" "labels=$labels"
             say "[OK] devenv:runner-setup runner $CONTAINER online on $HOST for $REPO (labels=$EXPECT)"
@@ -291,7 +299,8 @@ self_test() {
     ck "internal: --label exits 2"
     out=$(RUNNER_GHES_HOST=ghe.example.com register --plan --repo o/r 2>&1)
     printf '%s\n' "$out" | grep -qx 'runner_url=https://github.samsungds.net/o/r' &&
-        printf '%s\n' "$out" | grep -q '^warn=RUNNER_GHES_HOST ghe.example.com differs from github.samsungds.net'
+        printf '%s\n' "$out" | grep -q '^warn=RUNNER_GHES_HOST ghe.example.com differs from github.samsungds.net' &&
+        printf '%s\n' "$out" | grep -qx 'no_proxy=localhost,127.0.0.1,ghe.example.com,.example.com,github.samsungds.net'
     ck "plan: internal host override warns, image host kept"
     register --plan --repo nope > /dev/null 2>&1; [ $? -eq 2 ]; ck "bad --repo exits 2"
     out=$(register --plan --env public --host box --repo o/r --label x 2>&1)
@@ -355,6 +364,9 @@ EOF
     out=$(STUB=$tmp RUNNER_VERIFY_TIMEOUT=0 PATH="$tmp/bin:$PATH" register --repo o/r 2>&1); rc=$?
     [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'not online with labels self-hosted,Linux,X64 (missing: X64;'
     ck "internal e2e: runner without X64 fails verification"
+    printf 'online self-hosted,Linux,X64,gpu box\n' > "$tmp/runners"
+    STUB=$tmp RUNNER_VERIFY_TIMEOUT=0 PATH="$tmp/bin:$PATH" register --env public --host box --repo o/r --label 'gpu box' > /dev/null 2>&1
+    ck "e2e: a label with a space verifies"
     rm -f "$tmp/runners" "$tmp/docker.argv"
     printf 'other\nr-runner\n' > "$tmp/names"
     STUB=$tmp PATH="$tmp/bin:$PATH" register --env public --host box --repo o/r > /dev/null 2>&1; [ $? -eq 3 ]

@@ -39,7 +39,7 @@
 
 | Code | Meaning |
 |------|---------|
-| 0 | Runner online with its label (or `--plan` printed). |
+| 0 | Runner online with its labels (or `--plan` printed). |
 | 1 | A step failed; the `[FAIL]` line names it. |
 | 2 | Usage error — bad flag, public without `--host`, `--label` with internal, repo not detectable. |
 | 3 | `<repo-name>-runner` container already exists on the host. Nothing changed. |
@@ -52,6 +52,7 @@ to be edited into the scripts:
 | Variable | Default | Used by |
 |----------|---------|---------|
 | `RUNNER_GHES_HOST` | `github.samsungds.net` | internal: API host. The image registers against `github.samsungds.net` regardless, so `--plan` prints a `warn=` line when this differs |
+| `RUNNER_INTERNAL_IMAGE_HOST` | `github.samsungds.net` | internal: host the image registers against (`runner_url`); change it only with the image |
 | `RUNNER_INTERNAL_HOST` | `ssai-ops` | internal: default `--host` |
 | `RUNNER_INTERNAL_IMAGE` | `skills_runner:26.09` | internal: image to run |
 | `RUNNER_PROXY` | `http://12.26.204.100:8080` | internal: `http(s)_proxy` in the container |

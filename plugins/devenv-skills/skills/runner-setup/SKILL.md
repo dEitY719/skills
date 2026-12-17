@@ -46,11 +46,11 @@ from `references/help.md` + stop. Run from the target repo's root.
 sh <skill-dir>/lib/register_runner.sh --env <e> [--repo R] [--label L] [--host H] --plan
 ```
 
-It prints `key=value` facts (repo, api_host, host, label, container, image,
+It prints `key=value` facts (repo, api_host, host, label(s), container, image,
 proxy) and touches nothing. Exit 2 → relay the message and stop (public
 without `--host`, `--label` with internal, undetectable repo). Show the facts as a table. A
-`warn=origin host ... differs` line usually means the wrong `--env`: stop and
-ask before going on.
+`warn=origin host ... differs` line usually means the wrong `--env`, and a
+`warn=RUNNER_GHES_HOST` one that the image registers elsewhere: stop and ask.
 
 Before running Step 2 for `--env internal`, read `references/internal.md`; for
 `--env public`, read `references/public.md`.
@@ -86,7 +86,7 @@ shapes were refused: relay each `warn=<file>:<line>` line as a hand edit.
 ## Step 4: Report
 
 ```
-[OK] devenv:runner-setup repo=<r> env=<e> runner=<container> host=<h> label=<l> status=online
+[OK] devenv:runner-setup repo=<r> env=<e> runner=<container> host=<h> labels=<l> status=online
 workflows: mode=<dry-run|apply> changed=<n> files=<k>
 Next: re-run with --apply | commit .github/workflows and push to trigger CI
 ```
