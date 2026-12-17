@@ -280,12 +280,12 @@ missing paths relative to the repo. No plugin root → **N/A** (M2 owns it).
 **R13 harness manifests agree** — for each present R12 manifest, top-level
 `name` and `version` equal those of the same root's
 `.claude-plugin/plugin.json` (`plugin.yaml` is read as flat `key: value`
-lines, quotes stripped). First mismatch → **WARN**, detail
-`<path> <field> (<got> != <want>)`. No valid `plugin.json` or no harness
+lines, trailing `# comment` and quotes stripped). First mismatch → **WARN**,
+detail `<path> <field> (<got> != <want>)`, `<none>` for an unreadable value. No valid `plugin.json` or no harness
 manifest present → **N/A** (R12 owns the absence).
 
 **R14 `AGENTS.md` links `CLAUDE.md`** — at the repo root, `AGENTS.md` is a
-symlink whose target's basename is `CLAUDE.md`, or a regular file that names
+non-dangling symlink whose target's basename is `CLAUDE.md`, or a regular file that names
 `CLAUDE.md`, so every harness reads one context document. A symlink
 elsewhere, a file without the link, or `CLAUDE.md` with no `AGENTS.md` →
 **WARN**. Neither file present → **N/A**.

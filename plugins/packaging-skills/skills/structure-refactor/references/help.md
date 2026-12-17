@@ -15,7 +15,7 @@ Flags:
 | `[repo-path]` | repo to fix | current directory |
 | `--apply` | execute the plan | off (dry-run) |
 | `--mandatory` / `--mp` | scope M1-M10 only | on |
-| `--recommended` / `--op` | scope M1-M10 + R1-R5 (R1 guides via `/visuals:visualize`, R2 stubs, R4 naming correction, R5 README link backfill; R6-R8 stay audit-only WARNs) | off |
+| `--recommended` / `--op` | scope M1-M10 + R1-R5 (R1 guides via `/visuals:visualize`, R2 stubs, R4 naming correction, R5 README link backfill; R6-R8, R10-R14 stay audit-only WARNs) | off |
 | `--single` | force the SINGLE target layout (repo itself is one plugin; marketplace source `"./"`, skills at root `skills/<s>/` — no `plugins/` dir created) | off (auto-detect) |
 | `--mono` | force the MONO target layout (repo bundles many plugins; source `"./plugins/<name>"`, skills at `plugins/<p>/skills/<s>/`) | off (auto-detect) |
 | `-h` / `--help` | print help and stop | — |

@@ -500,6 +500,7 @@ _manifest_field() {
         awk -v k="$2" '
             index($0, k ":") == 1 {
                 v = substr($0, length(k) + 2)
+                sub(/[ \t]+#.*$/, "", v)
                 gsub(/^[ \t]+|[ \t\r]+$/, "", v)
                 gsub(/^["'"'"']|["'"'"']$/, "", v)
                 print v
@@ -543,7 +544,7 @@ check_R13() {
                 want="$(_manifest_field "$pj" "$k")"
                 got="$(_manifest_field "$f" "$k")"
                 [ "$got" = "$want" ] || {
-                    echo "WARN $(_rel "$root/$m") $k ($got != $want)"
+                    echo "WARN $(_rel "$root/$m") $k (${got:-<none>} != ${want:-<none>})"
                     return
                 }
             done
@@ -558,7 +559,7 @@ check_R14() {
     local a="$repo/AGENTS.md" c="$repo/CLAUDE.md" t
     if [ -L "$a" ]; then
         t="$(readlink "$a")"
-        [ "${t##*/}" = CLAUDE.md ] && echo PASS || echo "WARN AGENTS.md -> $t"
+        [ "${t##*/}" = CLAUDE.md ] && [ -e "$a" ] && echo PASS || echo "WARN AGENTS.md -> $t"
     elif [ -f "$a" ]; then
         grep -qF CLAUDE.md "$a" && echo PASS || echo "WARN AGENTS.md does not link CLAUDE.md"
     elif [ -f "$c" ]; then
