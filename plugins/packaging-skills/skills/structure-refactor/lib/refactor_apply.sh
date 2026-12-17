@@ -199,7 +199,7 @@ emit() {
 _replace_literal() {
     local f="$1" from="$2" to="$3" t
     t="$(mktemp)"
-    cp -p "$f" "$t" # mktemp is 0600; keep the target's mode (also below)
+    cp -p "$f" "$t" && chmod u+w "$t" # mktemp is 0600: keep the target mode; u+w so a read-only target is still rewritable (also below)
     awk -v from="$from" -v to="$to" '{
         out = ""; s = $0
         while ((i = index(s, from)) > 0) { out = out substr(s, 1, i - 1) to; s = substr(s, i + length(from)) }
@@ -214,7 +214,7 @@ _replace_literal() {
 _replace_bare_root_in_comments() {
     local f="$1" from="$2/" t
     t="$(mktemp)"
-    cp -p "$f" "$t"
+    cp -p "$f" "$t" && chmod u+w "$t"
     awk -v from="$from" '/^[[:space:]]*(#|\/\/)/ {
         out = ""; s = $0
         while ((i = index(s, from)) > 0) {
@@ -359,7 +359,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
             mfj="$repo/.claude-plugin/marketplace.json"
             if [ -e "$mfj" ] && jq empty "$mfj" >/dev/null 2>&1; then
                 tmp="$(mktemp)"
-                cp -p "$mfj" "$tmp"
+                cp -p "$mfj" "$tmp" && chmod u+w "$tmp"
                 # Only sources naming this plugin dir become "./"; url sources
                 # and anything else are left alone.
                 jq --arg pr "$pr" '
@@ -418,7 +418,7 @@ fi
 _trim_trailing_blank() {
     local f="$1" t
     t="$(mktemp)"
-    cp -p "$f" "$t"
+    cp -p "$f" "$t" && chmod u+w "$t"
     awk '{a[NR]=$0} END{n=NR; while (n>0 && a[n]=="") n--; for (i=1;i<=n;i++) print a[i]}' "$f" >"$t" && mv "$t" "$f"
 }
 
@@ -533,7 +533,7 @@ if [ -e "$mf" ] && jq empty "$mf" >/dev/null 2>&1 && [ "$plugins_type" = "array"
         add_plan "[M7] source  marketplace.json ← plugins[].source 주입 ($missing_before)"
         if [ "$apply" -eq 1 ]; then
             tmp="$(mktemp)"
-            cp -p "$mf" "$tmp"
+            cp -p "$mf" "$tmp" && chmod u+w "$tmp"
             jq --arg mode "$mode" '
               (.plugins // []) |= map(
                 if (type == "object") and (has("source") | not) then
@@ -587,7 +587,7 @@ for root in "${ROOTS[@]}"; do
                 echo "warn: could not create $pj.bak — skipping the M10 prune for $pj (never prune without a verified backup)" >&2
             else
                 tmp="$(mktemp)"
-                cp -p "$pj" "$tmp"
+                cp -p "$pj" "$tmp" && chmod u+w "$tmp"
                 jq --argjson k "$KNOWN_PLUGIN_JSON_FIELDS" \
                     'with_entries(select(.key as $x | $k | index($x)))' "$pj" >"$tmp" && mv "$tmp" "$pj"
                 # Count from the post-transform file, not the pre-transform
@@ -699,7 +699,7 @@ if [ "$scope" = op ]; then
                 # `name:`-looking line in the body is never touched, and only
                 # the first frontmatter `name:` is rewritten.
                 rtmp="$(mktemp)"
-                cp -p "$sm" "$rtmp"
+                cp -p "$sm" "$rtmp" && chmod u+w "$rtmp"
                 if awk -v newname="name: $s" '
                     NR==1 && $0=="---" { infm=1; print; next }
                     infm && $0=="---" { infm=0; print; next }
