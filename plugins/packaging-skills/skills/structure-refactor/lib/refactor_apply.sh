@@ -253,7 +253,8 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
     mv_verb="mv    "
     [ "$is_git" -eq 1 ] && mv_verb="git mv"
 
-    # (src dst) pairs, in apply order: skills, plugin.json, shared scripts.
+    # (src dst) pairs, in apply order: skills, plugin.json, harness manifests,
+    # shared scripts.
     moves=()
     _dir_moves() {
         [ -d "$repo/$pr/$1" ] || return 0
@@ -263,6 +264,15 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
     _dir_moves skills
     [ -f "$repo/$pr/.claude-plugin/plugin.json" ] &&
         moves+=("$pr/.claude-plugin/plugin.json" ".claude-plugin/plugin.json")
+    # The R12 list, read from the checker so the two never drift (#27). Only
+    # manifests that exist move; missing ones stay an R12 WARN.
+    read -r -a harness_manifests < <(sed -n 's/^HARNESS_MANIFESTS=(\(.*\))$/\1/p' "$CHECK")
+    [ "${#harness_manifests[@]}" -gt 0 ] || echo "warn: HARNESS_MANIFESTS not found in $CHECK — manifests not moved" >&2
+    rm_subs=(skills scripts .claude-plugin)
+    for m in "${harness_manifests[@]}"; do
+        [ -f "$repo/$pr/$m" ] && moves+=("$pr/$m" "$m")
+        case "$m" in */*) rm_subs+=("${m%%/*}") ;; esac
+    done
     _dir_moves scripts
 
     conflicts=()
@@ -293,7 +303,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
     done
     [ -e "$repo/.claude-plugin/marketplace.json" ] &&
         add_plan "[M11] rewrite  marketplace.json: source → \"./\", remove pluginRoot"
-    add_plan "[M11] rmdir    $pr/{skills,scripts,.claude-plugin}/ $pr/ plugins/ (if empty)"
+    add_plan "[M11] rmdir    $pr/{$(IFS=,; echo "${rm_subs[*]}")}/ $pr/ plugins/ (if empty)"
     [ "${#ref_files[@]}" -gt 0 ] &&
         add_plan "[M11] fix      path references to $pr/ in ${#ref_files[@]} file(s)"
 
@@ -353,7 +363,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
                 rm -f "$tmp"
             fi
 
-            for sub in skills scripts .claude-plugin; do
+            for sub in "${rm_subs[@]}"; do
                 [ -d "$repo/$pr/$sub" ] && { rmdir "$repo/$pr/$sub" 2>/dev/null ||
                     echo "warn: $pr/$sub/ not empty — left in place" >&2; }
             done

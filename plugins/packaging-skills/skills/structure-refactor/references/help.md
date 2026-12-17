@@ -41,7 +41,8 @@ Layout modes & auto-detection:
 Layout conversion — mono (1 plugin) -> single only:
   A detected mono repo with exactly one plugin root targets single (M11).
   The plan lists "[M11]" lines: git mv plugins/<p>/skills/* -> skills/,
-  plugin.json -> .claude-plugin/, plugins/<p>/scripts/* -> scripts/, rewrite
+  plugin.json -> .claude-plugin/, the R12 harness manifests (gemini, codex,
+  hermes) present -> repo root, plugins/<p>/scripts/* -> scripts/, rewrite
   marketplace.json (source "./", pluginRoot removed), rmdir the empty
   plugins/, fix plugins/<p>/ path references in moved files, README, docs/, .github/.
   --apply performs it (never over an existing destination); re-run
