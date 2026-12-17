@@ -553,6 +553,20 @@ build_single_perfect() {
     run cps_check M11 "$REPO"; assert_output PASS
 }
 
+@test "M11 moves the harness manifests with the plugin root (#27)" {
+    _seed_skill "$REPO"; _seed_mandatory_json "$REPO"
+    _seed_harness_manifests "$REPO/plugins/demo" demo
+    _seed_docs_dirs "$REPO"; _seed_readme "$REPO"
+    run cps_refactor "$REPO" mp apply single
+    assert_success
+    [ ! -d "$REPO/plugins" ]
+    [ -f "$REPO/gemini-extension.json" ]
+    [ -f "$REPO/.codex-plugin/plugin.json" ]
+    [ -f "$REPO/.hermes-plugin/plugin.yaml" ]
+    run cps_check R12 "$REPO"; assert_output PASS
+    run cps_check R13 "$REPO"; assert_output PASS
+}
+
 @test "forced --single on a detected-single repo proceeds (target == current)" {
     _seed_single_skill "$REPO"; _seed_single_mandatory_json "$REPO"
     _seed_docs_dirs "$REPO"; _seed_readme "$REPO"
