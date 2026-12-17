@@ -1,6 +1,6 @@
 {
   "name": "devenv",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "description": "One-time machine and toolchain setup: mise + uv migration, Makefile generation, dotfiles symlink management, audited SSH key delegation, self-hosted GitHub Actions runners.",
   "author": {
     "name": "dEitY719",

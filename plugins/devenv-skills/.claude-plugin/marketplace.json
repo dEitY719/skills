@@ -10,7 +10,7 @@
     {
       "name": "devenv",
       "description": "Set up a machine and its toolchain once: migrate a legacy Python venv project to mise + uv, generate a stack-aware Makefile, manage dotfiles config files as symlinks, delegate SSH keys to hosts through an audited manifest, and register a Docker-container self-hosted GitHub Actions runner",
-      "version": "0.2.17",
+      "version": "0.2.18",
       "homepage": "https://github.com/dEitY719/devenv-skills",
       "source": "./",
       "author": {

@@ -1,6 +1,6 @@
 {
   "name": "packaging",
   "description": "Create, mirror, rename, audit, and refactor agent skill marketplace repos",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "contextFileName": "GEMINI.md"
 }
