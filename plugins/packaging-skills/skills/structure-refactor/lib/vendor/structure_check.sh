@@ -531,20 +531,21 @@ check_R12() {
 
 check_R13() {
     # name + version of each present harness manifest == .claude-plugin/plugin.json
-    local root pj m f k want got any=0
+    local root pj m f k got any=0
+    local -A want
     for root in "${ROOTS[@]}"; do
         [ -n "$root" ] || continue
         pj="$repo/$root/.claude-plugin/plugin.json"
         _json_ok "$pj" || continue
+        for k in name version; do want[$k]="$(_manifest_field "$pj" "$k")"; done
         for m in "${HARNESS_MANIFESTS[@]}"; do
             f="$repo/$root/$m"
             [ -f "$f" ] || continue
             any=1
             for k in name version; do
-                want="$(_manifest_field "$pj" "$k")"
                 got="$(_manifest_field "$f" "$k")"
-                [ "$got" = "$want" ] || {
-                    echo "WARN $(_rel "$root/$m") $k (${got:-<none>} != ${want:-<none>})"
+                [ "$got" = "${want[$k]}" ] || {
+                    echo "WARN $(_rel "$root/$m") $k (${got:-<none>} != ${want[$k]:-<none>})"
                     return
                 }
             done

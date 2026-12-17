@@ -94,9 +94,7 @@ FIRST_SKILL="$(printf '%s\n' "${SKILLS[@]}" | sort | head -n1)"
 # itself carries no workflow on either -- CI is the monorepo's own
 # validate.yml -> ./.github/workflows/skill-check.yml, which never calls a
 # github.com-only reusable workflow -- so the generated files differ only by
-# the host in their URLs. GHES gets a note on stderr instead.
-IS_GHES=0
-[ "${HOST,,}" = github.com ] || IS_GHES=1
+# the host in their URLs. GHES gets a note on stderr instead (end of script).
 
 # DESCRIPTION / PLUGIN_DESCRIPTION are genuine free text (a marketplace
 # one-liner) — they can't be charset-restricted like the identifiers above,
@@ -408,7 +406,7 @@ __pycache__/
 .venv/
 EOF
 
-if [ "$IS_GHES" -eq 1 ]; then
+if [ "${HOST,,}" != github.com ]; then
   {
     echo "note: $HOST is a GHES host. The plugin gets no workflow and no board-sync.yml"
     echo "      (actions/add-to-project does not exist on GHES). The monorepo's validate.yml"
