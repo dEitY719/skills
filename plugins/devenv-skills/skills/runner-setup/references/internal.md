@@ -17,11 +17,40 @@ proxy, certificate chain, and how `gh` finds the server.
 The image is reused, not built: it already carries the proxy settings, the CA
 certificates (SECDS chain + McAfee) and `shellcheck`. The script still passes
 the proxy variables explicitly, so a container is correct even if the image
-defaults drift. The image is expected to hold the runner under `RUNNER_DIR`
-(`/actions-runner`); the container runs `config.sh` there on first start only
-and `run.sh` on every start. Because this script does not control that
-image's user, the internal container is started with
-`RUNNER_ALLOW_RUNASROOT=1`; the public image runs as a non-root user instead.
+defaults drift.
+
+## How the container starts
+
+The image is run as is, through its own entrypoint: no `--entrypoint`
+override, no `RUNNER_*` variables, no `RUNNER_ALLOW_RUNASROOT`. The runner
+lives in `/home/runner/actions-runner` and `/home/runner/start.sh` registers
+it from three variables:
+
+| Variable | Value |
+|----------|-------|
+| `REPO` | `owner/name` |
+| `NAME` | `<repo-name>-runner` |
+| `REG_TOKEN` | the registration token |
+
+The image builds the runner URL from `REPO` on `github.samsungds.net`, so
+`runner_url` always shows that host; setting `RUNNER_GHES_HOST` to another
+host changes only the API host and makes `--plan` print a `warn=` line.
+The container runs with `--restart always`.
+
+- **Labels.** The image registers with the default labels
+  `self-hosted,Linux,X64` only, and verification checks exactly those.
+  `--label` is public only and exits 2 here.
+- **Token exposure.** The token reaches the host only on `ssh ... sh -s`
+  stdin, never on a command line. Inside the container it is an environment
+  variable, so anyone with `docker inspect` on the host can read it until it
+  expires (one hour); it is a registration token, not a PAT.
+- **`su` and the environment.** `start.sh` is assumed to read `REPO`,
+  `NAME` and `REG_TOKEN` itself, or to pass them through any `su` to the
+  runner user. A plain `su` (without `-m`/`-p`) drops them and the
+  registration fails: check `docker logs` first.
+- **Restart.** With `--restart always` the container comes back after a host
+  reboot; whether `start.sh` re-registers or reuses the earlier registration
+  is the image's behaviour, not this script's.
 
 GitHub.com marketplace actions are not reachable from GHES, which is why the
 workflow migration replaces `jdx/mise-action` with a manual install step

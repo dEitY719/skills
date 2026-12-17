@@ -37,7 +37,8 @@ its content verbatim, then stop. No SSH, no API call, no file mutation.
 
 ## Step 1: Parse Args + Plan
 
-Flags: `--env internal|public`, `--repo owner/name`, `--label name`,
+Flags: `--env internal|public`, `--repo owner/name`, `--label name` (public only;
+exit 2 with internal),
 `--host alias`, `--dry-run` (default) / `--apply`. Anything else → usage line
 from `references/help.md` + stop. Run from the target repo's root.
 
@@ -47,7 +48,7 @@ sh <skill-dir>/lib/register_runner.sh --env <e> [--repo R] [--label L] [--host H
 
 It prints `key=value` facts (repo, api_host, host, label, container, image,
 proxy) and touches nothing. Exit 2 → relay the message and stop (public
-without `--host`, undetectable repo). Show the facts as a table. A
+without `--host`, `--label` with internal, undetectable repo). Show the facts as a table. A
 `warn=origin host ... differs` line usually means the wrong `--env`: stop and
 ask before going on.
 
@@ -58,8 +59,9 @@ Before running Step 2 for `--env internal`, read `references/internal.md`; for
 
 Same command without `--plan`. In order: duplicate-container check over SSH,
 registration token via `gh api`, `docker run` on the host (public: builds the
-minimal image first if absent), then polls the runners API until the runner
-is `online` with its label (`RUNNER_VERIFY_TIMEOUT`, default 90 s).
+minimal image first if absent; internal: runs the site image through its own
+entrypoint), then polls the runners API until the runner is `online` with its
+labels (internal `self-hosted,Linux,X64`, public the `--label`) (`RUNNER_VERIFY_TIMEOUT`, default 90 s).
 
 - Exit 3 — a `<repo-name>-runner` container already exists. Nothing was
   changed. Relay the printed `docker rm -f` hint; never remove it yourself.
