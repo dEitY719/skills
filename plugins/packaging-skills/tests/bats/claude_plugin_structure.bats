@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # tests/bats/claude_plugin_structure.bats
 # Pin the shipped structure engines against real fixture repos:
-#   skills/structure-check/lib/structure_check.sh     (M1-M11 / R1,R2,R4-R8 evaluation)
+#   skills/structure-check/lib/structure_check.sh     (M1-M11 / R1,R2,R4-R8,R10-R14 evaluation)
 #   skills/structure-refactor/lib/refactor_apply.sh   (dry-run / --apply / scope)
 # Spec: skills/structure-check/references/structure-spec.md and
 #       skills/structure-refactor/references/plan-and-report-templates.md
@@ -45,6 +45,15 @@ _seed_mandatory_json() {
         > "$1/.claude-plugin/marketplace.json"
     printf '{ "name": "demo", "version": "0.0.0" }\n' \
         > "$1/plugins/demo/.claude-plugin/plugin.json"
+}
+
+_seed_harness_manifests() {
+    # $1=plugin root $2=name : the R12 harness manifests, name/version in step
+    # with plugin.json (R13).
+    mkdir -p "$1/.codex-plugin" "$1/.hermes-plugin"
+    printf '{ "name": "%s", "version": "0.0.0" }\n' "$2" > "$1/gemini-extension.json"
+    printf '{ "name": "%s", "version": "0.0.0" }\n' "$2" > "$1/.codex-plugin/plugin.json"
+    printf 'name: %s\nversion: 0.0.0\n' "$2" > "$1/.hermes-plugin/plugin.yaml"
 }
 
 _seed_docs_dirs() { mkdir -p "$1/docs/skill-guides" "$1/docs/skill-output"; }
@@ -357,6 +366,7 @@ _seed_single_mandatory_json() {
         > "$1/.claude-plugin/marketplace.json"
     printf '{ "name": "repo", "version": "0.0.0" }\n' \
         > "$1/.claude-plugin/plugin.json"
+    _seed_harness_manifests "$1" repo
 }
 
 build_single_perfect() {
@@ -475,6 +485,7 @@ build_single_perfect() {
     _seed_single_skill "$REPO"; _seed_docs_dirs "$REPO"; _seed_readme "$REPO"
     _seed_recommended_files "$REPO"; _seed_readme_links "$REPO" visualize
     mkdir -p "$REPO/.claude-plugin"   # single signal, root plugin.json missing
+    _seed_harness_manifests "$REPO" repo   # R12/R13 vs the skeleton {name: repo}
     printf '{ "$schema": "https://anthropic.com/claude-code/marketplace.schema.json", "name": "repo", "description": "demo", "plugins": [{ "source": "./", "homepage": "https://example.com/repo" }] }\n' \
         > "$REPO/.claude-plugin/marketplace.json"
     run cps_check M2 "$REPO"; assert_output FAIL     # 0 plugin roots yet
@@ -849,4 +860,78 @@ _seed_plugin_json() {
     printf '\n`/plugin marketplace add https://raw.githubusercontent.com/o/repo/main/.claude-plugin/marketplace.json`\n' >> "$REPO/README.md"
     run cps_check R8 "$REPO"; assert_output PASS
     run cps_verdict "$REPO"; assert_output PASS
+}
+
+# ---- R12-R14 harness manifests (packaging-skills internal v0.1.13) --------
+
+@test "R12 PASS when every harness manifest exists" {
+    build_perfect "$REPO"
+    run cps_check R12 "$REPO"; assert_output PASS
+}
+
+@test "R12 WARN (not FAIL) when a harness manifest is missing" {
+    build_perfect "$REPO"
+    rm "$REPO/.hermes-plugin/plugin.yaml"
+    run cps_check R12 "$REPO"; assert_output WARN
+    run cps_verdict "$REPO"; assert_output WARN
+}
+
+@test "R12 N/A with no plugin root" {
+    mkdir -p "$REPO"; _seed_readme "$REPO"
+    run cps_check R12 "$REPO"; assert_output "N/A"
+}
+
+@test "R13 PASS when name and version agree across manifests" {
+    build_perfect "$REPO"
+    run cps_check R13 "$REPO"; assert_output PASS
+}
+
+@test "R13 WARN when a JSON harness manifest version drifts" {
+    build_perfect "$REPO"
+    printf '{ "name": "repo", "version": "0.0.1" }\n' > "$REPO/gemini-extension.json"
+    run cps_check R13 "$REPO"; assert_output WARN
+    run cps_verdict "$REPO"; assert_output WARN
+}
+
+@test "R13 WARN when the hermes plugin.yaml name drifts" {
+    build_perfect "$REPO"
+    printf 'name: other\nversion: 0.0.0\n' > "$REPO/.hermes-plugin/plugin.yaml"
+    run cps_check R13 "$REPO"; assert_output WARN
+}
+
+@test "R13 N/A when no harness manifest exists" {
+    _seed_single_skill "$REPO"; _seed_docs_dirs "$REPO"; _seed_readme "$REPO"
+    mkdir -p "$REPO/.claude-plugin"
+    printf '{ "name": "repo", "plugins": ["./"] }\n' > "$REPO/.claude-plugin/marketplace.json"
+    printf '{ "name": "repo", "version": "0.0.0" }\n' > "$REPO/.claude-plugin/plugin.json"
+    run cps_check R12 "$REPO"; assert_output WARN
+    run cps_check R13 "$REPO"; assert_output "N/A"
+}
+
+@test "R14 PASS when AGENTS.md is a symlink to CLAUDE.md" {
+    build_perfect "$REPO"
+    printf '# ctx\n' > "$REPO/CLAUDE.md"
+    ln -s CLAUDE.md "$REPO/AGENTS.md"
+    run cps_check R14 "$REPO"; assert_output PASS
+}
+
+@test "R14 PASS when AGENTS.md is a file that links CLAUDE.md" {
+    build_perfect "$REPO"
+    printf '# ctx\n' > "$REPO/CLAUDE.md"
+    printf 'See [CLAUDE.md](CLAUDE.md).\n' > "$REPO/AGENTS.md"
+    run cps_check R14 "$REPO"; assert_output PASS
+}
+
+@test "R14 WARN when AGENTS.md does not link CLAUDE.md, or is missing" {
+    build_perfect "$REPO"
+    printf '# ctx\n' > "$REPO/CLAUDE.md"
+    run cps_check R14 "$REPO"; assert_output WARN
+    printf '# standalone agents doc\n' > "$REPO/AGENTS.md"
+    run cps_check R14 "$REPO"; assert_output WARN
+    run cps_verdict "$REPO"; assert_output WARN
+}
+
+@test "R14 N/A when neither AGENTS.md nor CLAUDE.md exists" {
+    build_perfect "$REPO"
+    run cps_check R14 "$REPO"; assert_output "N/A"
 }

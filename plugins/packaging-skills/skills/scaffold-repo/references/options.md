@@ -9,11 +9,22 @@ flags below. (The same surface, with examples, is in `help.md`.)
 | `[skill ...]` | skill directory names to copy (space-separated) | inferred from chat, else ask |
 | `--src <path>` | skill source directory (**required** — no default) | — |
 | `--monorepo <path>` | monorepo checkout the plugin is added to | see "Monorepo resolution" |
-| `--host <host>` | GitHub host | `github.com` |
+| `--host <host>` | GitHub host; any host other than `github.com` is GHES (see "Host branching") | `github.com` |
 | `--owner <owner>` | GitHub owner | `dEitY719` |
 | `--plugin <name>` | plugin key (inner name) | `<repo-name>` minus the `-skills` suffix |
 | `--dry-run` | plan only — no writes/commit/repo | off |
 | `-h`/`--help` | print help, stop | — |
+
+## Host branching (GHES)
+
+`scaffold_repo.sh` classifies `--host`: `github.com` keeps the output as is;
+any other host is GHES. The plugin carries no workflow on either host — CI is
+the monorepo's own `validate.yml` -> `./.github/workflows/skill-check.yml`
+(`plugin-dir: plugins/<repo-name>`), which calls no github.com-only reusable
+workflow. So on GHES the generated files differ only by the host in their
+URLs, no `board-sync.yml` is generated (`actions/add-to-project` does not
+exist on GHES), and the script prints a stderr note that the monorepo's CI
+needs a self-hosted runner there.
 
 ## Validation rules (Step 1)
 

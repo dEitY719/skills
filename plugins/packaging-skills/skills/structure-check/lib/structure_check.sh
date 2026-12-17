@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# structure_check.sh — deterministic M1-M11 / R1,R2,R4-R8,R10,R11 evaluator for a
+# structure_check.sh — deterministic M1-M11 / R1,R2,R4-R8,R10-R14 evaluator for a
 # claude-plugin marketplace repo.
 #
 # Behavioral spec: ../references/structure-spec.md. Pinned by
@@ -38,6 +38,9 @@
 #   R8 <PASS|WARN|N/A>
 #   R10 <PASS|WARN|N/A> [detail]
 #   R11 <PASS|WARN|N/A> [detail]
+#   R12 <PASS|WARN|N/A> [detail]
+#   R13 <PASS|WARN|N/A> [detail]
+#   R14 <PASS|WARN|N/A> [detail]
 #   SUMMARY <FAIL|WARN|PASS> fail=<n> warn=<n> na=<n>
 #
 # `detail` (when present) names the failing/warning path or subject so
@@ -479,6 +482,92 @@ check_R11() {
     [ -z "$dup" ] && echo PASS || echo "WARN $dup"
 }
 
+# ---- harness-manifest checks (R12-R14) --------------------------------------
+# The non-Claude harness manifests a skills repo ships next to
+# .claude-plugin/plugin.json. WARN only, like R10/R11: a Claude-Code-only repo
+# never FAILs on these. SSOT mirror of ../references/structure-spec.md ->
+# "R12-R14 harness-manifest rules".
+HARNESS_MANIFESTS=(gemini-extension.json .codex-plugin/plugin.json .hermes-plugin/plugin.yaml)
+
+_rel() { local p="$1"; echo "${p#./}"; } # "./x" -> "x" for single-mode detail
+
+_manifest_field() {
+    # $1=file $2=key -> the top-level string value, or nothing. plugin.yaml is
+    # read with awk (flat "key: value" lines only — no YAML parser needed for
+    # name/version); everything else is JSON.
+    case "$1" in
+    *.yaml | *.yml)
+        awk -v k="$2" '
+            index($0, k ":") == 1 {
+                v = substr($0, length(k) + 2)
+                gsub(/^[ \t]+|[ \t\r]+$/, "", v)
+                gsub(/^["'"'"']|["'"'"']$/, "", v)
+                print v
+                exit
+            }' "$1"
+        ;;
+    *) jq -r --arg k "$2" '.[$k] // empty | tostring' "$1" 2>/dev/null ;;
+    esac
+}
+
+check_R12() {
+    # every harness manifest exists in every plugin root
+    local root m any=0
+    local -a missing=()
+    for root in "${ROOTS[@]}"; do
+        [ -n "$root" ] || continue
+        any=1
+        for m in "${HARNESS_MANIFESTS[@]}"; do
+            [ -f "$repo/$root/$m" ] || missing+=("$(_rel "$root/$m")")
+        done
+    done
+    [ "$any" -eq 1 ] || {
+        echo "N/A"
+        return
+    }
+    [ "${#missing[@]}" -eq 0 ] && echo PASS || echo "WARN ${missing[*]}"
+}
+
+check_R13() {
+    # name + version of each present harness manifest == .claude-plugin/plugin.json
+    local root pj m f k want got any=0
+    for root in "${ROOTS[@]}"; do
+        [ -n "$root" ] || continue
+        pj="$repo/$root/.claude-plugin/plugin.json"
+        _json_ok "$pj" || continue
+        for m in "${HARNESS_MANIFESTS[@]}"; do
+            f="$repo/$root/$m"
+            [ -f "$f" ] || continue
+            any=1
+            for k in name version; do
+                want="$(_manifest_field "$pj" "$k")"
+                got="$(_manifest_field "$f" "$k")"
+                [ "$got" = "$want" ] || {
+                    echo "WARN $(_rel "$root/$m") $k ($got != $want)"
+                    return
+                }
+            done
+        done
+    done
+    [ "$any" -eq 1 ] && echo PASS || echo "N/A"
+}
+
+check_R14() {
+    # AGENTS.md (read by Codex/OpenCode/...) points at CLAUDE.md, the context
+    # SSOT: a symlink to it, or a file that names it.
+    local a="$repo/AGENTS.md" c="$repo/CLAUDE.md" t
+    if [ -L "$a" ]; then
+        t="$(readlink "$a")"
+        [ "${t##*/}" = CLAUDE.md ] && echo PASS || echo "WARN AGENTS.md -> $t"
+    elif [ -f "$a" ]; then
+        grep -qF CLAUDE.md "$a" && echo PASS || echo "WARN AGENTS.md does not link CLAUDE.md"
+    elif [ -f "$c" ]; then
+        echo "WARN AGENTS.md missing"
+    else
+        echo "N/A"
+    fi
+}
+
 # ---- emit context lines -----------------------------------------------------
 if [ "$MODE" = single ]; then
     plugins_list="."
@@ -520,7 +609,7 @@ for id in M1 M2 M3 M4 M5 M6 M7 M8 M9 M10 M11; do
     esac
 done
 
-for id in R1 R2 R4 R5 R6 R7 R8 R10 R11; do
+for id in R1 R2 R4 R5 R6 R7 R8 R10 R11 R12 R13 R14; do
     result="$(check_"$id")"
     echo "$id $result"
     case "$result" in
