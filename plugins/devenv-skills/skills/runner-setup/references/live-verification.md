@@ -14,7 +14,7 @@ the same PR that flips the status line.
 - **internal**: `/devenv:runner-setup` (defaults) prints
   `status=online` then `[OK] devenv:runner-setup runner <repo>-runner online on ...`, and
   `GH_HOST=github.samsungds.net gh api repos/<o>/<n>/actions/runners` shows
-  `status=online` with `<repo>-build` among the labels.
+  `status=online` with labels `self-hosted,Linux,X64`.
 - **public**: `--env public --host <alias>` gives the same result, the host
   now has image `runner-setup-public:22.04`, and the container user is
   `runner` (not root).
@@ -22,13 +22,16 @@ the same PR that flips the status line.
   self-hosted runner, and on GHES the mise install step
   (`${MISE_INSTALL_URL:-https://mise.run}`) succeeds.
 - **restart**: after `docker restart <repo>-runner` the runner is `online`
-  again (`config.sh` runs on first start only).
+  again (public: `config.sh` runs on first start only; internal: whatever
+  `start.sh` does on restart).
 
 ## Unverified assumptions
 
-1. The internal image `skills_runner:26.09` keeps the runner in
-   `/actions-runner` (`RUNNER_DIR`) and fits the entrypoint
-   `cd $RUNNER_DIR && { [ -f .runner ] || ./config.sh ...; } && exec ./run.sh`.
+1. The internal image `skills_runner:26.09` registers through its own
+   entrypoint `/home/runner/start.sh` from `REPO` (`owner/name`), `NAME`
+   and `REG_TOKEN`, on `github.samsungds.net`, with labels
+   `self-hosted,Linux,X64`, and keeps those variables across any `su` to the
+   runner user (`references/internal.md`).
 2. The public image build (ubuntu:22.04 + ca-certificates/curl/git +
    actions/runner `2.328.0` + `bin/installdependencies.sh` + non-root
    `runner` user) succeeds and registers.
@@ -63,7 +66,7 @@ On failure: `ssh <host> docker logs <repo>-runner`. Undo steps: `references/help
 | Check | Pass | Fail |
 |-------|------|------|
 | register (internal) | exit 0, `status=online` and `[OK]` lines printed | exit 1 with `[FAIL]` |
-| runners API (internal) | `status=online`, labels include `<repo>-build` | runner absent or `offline` |
+| runners API (internal) | `status=online`, labels include `self-hosted,Linux,X64` | runner absent or `offline` |
 | register (public) | exit 0, `status=online` and `[OK]` lines printed | exit 1 with `[FAIL]` |
 | public image + user | `runner-setup-public:22.04` exists; `id -un` is `runner` | image missing or user `root` |
 | workflow CI | pushed run picks the self-hosted runner and goes green, mise step included | job queued forever or mise step fails |

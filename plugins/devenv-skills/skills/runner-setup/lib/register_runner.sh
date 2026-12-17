@@ -14,7 +14,15 @@
 #   2  SSH: refuse when a container named <repo-name>-runner already exists
 #   3  gh api: mint a registration token (GHES: GH_HOST=<ghes host>)
 #   4  SSH: (public) build the minimal image if absent, start the container,
-#      then poll the runners API until it is online with the label
+#      then poll the runners API until it is online with its labels
+#
+# The two envs start different images under different contracts:
+#   public    this script's own image, run through an entrypoint override
+#             that runs config.sh/run.sh in /actions-runner with RUNNER_* env
+#             and --labels (self-hosted,Linux,X64,<label>).
+#   internal  the site image run as is: its own entrypoint
+#             (/home/runner/start.sh) registers from REPO, NAME and REG_TOKEN
+#             with the default labels only, so --label is rejected (exit 2).
 #
 # --plan prints the resolved key=value facts and stops: no SSH, no API call.
 #
@@ -23,7 +31,9 @@
 #
 # Every site-specific value is an env override with a documented default
 # (references/internal.md, references/public.md):
-#   RUNNER_GHES_HOST       internal API/web host        (github.samsungds.net)
+#   RUNNER_GHES_HOST       internal API host            (github.samsungds.net;
+#                          the image itself always registers against
+#                          INTERNAL_IMAGE_HOST, so --plan warns on a mismatch)
 #   RUNNER_INTERNAL_HOST   internal default SSH alias   (ssai-ops)
 #   RUNNER_INTERNAL_IMAGE  internal image               (skills_runner:26.09)
 #   RUNNER_PROXY           internal http(s)_proxy       (http://12.26.204.100:8080)
@@ -32,10 +42,9 @@
 #   RUNNER_VERSION         actions/runner release       (2.328.0)
 #   RUNNER_EXTRA_CA        public: CA file on the runner host baked into the
 #                          built image, for TLS-intercepting proxies (unset)
-#   RUNNER_DIR             runner dir inside image      (/actions-runner)
 #   RUNNER_VERIFY_TIMEOUT  seconds to wait for online   (90)
 #
-# exit 0  runner online with its label (or --plan printed)
+# exit 0  runner online with its labels (or --plan printed)
 # exit 1  a step failed (message names it)
 # exit 2  usage error
 # exit 3  container already exists -- refused, nothing changed
@@ -58,6 +67,11 @@ EOF
 say() { printf '%s\n' "$@"; }
 err() { printf '[FAIL] devenv:runner-setup %s\n' "$*" >&2; }
 
+# The host baked into the internal image's start.sh: it builds its runner URL
+# from REPO on this host, whatever RUNNER_GHES_HOST says.
+INTERNAL_IMAGE_HOST=github.samsungds.net
+INTERNAL_LABELS=self-hosted,Linux,X64
+
 # q <value> -- single-quote for a POSIX shell.
 q() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 
@@ -74,7 +88,8 @@ parse_remote() {
 resolve() {
     case "$ENV" in
         internal)
-            API_HOST=${RUNNER_GHES_HOST:-github.samsungds.net}
+            [ -z "$LABEL" ] || { err "--label is public only: the internal image registers with the default labels $INTERNAL_LABELS"; return 2; }
+            API_HOST=${RUNNER_GHES_HOST:-$INTERNAL_IMAGE_HOST}
             HOST=${HOST:-${RUNNER_INTERNAL_HOST:-ssai-ops}}
             IMAGE=${RUNNER_INTERNAL_IMAGE:-skills_runner:26.09}
             BUILD=0 EXTRA_CA=''
@@ -100,14 +115,23 @@ resolve() {
     case "$REPO" in */*/*|*' '*) false ;; ?*/?*) ;; *) false ;; esac ||
         { err "--repo must be owner/name (got '$REPO')"; return 2; }
     NAME=${REPO#*/}
-    LABEL=${LABEL:-$NAME-build}
     CONTAINER=$NAME-runner
-    URL=https://$API_HOST/$REPO
+    if [ "$ENV" = internal ]; then
+        EXPECT=$INTERNAL_LABELS
+        URL=https://$INTERNAL_IMAGE_HOST/$REPO
+    else
+        LABEL=${LABEL:-$NAME-build} EXPECT=${LABEL:-$NAME-build}
+        URL=https://$API_HOST/$REPO
+    fi
 }
 
 facts() {
-    say "env=$ENV" "repo=$REPO" "api_host=$API_HOST" "host=$HOST" "label=$LABEL" \
-        "container=$CONTAINER" "image=$IMAGE" "build_image=$BUILD" "runner_url=$URL"
+    say "env=$ENV" "repo=$REPO" "api_host=$API_HOST" "host=$HOST"
+    if [ "$ENV" = internal ]; then say "labels=$EXPECT"; else say "label=$LABEL"; fi
+    say "container=$CONTAINER" "image=$IMAGE" "build_image=$BUILD" "runner_url=$URL"
+    if [ "$ENV" = internal ] && [ "$API_HOST" != "$INTERNAL_IMAGE_HOST" ]; then
+        say "warn=RUNNER_GHES_HOST $API_HOST differs from $INTERNAL_IMAGE_HOST, the host the internal image registers to"
+    fi
     [ -n "$PROXY" ] && say "proxy=$PROXY" "no_proxy=$NO_PROXY_V"
     [ -n "$EXTRA_CA" ] && say "extra_ca=$EXTRA_CA"
     if [ -n "$REMOTE_HOST" ] && [ "$REMOTE_HOST" != "$API_HOST" ]; then
@@ -120,12 +144,11 @@ facts() {
 remote_script() {
     printf 'IMAGE=%s CONTAINER=%s BUILD=%s RUNNER_VERSION=%s\n' \
         "$(q "$IMAGE")" "$(q "$CONTAINER")" "$BUILD" "$(q "${RUNNER_VERSION:-2.328.0}")"
-    printf 'RUNNER_URL=%s RUNNER_NAME=%s RUNNER_LABELS=%s RUNNER_DIR=%s RUNNER_TOKEN=%s\n' \
-        "$(q "$URL")" "$(q "$CONTAINER")" "$(q "$LABEL")" "$(q "${RUNNER_DIR:-/actions-runner}")" "$(q "$1")"
+    printf 'RUNNER_URL=%s RUNNER_NAME=%s RUNNER_LABELS=%s RUNNER_TOKEN=%s REPO_SLUG=%s\n' \
+        "$(q "$URL")" "$(q "$CONTAINER")" "$(q "$LABEL")" "$(q "$1")" "$(q "$REPO")"
     printf 'PROXY=%s NO_PROXY_V=%s EXTRA_CA=%s\n' "$(q "$PROXY")" "$(q "$NO_PROXY_V")" "$(q "$EXTRA_CA")"
     cat <<'REMOTE'
 set -eu
-export RUNNER_URL RUNNER_NAME RUNNER_LABELS RUNNER_DIR RUNNER_TOKEN
 # With an extra CA, always build: an image cached from before the CA was set
 # would silently lack it. Docker's layer cache keeps an unchanged CA cheap.
 if [ "$BUILD" = 1 ] && { [ -n "$EXTRA_CA" ] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; }; then
@@ -154,18 +177,28 @@ USER runner
 DOCKERFILE
     docker build -q -t "$IMAGE" --build-arg RUNNER_VERSION="$RUNNER_VERSION" "$ctx"
 fi
-set -- -e RUNNER_URL -e RUNNER_NAME -e RUNNER_LABELS -e RUNNER_DIR -e RUNNER_TOKEN
-# The public image runs as its own `runner` user; only the reused internal
-# image, whose user this script does not control, may need root.
-[ "$BUILD" = 1 ] || set -- "$@" -e RUNNER_ALLOW_RUNASROOT=1
+if [ "$BUILD" = 1 ]; then
+    export RUNNER_URL RUNNER_NAME RUNNER_LABELS RUNNER_TOKEN
+    RESTART=unless-stopped
+    set -- -e RUNNER_URL -e RUNNER_NAME -e RUNNER_LABELS -e RUNNER_TOKEN
+else
+    # The internal image's own entrypoint registers from these three. The
+    # token stays readable in `docker inspect` on the host (references/internal.md).
+    REPO=$REPO_SLUG NAME=$RUNNER_NAME REG_TOKEN=$RUNNER_TOKEN
+    export REPO NAME REG_TOKEN
+    RESTART=always
+    set -- -e REPO -e NAME -e REG_TOKEN
+fi
 if [ -n "$PROXY" ]; then
     export http_proxy="$PROXY" https_proxy="$PROXY" HTTP_PROXY="$PROXY" HTTPS_PROXY="$PROXY"
     export no_proxy="$NO_PROXY_V" NO_PROXY="$NO_PROXY_V"
     set -- "$@" -e http_proxy -e https_proxy -e HTTP_PROXY -e HTTPS_PROXY -e no_proxy -e NO_PROXY
 fi
+[ "$BUILD" = 1 ] || exec docker run -d --name "$CONTAINER" --restart "$RESTART" "$@" "$IMAGE"
 # config.sh only on first start: a restart reuses .runner, the token has expired.
-docker run -d --name "$CONTAINER" --restart unless-stopped "$@" \
-    --entrypoint /bin/sh "$IMAGE" -c 'cd "$RUNNER_DIR" && { [ -f .runner ] || ./config.sh --unattended --replace --url "$RUNNER_URL" --token "$RUNNER_TOKEN" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work; } && exec ./run.sh'
+# /actions-runner is fixed by the Dockerfile above; run.sh never sees the token.
+docker run -d --name "$CONTAINER" --restart "$RESTART" "$@" \
+    --entrypoint /bin/sh "$IMAGE" -c 'cd /actions-runner && { [ -f .runner ] || ./config.sh --unattended --replace --url "$RUNNER_URL" --token "$RUNNER_TOKEN" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work; } && unset RUNNER_TOKEN && exec ./run.sh'
 REMOTE
 }
 
@@ -215,16 +248,19 @@ register() {
     while :; do
         got=$(GH_HOST=$API_HOST gh api "repos/$REPO/actions/runners" \
             --jq ".runners[] | select(.name == \"$CONTAINER\") | .status + \" \" + ([.labels[].name] | join(\",\"))" 2>/dev/null) || got=''
-        status=${got%% *} labels=${got#* }
-        if [ "$status" = online ] && printf ',%s,' "$labels" | grep -q ",$LABEL,"; then
+        status=${got%% *} labels=${got#* } missing=''
+        for l in $(printf '%s' "$EXPECT" | tr , ' '); do
+            printf ',%s,' "$labels" | grep -q ",$l," || missing=$missing${missing:+,}$l
+        done
+        if [ "$status" = online ] && [ -z "$missing" ]; then
             say "status=online" "labels=$labels"
-            say "[OK] devenv:runner-setup runner $CONTAINER online on $HOST for $REPO (label=$LABEL)"
+            say "[OK] devenv:runner-setup runner $CONTAINER online on $HOST for $REPO (labels=$EXPECT)"
             return 0
         fi
         [ "$left" -le 0 ] && break
         sleep 5; left=$((left - 5))
     done
-    err "runner $CONTAINER not online with label $LABEL (last: '${got:-absent}') -- ssh $HOST docker logs $CONTAINER"
+    err "runner $CONTAINER not online with labels $EXPECT (missing: ${missing:-none}; last: '${got:-absent}') -- ssh $HOST docker logs $CONTAINER"
     return 1
 }
 
@@ -242,13 +278,21 @@ self_test() {
     [ "$(eval "printf %s $(q "a'b \$c")")" = "a'b \$c" ]; ck "q round-trips quotes and dollars"
 
     out=$(register --plan --repo o/myrepo 2>&1)
-    printf '%s\n' "$out" | grep -qx 'label=myrepo-build' &&
+    printf '%s\n' "$out" | grep -qx 'labels=self-hosted,Linux,X64' &&
+        printf '%s\n' "$out" | grep -qx 'runner_url=https://github.samsungds.net/o/myrepo' &&
+        ! printf '%s\n' "$out" | grep -q '^warn=' &&
         printf '%s\n' "$out" | grep -qx 'container=myrepo-runner' &&
         printf '%s\n' "$out" | grep -qx 'host=ssai-ops' &&
         printf '%s\n' "$out" | grep -qx 'no_proxy=localhost,127.0.0.1,github.samsungds.net,.samsungds.net'
     ck "plan: internal defaults"
     register --plan --env public --repo o/r > /dev/null 2>&1; [ $? -eq 2 ]; ck "public without --host exits 2"
     register --plan --env bogus --repo o/r > /dev/null 2>&1; [ $? -eq 2 ]; ck "bad --env exits 2"
+    out=$(register --plan --repo o/r --label x 2>&1); [ $? -eq 2 ] && printf '%s\n' "$out" | grep -q 'public only'
+    ck "internal: --label exits 2"
+    out=$(RUNNER_GHES_HOST=ghe.example.com register --plan --repo o/r 2>&1)
+    printf '%s\n' "$out" | grep -qx 'runner_url=https://github.samsungds.net/o/r' &&
+        printf '%s\n' "$out" | grep -q '^warn=RUNNER_GHES_HOST ghe.example.com differs from github.samsungds.net'
+    ck "plan: internal host override warns, image host kept"
     register --plan --repo nope > /dev/null 2>&1; [ $? -eq 2 ]; ck "bad --repo exits 2"
     out=$(register --plan --env public --host box --repo o/r --label x 2>&1)
     printf '%s\n' "$out" | grep -qx 'label=x' && ! printf '%s\n' "$out" | grep -q '^proxy='; ck "plan: public, no proxy"
@@ -269,7 +313,7 @@ EOF
 printf '%s\n' "$*" >> "$STUB/gh.argv"
 case "$*" in
     *registration-token*) echo SECRET-TKN ;;
-    *runners*) echo "online self-hosted,Linux,X64,r-build" ;;
+    *runners*) cat "$STUB/runners" 2>/dev/null || echo "online self-hosted,Linux,X64,r-build" ;;
 esac
 EOF
     chmod +x "$tmp/bin/ssh" "$tmp/bin/gh"
@@ -282,6 +326,7 @@ EOF
 printf '%s\n' "$*" >> "$STUB/docker.argv"
 case "$1" in
     image) [ ! -f "$STUB/noimage" ]; exit ;;
+    run) printf '%s|%s|%s\n' "${REPO:-}" "${NAME:-}" "${REG_TOKEN:-}" > "$STUB/docker.env" ;;
     build) for a; do ctx=$a; done
         ls "$ctx/ca" > "$STUB/ctx.ca"; cp "$ctx/Dockerfile" "$STUB/Dockerfile" ;;
 esac
@@ -290,6 +335,27 @@ EOF
     STUB=$tmp PATH="$tmp/bin:$PATH" sh "$tmp/remote.sh" &&
         grep -q '^run -d --name r-runner' "$tmp/docker.argv" && ! grep -q RUNASROOT "$tmp/docker.argv"
     ck "e2e: public container runs without RUNNER_ALLOW_RUNASROOT"
+    # shellcheck disable=SC2016 # the -c script is compared literally
+    want='run -d --name r-runner --restart unless-stopped -e RUNNER_URL -e RUNNER_NAME -e RUNNER_LABELS -e RUNNER_TOKEN --entrypoint /bin/sh runner-setup-public:22.04 -c cd /actions-runner && { [ -f .runner ] || ./config.sh --unattended --replace --url "$RUNNER_URL" --token "$RUNNER_TOKEN" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work; } && unset RUNNER_TOKEN && exec ./run.sh'
+    [ "$(grep '^run ' "$tmp/docker.argv")" = "$want" ]; ck "e2e: public docker run argv exact"
+
+    # Internal: the site image runs through its own entrypoint.
+    rm -f "$tmp/ssh.argv" "$tmp/docker.argv" "$tmp/remote.sh"
+    out=$(STUB=$tmp PATH="$tmp/bin:$PATH" register --repo o/r 2>&1); rc=$?
+    [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^\[OK\].*labels=self-hosted,Linux,X64'
+    ck "internal e2e: registers and verifies online with default labels"
+    ! grep -q SECRET-TKN "$tmp/ssh.argv" && grep -q "RUNNER_TOKEN='SECRET-TKN'" "$tmp/remote.sh"
+    ck "internal e2e: token only on ssh stdin"
+    STUB=$tmp PATH="$tmp/bin:$PATH" sh "$tmp/remote.sh" &&
+        [ "$(grep '^run ' "$tmp/docker.argv")" = 'run -d --name r-runner --restart always -e REPO -e NAME -e REG_TOKEN -e http_proxy -e https_proxy -e HTTP_PROXY -e HTTPS_PROXY -e no_proxy -e NO_PROXY skills_runner:26.09' ] &&
+        [ "$(cat "$tmp/docker.env")" = 'o/r|r-runner|SECRET-TKN' ] &&
+        ! grep -q '^build' "$tmp/docker.argv"
+    ck "internal e2e: image run as is with REPO/NAME/REG_TOKEN, --restart always"
+    printf 'online self-hosted,Linux,r-build\n' > "$tmp/runners"
+    out=$(STUB=$tmp RUNNER_VERIFY_TIMEOUT=0 PATH="$tmp/bin:$PATH" register --repo o/r 2>&1); rc=$?
+    [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -q 'not online with labels self-hosted,Linux,X64 (missing: X64;'
+    ck "internal e2e: runner without X64 fails verification"
+    rm -f "$tmp/runners" "$tmp/docker.argv"
     printf 'other\nr-runner\n' > "$tmp/names"
     STUB=$tmp PATH="$tmp/bin:$PATH" register --env public --host box --repo o/r > /dev/null 2>&1; [ $? -eq 3 ]
     ck "e2e: existing container refused with exit 3"
