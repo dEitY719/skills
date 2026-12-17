@@ -43,7 +43,8 @@ Layout conversion — mono (1 plugin) -> single only:
   The plan lists "[M11]" lines: git mv plugins/<p>/skills/* -> skills/,
   plugin.json -> .claude-plugin/, the R12 harness manifests (gemini, codex,
   hermes; manifest dirs whole, GEMINI.md along with gemini-extension.json)
-  -> repo root, plugins/<p>/scripts/* -> scripts/, rewrite
+  plus .kimi-plugin/, .opencode/, .agents/, package.json, AGENTS.md
+  -> repo root (README, docs/, CLAUDE.md, LICENSE, tests/ stay, with a warning), plugins/<p>/scripts/* -> scripts/, rewrite
   marketplace.json (source "./", pluginRoot removed), rmdir the empty
   plugins/, fix plugins/<p>/ path references in moved files, README, docs/, .github/.
   --apply performs it (never over an existing destination); re-run

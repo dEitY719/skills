@@ -576,6 +576,24 @@ build_single_perfect() {
     run cps_check R13 "$REPO"; assert_output PASS
 }
 
+@test "M11 moves the non-R12 harness files with the plugin root (#29)" {
+    _seed_skill "$REPO"; _seed_mandatory_json "$REPO"
+    mkdir -p "$REPO/plugins/demo/.kimi-plugin" "$REPO/plugins/demo/.opencode" "$REPO/plugins/demo/.agents/plugins"
+    echo '{}' > "$REPO/plugins/demo/.kimi-plugin/plugin.json"
+    : > "$REPO/plugins/demo/.opencode/INSTALL.md"
+    : > "$REPO/plugins/demo/.agents/plugins/x"
+    echo '{}' > "$REPO/plugins/demo/package.json"
+    : > "$REPO/plugins/demo/AGENTS.md"
+    run cps_refactor "$REPO" mp apply single
+    assert_success
+    [ ! -d "$REPO/plugins" ]
+    [ -f "$REPO/.kimi-plugin/plugin.json" ]
+    [ -f "$REPO/.opencode/INSTALL.md" ]
+    [ -f "$REPO/.agents/plugins/x" ]
+    [ -f "$REPO/package.json" ]
+    [ -f "$REPO/AGENTS.md" ]
+}
+
 @test "forced --single on a detected-single repo proceeds (target == current)" {
     _seed_single_skill "$REPO"; _seed_single_mandatory_json "$REPO"
     _seed_docs_dirs "$REPO"; _seed_readme "$REPO"

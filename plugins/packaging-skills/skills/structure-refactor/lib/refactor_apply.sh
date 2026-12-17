@@ -284,6 +284,13 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
         esac
     done
     [ -f "$repo/$pr/gemini-extension.json" ] && [ -f "$repo/$pr/GEMINI.md" ] && root_files+=(GEMINI.md)
+    # Non-R12 harness files a plugin root also ships (#29): Kimi, OpenCode and
+    # Agents manifests move too. Prose/docs (README, docs/, CLAUDE.md, LICENSE,
+    # tests/) stay behind for a human merge, reported by the not-empty warning.
+    for m in .kimi-plugin .opencode .agents; do
+        [ -d "$repo/$pr/$m" ] && { rm_subs+=("$m"); _dir_moves "$m"; }
+    done
+    for m in package.json AGENTS.md; do [ -f "$repo/$pr/$m" ] && root_files+=("$m"); done
     for m in "${root_files[@]}"; do moves+=("$pr/$m" "$m"); done
     _dir_moves scripts
 
