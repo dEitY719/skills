@@ -43,6 +43,9 @@ verify[(<scope>)]: <한 줄 요약 — "무엇의 무슨 검증을 추적하는�
 <SSOT 문서, 관련 issue/PR, 환경, 사고에서 학습한 운영 주의사항>
 ```
 
+> 대상 저장소가 Issue Stage 계약을 선언했으면(Step 3 감지) `references/issue-stage-contract.md`
+> 의 계약 섹션(`Scope`·`Budget`·`수용 기준`·`AC 확정 기록 (Ready)`)을 이 골격에 merge 한다. 미선언 저장소는 골격 그대로.
+
 ## 섹션별 작성 가이드
 
 - **TL;DR** — 무엇의 무슨 검증을 왜 추적하는지 1~3줄. 본체 fix issue

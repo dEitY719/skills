@@ -30,6 +30,9 @@ docs[(<scope>)]: <한 줄 요약>
 - 외부 표준·소스 (있으면)
 ```
 
+> 대상 저장소가 Issue Stage 계약을 선언했으면(Step 3 감지) `references/issue-stage-contract.md`
+> 의 계약 섹션(`Scope`·`Budget`·`수용 기준`·`AC 확정 기록 (Ready)`)을 이 골격에 merge 한다. 미선언 저장소는 골격 그대로.
+
 ## 작성 노트
 
 - 코드 변경이 함께 필요하면 docs 가 아니라 feat / fix / refactor 다.
