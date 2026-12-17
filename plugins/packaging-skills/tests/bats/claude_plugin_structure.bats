@@ -601,8 +601,12 @@ build_single_perfect() {
     echo plugin > "$REPO/plugins/demo/package.json"
     : > "$REPO/plugins/demo/CLAUDE.md"
     ln -s CLAUDE.md "$REPO/plugins/demo/AGENTS.md"
-    run cps_refactor "$REPO" mp apply single
+    : > "$REPO/CLAUDE.md" # a root CLAUDE.md must not make the link look movable
+    run bash "$_CPS_APPLY" "$REPO" --mode single --scope mp --apply # cps_refactor drops stderr
     assert_success
+    assert_output --partial "warn: package.json already exists"
+    assert_output --partial "warn: plugins/demo/AGENTS.md is a symlink"
+    assert_output --partial "warn: .agents/ already has these entries"
     [ -f "$REPO/skills/visualize/SKILL.md" ]
     [ "$(cat "$REPO/package.json")" = root ]
     [ -f "$REPO/plugins/demo/package.json" ]

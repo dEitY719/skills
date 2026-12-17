@@ -108,8 +108,8 @@ kept; every `pluginRoot` is dropped) → `rmdir` of what is now empty (a
 non-empty leftover is warned about and kept) → path-reference fix (rule below).
 If any destination already exists the plan shows `[M11] blocked  destination
 exists: …` and nothing moves. The Kimi/OpenCode/Agents dirs, `package.json` and
-`AGENTS.md` never block: one the root already has (or a symlink that would
-dangle) is left in place with a warning. An already-single repo never plans M11 (no-op);
+`AGENTS.md` never block: one the root already has (or a `package.json`/`AGENTS.md`
+symlink, whose target does not move) is left in place with a warning. An already-single repo never plans M11 (no-op);
 `converted=1` in the SUMMARY marks a done conversion.
 
 **Path-reference rule.** Rewrite scope: the moved skill/script files,
