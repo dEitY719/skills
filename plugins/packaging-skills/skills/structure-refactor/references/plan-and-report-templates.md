@@ -92,7 +92,7 @@ claude-plugin structure refactor — <repo-path>   (mode: mono→single  scope: 
   [M11] convert  mono → single (plugins/<p>)
   [M11] git mv   plugins/<p>/skills/<s> → skills/<s>              (per skill)
   [M11] git mv   plugins/<p>/.claude-plugin/plugin.json → .claude-plugin/plugin.json
-  [M11] git mv   plugins/<p>/<m> → <m>        (each R12 harness manifest present)
+  [M11] git mv   plugins/<p>/<m> → <m>        (R12 manifest dirs' files; gemini-extension.json + GEMINI.md)
   [M11] git mv   plugins/<p>/scripts/<f> → scripts/<f>            (if any)
   [M11] rewrite  marketplace.json: source → "./", remove pluginRoot
   [M11] rmdir    plugins/<p>/{skills,scripts,.claude-plugin,.codex-plugin,.hermes-plugin}/ plugins/<p>/ plugins/ (if empty)

@@ -556,13 +556,22 @@ build_single_perfect() {
 @test "M11 moves the harness manifests with the plugin root (#27)" {
     _seed_skill "$REPO"; _seed_mandatory_json "$REPO"
     _seed_harness_manifests "$REPO/plugins/demo" demo
+    : > "$REPO/plugins/demo/.hermes-plugin/__init__.py"
+    : > "$REPO/plugins/demo/GEMINI.md"
     _seed_docs_dirs "$REPO"; _seed_readme "$REPO"
+    printf 'plugins/demo/gemini-extension.json plugins/demo/.codex-plugin/plugin.json\n' >> "$REPO/README.md"
+    chmod 755 "$REPO/README.md"
     run cps_refactor "$REPO" mp apply single
     assert_success
     [ ! -d "$REPO/plugins" ]
     [ -f "$REPO/gemini-extension.json" ]
     [ -f "$REPO/.codex-plugin/plugin.json" ]
     [ -f "$REPO/.hermes-plugin/plugin.yaml" ]
+    [ -f "$REPO/.hermes-plugin/__init__.py" ]
+    [ -f "$REPO/GEMINI.md" ]
+    run grep -F 'plugins/demo/' "$REPO/README.md"
+    assert_failure
+    [ -x "$REPO/README.md" ] # the rewrite keeps the file mode
     run cps_check R12 "$REPO"; assert_output PASS
     run cps_check R13 "$REPO"; assert_output PASS
 }
