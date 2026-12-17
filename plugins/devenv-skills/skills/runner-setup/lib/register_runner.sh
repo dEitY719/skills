@@ -125,7 +125,8 @@ resolve() {
         EXPECT=$INTERNAL_LABELS
         URL=https://$INTERNAL_IMAGE_HOST/$REPO
     else
-        LABEL=${LABEL:-$NAME-build} EXPECT=${LABEL:-$NAME-build}
+        LABEL=${LABEL:-$NAME-build}
+        EXPECT=$LABEL
         URL=https://$API_HOST/$REPO
     fi
 }
@@ -184,14 +185,12 @@ DOCKERFILE
 fi
 if [ "$BUILD" = 1 ]; then
     export RUNNER_URL RUNNER_NAME RUNNER_LABELS RUNNER_TOKEN
-    RESTART=unless-stopped
     set -- -e RUNNER_URL -e RUNNER_NAME -e RUNNER_LABELS -e RUNNER_TOKEN
 else
     # The internal image's own entrypoint registers from these three. The
     # token stays readable in `docker inspect` on the host (references/internal.md).
     REPO=$REPO_SLUG NAME=$RUNNER_NAME REG_TOKEN=$RUNNER_TOKEN
     export REPO NAME REG_TOKEN
-    RESTART=always
     set -- -e REPO -e NAME -e REG_TOKEN
 fi
 if [ -n "$PROXY" ]; then
@@ -199,10 +198,10 @@ if [ -n "$PROXY" ]; then
     export no_proxy="$NO_PROXY_V" NO_PROXY="$NO_PROXY_V"
     set -- "$@" -e http_proxy -e https_proxy -e HTTP_PROXY -e HTTPS_PROXY -e no_proxy -e NO_PROXY
 fi
-[ "$BUILD" = 1 ] || exec docker run -d --name "$CONTAINER" --restart "$RESTART" "$@" "$IMAGE"
+[ "$BUILD" = 1 ] || exec docker run -d --name "$CONTAINER" --restart always "$@" "$IMAGE"
 # config.sh only on first start: a restart reuses .runner, the token has expired.
 # /actions-runner is fixed by the Dockerfile above; run.sh never sees the token.
-docker run -d --name "$CONTAINER" --restart "$RESTART" "$@" \
+docker run -d --name "$CONTAINER" --restart unless-stopped "$@" \
     --entrypoint /bin/sh "$IMAGE" -c 'cd /actions-runner && { [ -f .runner ] || ./config.sh --unattended --replace --url "$RUNNER_URL" --token "$RUNNER_TOKEN" --name "$RUNNER_NAME" --labels "$RUNNER_LABELS" --work _work; } && unset RUNNER_TOKEN && exec ./run.sh'
 REMOTE
 }
@@ -257,7 +256,7 @@ register() {
         # Split on commas only: a label may contain spaces.
         IFS=,
         for l in $EXPECT; do
-            printf ',%s,' "$labels" | grep -qF ",$l," || missing=$missing${missing:+,}$l
+            case ",$labels," in *",$l,"*) ;; *) missing=$missing${missing:+,}$l ;; esac
         done
         unset IFS
         if [ "$status" = online ] && [ -z "$missing" ]; then
