@@ -1,6 +1,6 @@
 {
   "name": "gh-pr-skills",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "description": "Skills for the GitHub commit-to-merge lifecycle — commit, open a PR, review, reply, approve, merge, emergency override, merge train",
   "type": "module",
   "main": ".opencode/plugins/gh-pr.js",
