@@ -31,7 +31,7 @@ Positional `[repo-path]` (default = current dir). Full flag table: `references/h
 
 - `--apply` — execute changes. Absent → dry-run (plan only, no writes).
 - `--mandatory` / `--mp` (default scope) — M1-M10 only; `--recommended` /
-  `--op` — M1-M10 + R1-R5 (R6-R8 stay audit-only WARNs, never auto-applied).
+  `--op` — M1-M10 + R1-R5 (R6-R8, R10-R14 stay audit-only WARNs, never auto-applied).
 - `--single` / `--mono` — force the **target** layout mode, overriding Step 2
   auto-detection (last one wins). `--mp` + `--op` together → error, stop.
 
@@ -58,7 +58,7 @@ for layout modes, mode detection/override, and mandatory items by mode.
 
 Read `references/plan-and-report-templates.md`. Produce an ordered change list,
 each tagged with its driving check ID (M1-M10, and R1-R5 only when scope is
-`--op`; R6-R8 are audit-only and never produce a plan line). **Paths are
+`--op`; R6-R8, R10-R14 are audit-only and never produce a plan line). **Paths are
 plugin-root relative** — single targets root `./` (no `plugins/` dir ever
 created); mono targets `plugins/<p>/`. Already-correct items produce no action
 (idempotent); an unsupported conversion yields only the `[convert]` line.

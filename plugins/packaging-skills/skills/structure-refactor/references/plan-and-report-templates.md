@@ -67,8 +67,8 @@ claude-plugin structure refactor — <repo-path>   (mode: mono|single[, 추정] 
   `link` (append a per-skill Pages-URL guide link into README — R5).
 - Items already correct produce **no line** (idempotent — proof there is
   nothing to do is an empty plan + `총 0 변경`).
-- R1-R5 lines appear only when scope is `--op` / `--recommended`. R6-R8 are
-  audit-only WARNs (surfaced by structure-check) — refactor never emits a plan
+- R1-R5 lines appear only when scope is `--op` / `--recommended`. R6-R8 and
+  R10-R14 are audit-only WARNs (surfaced by structure-check) — refactor never emits a plan
   line or applies a fix for them.
 - M2 (no plugin root), M4 (a skill directory exists but its SKILL.md doesn't),
   M8/M9 (a malformed or dangling `plugins[].source`) also produce no
