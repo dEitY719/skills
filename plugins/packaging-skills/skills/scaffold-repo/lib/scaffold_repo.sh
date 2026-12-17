@@ -406,13 +406,17 @@ __pycache__/
 .venv/
 EOF
 
-if [ "${HOST,,}" != github.com ]; then
-  {
-    echo "note: $HOST is a GHES host. The plugin gets no workflow and no board-sync.yml"
-    echo "      (actions/add-to-project does not exist on GHES). The monorepo's validate.yml"
-    echo "      checks plugins/$NAME with its own skill-check.yml (plugin-dir: plugins/$NAME);"
-    echo "      on GHES that needs a self-hosted runner."
-  } >&2
-fi
+case "${HOST,,}" in
+  github.com | www.github.com) ;;
+  *)
+    {
+      echo "note: $HOST is a GHES host. The plugin itself gets no workflow on any host; CI is"
+      echo "      the monorepo's validate.yml -> skill-check.yml (plugin-dir: plugins/$NAME)."
+      echo "      On GHES that job needs a self-hosted runner carrying the ubuntu-latest label"
+      echo "      (skill-check.yml hardcodes runs-on), and the monorepo's board-sync.yml cannot"
+      echo "      work there (actions/add-to-project does not exist on GHES)."
+    } >&2
+    ;;
+esac
 
 echo "$REPO_DIR"
