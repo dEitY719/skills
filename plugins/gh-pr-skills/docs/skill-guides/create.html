@@ -375,7 +375,7 @@
           <div class="body">
             <h3>본문 초안, 그다음 lint 게이트 <span class="pill">Step 4 + 4.5</span></h3>
             <p><code>references/pr-body-template.md</code> 의 제목 규칙(70자 미만, 명령형)과 본문 마크다운
-            (<code>## Summary</code> / <code>## Changes</code> / <code>## Test plan</code> / <code>## Related</code>)을 따르고,
+            (<code>## Summary</code> / <code>## Changes</code> / <code>## Verification Evidence (같은 SHA)</code> / <code>## Related</code>)을 따르고,
             기존 커밋이 쓰는 언어에 맞춘다. <code>references/ai-metrics-footer.md</code> 로 푸터를 덧붙인다(soft-fail).</p>
             <p><strong>Step 4.5 는 push 전에</strong> <code>lib/lint-guard.sh</code> 로
             <code>_gh_pr_lint_run "$BASE_BRANCH"</code> 를 실행해 lint 에러면 hard-fail 한다 —

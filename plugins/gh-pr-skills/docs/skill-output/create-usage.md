@@ -33,7 +33,7 @@ base 분기 이후의 모든 커밋  ──▶  /gh-pr:create  ──▶  Pull R
 
 ## 3. 결과 (실행 시)
 
-- **Pull Request 1건**(`gh pr view <N>` 로 확인) — 70자 미만 명령형 제목, `## Summary` / `## Changes` / `## Test plan` / `## Related` 4개 절 본문, range 의 **모든** 커밋을 다루는 Changes, 이슈가 있으면 `Closes #N`(버그면 `Fixes #N`), stacked 면 `Depends on #<PARENT_PR>`. `--assignee @me` 로 항상 자기 할당.
+- **Pull Request 1건**(`gh pr view <N>` 로 확인) — 70자 미만 명령형 제목, `## Summary` / `## Changes` / `## Verification Evidence (같은 SHA)` / `## Related` 4개 절 본문, range 의 **모든** 커밋을 다루는 Changes, 이슈가 있으면 `Closes #N`(버그면 `Fixes #N`), stacked 면 `Depends on #<PARENT_PR>`. `--assignee @me` 로 항상 자기 할당.
 - **push 된 원격 브랜치** — upstream 이 없거나 mispair 면 `git push -u <remote> HEAD`, 앞서 있기만 하면 `git push`. push 대상 remote 와 PR 이 열리는 서버는 동일하다.
 - **라벨** — conventional-commit 타입과 PR 범위에서 유도하되 **저장소에 이미 존재하는 라벨만** 적용된다. 없는 라벨은 조용히 skip 되고 새로 만들지 않는다.
 - **프로젝트 보드** — PR 카드가 `In review` 로, GitHub builtin 이 잘못 옮긴 Issue 카드는 `In progress` 로 교정된다.

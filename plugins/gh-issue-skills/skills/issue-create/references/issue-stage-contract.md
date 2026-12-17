@@ -18,6 +18,7 @@ if GH_HOST="$TARGET_HOST" gh api "repos/$TARGET_REPO/contents/docs/.ssot/issue-s
 elif [ -f "$(git rev-parse --show-toplevel)/docs/.ssot/issue-stage-contract.md" ]; then
     CONTRACT=1
 fi
+echo "CONTRACT=$CONTRACT"
 ```
 
 `DISCUSSION_MODE=1` 이면 감지하지 않는다 — RFC 는 AC 확정 전 단계다.
@@ -32,7 +33,7 @@ fi
 
 ## 3. 계약 저장소 한정 섹션 (`CONTRACT=1`)
 
-골격의 나머지 구조(TL;DR/배경/대안 등)는 유지하고, 아래 섹션을 `References` 바로 앞에 merge 한다.
+골격의 나머지 구조(TL;DR/배경/대안 등)는 유지하고, 아래 섹션을 `References`(`참고 (References)`) 바로 앞에, 그 절이 없으면(`misc`) 본문 끝에 merge 한다.
 `feat` 이외 8종(docs/chore/perf/refactor/test/fix/misc/verify)은 골격에 AC 섹션이 없으므로
 `## 수용 기준 (Acceptance Criteria)` 도 2절 형식으로 함께 넣는다 (`fix`/`verify` 의 검증
 섹션은 그대로 두고 AC 가 그 섹션을 참조해도 된다).

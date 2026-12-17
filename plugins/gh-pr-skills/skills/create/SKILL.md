@@ -61,7 +61,7 @@ the language of existing commits. Bind `HEAD_SHA=$(git rev-parse HEAD)` into the
 verbatim to compute `TOKENS`/`HUMAN_H`/`ELAPSED` and append the footer to `$BODY`
 (soft-fail; honours `GH_DISABLE_AI_METRICS=1`, dEitY719/dotfiles#399). Step 4.5, **before** the Step 5
 push: `bash "$_L/lint-guard.sh" <BASE_BRANCH>` — lint, then the repo's `pr-gate` mise task (even with no lint tools);
-exit 1 (lint/pr-gate failure, broken install) stops the run. `GH_PR_TEST_BYPASS=1` skips only pr-gate — only after you ran the tests, and say so in the report (`references/lint-guard.md`).
+exit 1 (lint/pr-gate failure, broken install) stops the run. After it passes, write what actually ran into the `자동 게이트` line of `$BODY` (skipped or bypassed = `UNKNOWN`). `GH_PR_TEST_BYPASS=1` skips only pr-gate — only after you ran the tests, and say so in the report (`references/lint-guard.md`).
 
 ## Step 5: Push and Create
 

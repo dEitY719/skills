@@ -105,7 +105,8 @@ gh_issue_create_detect_open_items() {
             item = $0
             sub(/^[[:space:]]*[-*][[:space:]]*(\[[ xX]+\][[:space:]]*)?/, "", item)
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", item)
-            if (item == "" || item == "..." || item ~ vague) {
+            if (item == "" || item == "..." || item ~ vague ||
+                item ~ /<관찰 가능한 조건>|<UT 커맨드\/수동\/스크립트>|<방법>/) {
                 print "unjudgeable-criterion"
                 exit
             }
