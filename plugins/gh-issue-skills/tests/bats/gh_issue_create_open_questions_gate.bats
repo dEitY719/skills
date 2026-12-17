@@ -239,6 +239,15 @@ teardown() {
     assert_output ''
 }
 
+@test "gate: an unfilled abbreviated-body AC (<방법>) is unjudgeable" {
+    run gh_issue_create_detect_open_items \
+        "## 수용 기준 (Acceptance Criteria)
+- [ ] AC-1: 오탈자가 고쳐진다 — 검증: <방법>
+"
+    assert_success
+    assert_output 'unjudgeable-criterion'
+}
+
 @test "gate: an unfilled AC-ID skeleton is unjudgeable" {
     run gh_issue_create_detect_open_items \
         "## 수용 기준 (Acceptance Criteria)

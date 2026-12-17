@@ -7,16 +7,21 @@
 ## 1. 감지 (유일한 기준)
 
 대상 저장소에 `docs/.ssot/issue-stage-contract.md` 가 있으면 계약 저장소, 없으면 미선언 저장소다.
-다른 감지 기준은 쓰지 않는다. 먼저 원격(기본 브랜치)을 `gh api` 로 확인하고, 거기서 찾지 못하면
-(404·네트워크 실패) Step 1 의 로컬 체크아웃에서 같은 경로의 파일을 확인한다.
+다른 감지 기준은 쓰지 않는다. 원격(기본 브랜치)을 `gh api` 로 확인한다. 404 는 대상 저장소의 확정 답이라
+그대로 미선언이다 — 로컬 파일로 뒤집지 않는다(fork·다른 브랜치의 파일이 미선언 저장소에 계약 섹션을 붙이는 것을 막는다).
+네트워크·인증·rate limit 처럼 원격이 답하지 못한 경우에만 Step 1 의 로컬 체크아웃 파일로 대체하고 `[WARN]` 을 남긴다.
 
 ```bash
 CONTRACT=0
-if GH_HOST="$TARGET_HOST" gh api "repos/$TARGET_REPO/contents/docs/.ssot/issue-stage-contract.md" \
-    --silent 2>/dev/null; then
+if _err=$(GH_HOST="$TARGET_HOST" gh api \
+    "repos/$TARGET_REPO/contents/docs/.ssot/issue-stage-contract.md" --silent 2>&1); then
     CONTRACT=1
-elif [ -f "$(git rev-parse --show-toplevel)/docs/.ssot/issue-stage-contract.md" ]; then
-    CONTRACT=1
+else
+    case "$_err" in
+    *"HTTP 404"*) ;;
+    *)  [ -f "$(git rev-parse --show-toplevel)/docs/.ssot/issue-stage-contract.md" ] && CONTRACT=1
+        printf '[WARN] 계약 감지: 원격 확인 실패 — 로컬 체크아웃으로 판단 (CONTRACT=%s)\n' "$CONTRACT" >&2 ;;
+    esac
 fi
 echo "CONTRACT=$CONTRACT"
 ```

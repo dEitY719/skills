@@ -42,9 +42,19 @@ Closes #<N>
 ### Verification Evidence rules
 
 - `<HEAD_SHA>` is `git rev-parse HEAD` captured in Step 4, when the body is
-  drafted — the commit this PR is created at. Never leave the placeholder.
-- AC 매핑: one `AC-<n> → <where/how>` line per AC-ID in the linked issue's
-  `수용 기준 (Acceptance Criteria)`. An issue without AC-IDs (or no issue)
+  drafted — the commit this PR is created at. Substitute it into the `$BODY`
+  file and refuse to continue while the placeholder survives:
+
+  ```bash
+  HEAD_SHA=$(git rev-parse HEAD)
+  sed -i.bak "s/<HEAD_SHA>/$HEAD_SHA/" "$BODY" && rm -f "$BODY.bak"
+  ! grep -q '<HEAD_SHA>' "$BODY" || { echo '[FAIL] <HEAD_SHA> left in PR body' >&2; exit 1; }
+  ```
+
+- AC 매핑: read the linked issue first —
+  `GH_HOST="$TARGET_HOST" gh issue view <N> --repo "$GH_REPO" --json body -q .body` —
+  and write one `AC-<n> → <where/how>` line per AC-ID in its
+  `수용 기준 (Acceptance Criteria)`; never reconstruct AC-IDs from memory. An issue without AC-IDs (or no issue)
   gets one line per main change instead (`<change> → <where>`).
 - Gate command: scan the repo's own convention (AGENTS.md / CLAUDE.md / CI
   workflow / task runner) and write that command — never hardcode one repo's
