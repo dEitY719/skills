@@ -69,7 +69,7 @@ opt-in 했고(`.github/workflows/stacked-closes-rollup.yml`, `CLAUDE.md`/`AGENTS
    range 안 커밋 푸터 → 없으면 링크 생략.
 3. **Step 4 + 4.5 — 본문 초안, 그다음 lint 게이트.**
    `references/pr-body-template.md` 의 제목 규칙(70자 미만, 명령형)과 본문
-   마크다운(`## Summary` / `## Changes` / `## Test plan` / `## Related`)을 따르고,
+   마크다운(`## Summary` / `## Changes` / `## Verification Evidence (같은 SHA)` / `## Related`)을 따르고,
    기존 커밋이 쓰는 언어에 맞춘다. `references/ai-metrics-footer.md` 로 푸터를
    덧붙인다(soft-fail). **Step 4.5 는 push 전에** `lib/lint-guard.sh` 로
    `_gh_pr_lint_run "$BASE_BRANCH"` 를 실행해 lint 에러면 hard-fail 한다

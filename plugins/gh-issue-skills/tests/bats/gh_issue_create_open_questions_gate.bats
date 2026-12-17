@@ -239,6 +239,15 @@ teardown() {
     assert_output ''
 }
 
+@test "gate: an unfilled AC-ID skeleton is unjudgeable" {
+    run gh_issue_create_detect_open_items \
+        "## 수용 기준 (Acceptance Criteria)
+- [ ] AC-1: <관찰 가능한 조건> — 검증: <UT 커맨드/수동/스크립트>
+"
+    assert_success
+    assert_output 'unjudgeable-criterion'
+}
+
 # ── Multiple rules ───────────────────────────────────────────────────
 @test "gate: rules report in rule order, at most once each" {
     run gh_issue_create_detect_open_items \

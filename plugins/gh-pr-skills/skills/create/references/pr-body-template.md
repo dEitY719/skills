@@ -31,7 +31,7 @@ AC 매핑:
 검증 (모두 위 HEAD SHA 기준):
 - [ ] 자동 게이트: `<저장소의 lint/test 게이트 커맨드>` — <결과>
 - [ ] 수동: <concrete manual check>
-- [ ] docs: <갱신한 문서 또는 해당 없음>
+- [ ] docs: <갱신한 문서>
 
 > 미실행(UNKNOWN)은 PASS가 아니다. push로 SHA가 바뀌면 이전 증거는 STALE — 재실행 후 갱신한다.
 
@@ -51,7 +51,14 @@ Closes #<N>
   command here, same "match the repo" rule as the title.
 - Check a box (`- [x]`) only for a check actually run at `<HEAD_SHA>` and
   passed. A check not run stays `- [ ]` with `UNKNOWN` as its result.
+- A run on a tree with uncommitted changes to tracked files is not evidence
+  for `<HEAD_SHA>`: leave its box unchecked.
+- The Step 4.5 lint guard runs after this draft. Once it passes, update the
+  `자동 게이트` line before Step 5 with the commands it actually ran. Its exit 0
+  also covers skips and bypasses, which stay `UNKNOWN`.
 - Drop the `docs:` line when the PR touches no docs.
+
+### Related footer rules
 
 - When Step 3 resolved an issue number AND the PR fully addresses it,
   `Closes #<N>` is **mandatory** — not optional. The dotfiles
