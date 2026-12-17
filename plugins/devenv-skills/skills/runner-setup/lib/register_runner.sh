@@ -26,8 +26,10 @@
 #
 # --plan prints the resolved key=value facts and stops: no SSH, no API call.
 #
-# The token never reaches a command line: the remote script travels on
-# `ssh <host> sh -s` stdin, and the container reads it from its environment.
+# The token never reaches the ssh or docker run command line: the remote
+# script travels on `ssh <host> sh -s` stdin, and the container reads it from
+# its environment. Inside the container the public entrypoint passes it to
+# config.sh --token, and the internal image's start.sh likely does the same.
 #
 # Every site-specific value is an env override with a documented default
 # (references/internal.md, references/public.md):
@@ -138,6 +140,8 @@ facts() {
     if [ "$ENV" = internal ] && [ "$API_HOST" != "$INTERNAL_IMAGE_HOST" ]; then
         say "warn=RUNNER_GHES_HOST $API_HOST differs from $INTERNAL_IMAGE_HOST, the host the internal image registers to"
     fi
+    [ "$ENV" = internal ] &&
+        say "note=REG_TOKEN stays in the container env (docker inspect, job steps unless start.sh unsets it) until it expires"
     [ -n "$PROXY" ] && say "proxy=$PROXY" "no_proxy=$NO_PROXY_V"
     [ -n "$EXTRA_CA" ] && say "extra_ca=$EXTRA_CA"
     if [ -n "$REMOTE_HOST" ] && [ "$REMOTE_HOST" != "$API_HOST" ]; then
@@ -150,8 +154,9 @@ facts() {
 remote_script() {
     printf 'IMAGE=%s CONTAINER=%s BUILD=%s RUNNER_VERSION=%s\n' \
         "$(q "$IMAGE")" "$(q "$CONTAINER")" "$BUILD" "$(q "${RUNNER_VERSION:-2.328.0}")"
-    printf 'RUNNER_URL=%s RUNNER_NAME=%s RUNNER_LABELS=%s RUNNER_TOKEN=%s REPO_SLUG=%s\n' \
-        "$(q "$URL")" "$(q "$CONTAINER")" "$(q "$LABEL")" "$(q "$1")" "$(q "$REPO")"
+    printf 'RUNNER_NAME=%s RUNNER_TOKEN=%s REPO_SLUG=%s\n' "$(q "$CONTAINER")" "$(q "$1")" "$(q "$REPO")"
+    # Only the public entrypoint reads these; the internal image never sees them.
+    [ "$BUILD" = 1 ] && printf 'RUNNER_URL=%s RUNNER_LABELS=%s\n' "$(q "$URL")" "$(q "$LABEL")"
     printf 'PROXY=%s NO_PROXY_V=%s EXTRA_CA=%s\n' "$(q "$PROXY")" "$(q "$NO_PROXY_V")" "$(q "$EXTRA_CA")"
     cat <<'REMOTE'
 set -eu
@@ -254,11 +259,11 @@ register() {
             --jq ".runners[] | select(.name == \"$CONTAINER\") | .status + \" \" + ([.labels[].name] | join(\",\"))" 2>/dev/null) || got=''
         status=${got%% *} labels=${got#* } missing=''
         # Split on commas only: a label may contain spaces.
-        IFS=,
+        set -f; IFS=,   # no globbing: a label may hold * ? [
         for l in $EXPECT; do
             case ",$labels," in *",$l,"*) ;; *) missing=$missing${missing:+,}$l ;; esac
         done
-        unset IFS
+        unset IFS; set +f
         if [ "$status" = online ] && [ -z "$missing" ]; then
             say "status=online" "labels=$labels"
             say "[OK] devenv:runner-setup runner $CONTAINER online on $HOST for $REPO (labels=$EXPECT)"
@@ -352,7 +357,8 @@ EOF
     out=$(STUB=$tmp PATH="$tmp/bin:$PATH" register --repo o/r 2>&1); rc=$?
     [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q '^\[OK\].*labels=self-hosted,Linux,X64'
     ck "internal e2e: registers and verifies online with default labels"
-    ! grep -q SECRET-TKN "$tmp/ssh.argv" && grep -q "RUNNER_TOKEN='SECRET-TKN'" "$tmp/remote.sh"
+    ! grep -q SECRET-TKN "$tmp/ssh.argv" && grep -q "RUNNER_TOKEN='SECRET-TKN'" "$tmp/remote.sh" &&
+        ! grep -q 'RUNNER_LABELS=' "$tmp/remote.sh"
     ck "internal e2e: token only on ssh stdin"
     STUB=$tmp PATH="$tmp/bin:$PATH" sh "$tmp/remote.sh" &&
         [ "$(grep '^run ' "$tmp/docker.argv")" = 'run -d --name r-runner --restart always -e REPO -e NAME -e REG_TOKEN -e http_proxy -e https_proxy -e HTTP_PROXY -e HTTPS_PROXY -e no_proxy -e NO_PROXY skills_runner:26.09' ] &&
