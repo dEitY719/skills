@@ -22,13 +22,36 @@ Language: match the repo. Use Korean if existing commits are Korean.
 - <commit-scope 2>: <...>
 <one bullet per meaningful commit or logical group>
 
-## Test plan
-- [ ] <concrete manual or automated check>
-- [ ] <another check>
+## Verification Evidence (같은 SHA)
+HEAD SHA: `<HEAD_SHA>`
+
+AC 매핑:
+- AC-1 → <구현 위치/방법>
+
+검증 (모두 위 HEAD SHA 기준):
+- [ ] 자동 게이트: `<저장소의 lint/test 게이트 커맨드>` — <결과>
+- [ ] 수동: <concrete manual check>
+- [ ] docs: <갱신한 문서 또는 해당 없음>
+
+> 미실행(UNKNOWN)은 PASS가 아니다. push로 SHA가 바뀌면 이전 증거는 STALE — 재실행 후 갱신한다.
 
 ## Related
 Closes #<N>
 ```
+
+### Verification Evidence rules
+
+- `<HEAD_SHA>` is `git rev-parse HEAD` captured in Step 4, when the body is
+  drafted — the commit this PR is created at. Never leave the placeholder.
+- AC 매핑: one `AC-<n> → <where/how>` line per AC-ID in the linked issue's
+  `수용 기준 (Acceptance Criteria)`. An issue without AC-IDs (or no issue)
+  gets one line per main change instead (`<change> → <where>`).
+- Gate command: scan the repo's own convention (AGENTS.md / CLAUDE.md / CI
+  workflow / task runner) and write that command — never hardcode one repo's
+  command here, same "match the repo" rule as the title.
+- Check a box (`- [x]`) only for a check actually run at `<HEAD_SHA>` and
+  passed. A check not run stays `- [ ]` with `UNKNOWN` as its result.
+- Drop the `docs:` line when the PR touches no docs.
 
 - When Step 3 resolved an issue number AND the PR fully addresses it,
   `Closes #<N>` is **mandatory** — not optional. The dotfiles

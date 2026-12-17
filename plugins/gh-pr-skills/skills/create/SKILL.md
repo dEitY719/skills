@@ -57,7 +57,7 @@ before drafting: the every-commit rule and the issue-number precedence chain.
 ## Step 4 + 4.5: Draft Body, then Lint Guard (pre-push)
 
 Read `references/pr-body-template.md` for title rules and body markdown; match
-the language of existing commits. Then follow `references/ai-metrics-footer.md`
+the language of existing commits. Bind `HEAD_SHA=$(git rev-parse HEAD)` into the `## Verification Evidence (같은 SHA)` section. Then follow `references/ai-metrics-footer.md`
 verbatim to compute `TOKENS`/`HUMAN_H`/`ELAPSED` and append the footer to `$BODY`
 (soft-fail; honours `GH_DISABLE_AI_METRICS=1`, dEitY719/dotfiles#399). Step 4.5, **before** the Step 5
 push: `bash "$_L/lint-guard.sh" <BASE_BRANCH>` — lint, then the repo's `pr-gate` mise task (even with no lint tools);

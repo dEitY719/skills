@@ -40,6 +40,9 @@ refactor[(<scope>)]: <한 줄 요약>
 - 관련 이슈/PR/커밋:
 ```
 
+> 대상 저장소가 Issue Stage 계약을 선언했으면(Step 3 감지) `references/issue-stage-contract.md`
+> 의 계약 섹션(`Scope`·`Budget`·`수용 기준`·`AC 확정 기록 (Ready)`)을 이 골격에 merge 한다. 미선언 저장소는 골격 그대로.
+
 ## 작성 노트
 
 - 동작 변경이 섞이면 refactor 가 아니라 feat / fix 다. 본 템플릿은

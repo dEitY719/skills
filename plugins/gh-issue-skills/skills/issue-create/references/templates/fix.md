@@ -40,6 +40,9 @@ fix[(<scope>)]: <증상 한 줄 요약>
 - 환경: (OS, 버전 등)
 ```
 
+> 대상 저장소가 Issue Stage 계약을 선언했으면(Step 3 감지) `references/issue-stage-contract.md`
+> 의 계약 섹션(`Scope`·`Budget`·`수용 기준`·`AC 확정 기록 (Ready)`)을 이 골격에 merge 한다. 미선언 저장소는 골격 그대로.
+
 ## 작성 노트
 
 - "재현" 과 "검증" 은 별도 섹션으로 둔다 — 재현은 fix 전 상태,

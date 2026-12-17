@@ -56,7 +56,7 @@ Skip entirely when `--no-auto-deps` **or** `DISCUSSION_MODE=1` is set (dEitY719/
 ## Step 3: Draft the Issue Body
 
 Use the `references/templates/<prefix>.md` skeleton; title format per
-`references/prefix-table.md`. **Over-compress 금지** — 파일 경로·명령 출력·결정·근거 유지
+`references/prefix-table.md`. 대상 저장소 계약 감지(`docs/.ssot/issue-stage-contract.md` 유무) 후 계약 저장소면 `Scope`·`Budget`·`AC 확정 기록 (Ready)` 을 골격에 merge — 감지·섹션·축약 규칙(사소한 수정은 Objective·AC-1·`AC 확정 기록`만, `AC 확정 기록`은 생략 불가): `references/issue-stage-contract.md`. **Over-compress 금지** — 파일 경로·명령 출력·결정·근거 유지
 (200줄 이슈도 정상). `DISCUSSION_MODE=1` 일 때는 Acceptance Criteria 대신 Open Questions
 섹션 + [[gh-issue:discussion-create]] 의 `references/rfc-template.md` 스켈레톤 사용 (압축 금지 동일).
 
