@@ -293,7 +293,7 @@ if [ "$det_mode" = mono ] && [ "${#_det_names[@]}" -eq 1 ] && [ "$det_plugins" !
         [ -d "$repo/$pr/$m" ] || continue
         clash=0
         while IFS= read -r e; do
-            { [ -e "$repo/$m/$e" ] || [ -L "$repo/$m/$e" ]; } && clash=1
+            { [ -e "$repo/$m/$e" ] || [ -L "$repo/$m/$e" ]; } && { clash=1; break; }
         done < <(ls -A "$repo/$pr/$m")
         if [ "$clash" -eq 1 ]; then
             echo "warn: $m/ already has these entries — $pr/$m/ left in place" >&2
