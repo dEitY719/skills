@@ -36,6 +36,7 @@ skill may write**:
 
 Read-only: `skill-check`, `sh-check`, `command-rename` (`command-rename`, and
 `skill-check` in batch mode, write GitHub issues, never files). Write: `skill-create`, `skill-refactor`, `ux-guidelines`.
+Rule reference: `ux-destructive-actions` (a review only reports; it edits code only when asked to build or fix).
 
 ## Tool mapping for Gemini CLI
 
