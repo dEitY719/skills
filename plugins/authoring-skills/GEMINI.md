@@ -1,9 +1,9 @@
 # authoring — skill index
 
-Six skills for the source material an AI harness reads: skill files, shell
-scripts, help text, command names. Each lives in this extension's `skills/`
+Seven skills for the source material an AI harness reads: skill files, shell
+scripts, help text, command names, and one GUI UX rule. Each lives in this extension's `skills/`
 directory. They are task-triggered: load the one that matches the job by
-reading its `SKILL.md`, then follow it. Do not load all six.
+reading its `SKILL.md`, then follow it. Do not load all seven.
 
 | Skill | Read | Use when |
 |-------|------|----------|
@@ -12,6 +12,7 @@ reading its `SKILL.md`, then follow it. Do not load all six.
 | `skill-refactor` | `@./skills/skill-refactor/SKILL.md` | A `SKILL.md` is over 100 lines and its detail needs extracting into `references/`. |
 | `sh-check` | `@./skills/sh-check/SKILL.md` | Auditing a `*.sh` file against 10 shell quality criteria plus 4 Safety checks. Read-only. |
 | `ux-guidelines` | `@./skills/ux-guidelines/SKILL.md` | Shell help text uses raw `echo`/`printf`/ANSI and should use semantic `ux_lib` calls instead. |
+| `ux-destructive-actions` | `@./skills/ux-destructive-actions/SKILL.md` | Building or reviewing a GUI delete / revoke / discard button — long press with visible progress, or keep the plain dialog. |
 | `command-rename` | `@./skills/command-rename/SKILL.md` | Designing a command-naming refactor and filing the tracking issue — the rename itself runs later. |
 
 Each skill's `references/` directory holds the detail it loads on demand;

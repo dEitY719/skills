@@ -1,6 +1,6 @@
 """Hermes Agent registration for the `authoring` skills plugin.
 
-Registers the six authoring/audit skills with Hermes' native skill loader so
+Registers the seven authoring/audit skills with Hermes' native skill loader so
 `skill_view("authoring:<name>")` can load them on demand.
 
 Like the sibling `harness` plugin, this one injects no session bootstrap

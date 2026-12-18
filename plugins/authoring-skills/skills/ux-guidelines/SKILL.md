@@ -29,6 +29,8 @@ Enforce `$SHELL_COMMON/tools/ux_lib/UX_GUIDELINES.md` for user-facing shell outp
 path in this skill is relative to the `dEitY719/dotfiles` checkout, and resolves
 to nothing anywhere else.
 Keep implementations semantic (`ux_*`), readable, and cross-shell compatible.
+GUI destructive actions (delete, revoke) are `ux-destructive-actions`
+(`/authoring:ux-destructive-actions`), not this skill.
 
 Read `references/ux-foundation.md` for principles, color semantics, and UX function
 selection rules.
