@@ -4,7 +4,7 @@ description: >-
   Long-press rule for irreversible GUI actions (1.5s single, 2s bulk) and when
   to keep a plain dialog. Use when building or reviewing a 삭제·폐기·되돌릴 수
   없는 UI button, "long press 삭제", "destructive action confirm".
-allowed-tools: Read, Glob, Grep, Write, Edit
+allowed-tools: Read, Glob, Grep
 metadata:
   model_recommendation:
     tier: sonnet
@@ -46,7 +46,7 @@ review checklist. Summary:
    The label states the method ("길게 눌러 삭제"). Keep the confirm dialog and
    make **only its confirm button** hold-to-confirm.
 3. **Accessibility** — Space/Enter held advances, release cancels, and only a
-   fresh press starts; assistive tech that cannot hold gets a two-step confirm;
+   fresh press starts; assistive tech that cannot hold gets a separate two-step control;
    `prefers-reduced-motion` swaps animation for a number or text; announce the
    hold requirement and progress via `aria-live`; check dark mode, focus ring
    and touch-target size.
@@ -60,19 +60,20 @@ Ask both before choosing:
 > If this runs by mistake, can the user undo it on their own? How often do they
 > do it?
 
-Cannot undo: long press, however often. Can undo: long press only when high
-impact and infrequent; otherwise keep the dialog, or a hold adds confirm fatigue.
+Cannot undo: long press — except the frequent leave/close prompts guarding the
+user's own unsaved edits. Can undo: long press only when high impact and
+infrequent; otherwise keep the dialog, or a hold adds confirm fatigue.
 
 | Apply long press | Keep the plain dialog |
 |---|---|
-| delete / remove / discard (single and bulk) | discard unsaved changes |
+| delete / remove / discard (single and bulk) | discard unsaved changes (close/leave prompt) |
 | revoke an API key | leave-page confirm |
 | transfer ownership | publish, feature-flag lock/unlock, threshold change |
 | immediate permission or role change | (any reversible operational setting) |
 | withdraw consent | |
 | hard merge with no recovery | |
 | archive that removes the item from the list | |
-| reset that loses in-progress input | |
+| explicit reset/clear button that loses input | |
 
 ## Linking from a project
 
