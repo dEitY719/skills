@@ -7,7 +7,7 @@ text. Edit `CLAUDE.md`; never replace the symlink with a second copy.
 ## What this repo is
 
 A single-plugin skill marketplace. The plugin is named `authoring` and it
-bundles six skills for the source material an AI harness itself reads — skill
+bundles seven skills for the source material an AI harness itself reads — skill
 files, shell scripts, help text, command names:
 
 | Skill | Role |
@@ -17,9 +17,11 @@ files, shell scripts, help text, command names:
 | `skill-refactor` | Shrink an over-long SKILL.md under 100 lines by extracting detail into `references/`. |
 | `sh-check` | Audit a `*.sh` file against 10 PASS/WARN/FAIL/N-A criteria plus 4 Safety checks. Read-only. |
 | `ux-guidelines` | Replace raw `echo`/`printf`/ANSI in shell help text with semantic `ux_lib` calls. |
+| `ux-destructive-actions` | The long-press rule for irreversible GUI actions; a rule the model applies while building UI, not a rewrite of this repo's artifacts. |
 | `command-rename` | Design a command-naming refactor and file the tracking issue(s) — never touches code. |
 
-Three write, three only audit. Every skill states which it is before it starts;
+Three write, three only audit, and `ux-destructive-actions` is a rule reference.
+Every skill states which it is before it starts;
 do not blur that line when editing one.
 
 The skills were extracted from `dEitY719/dotfiles`
@@ -68,7 +70,7 @@ Two things this repo depends on are owned by `dEitY719/harness-skills`
 ## The `skill-check` name appears twice
 
 The reusable CI workflow this repo calls is named `skill-check`, and one of the
-six skills is also named `skill-check`. That is a name collision, not a circular
+seven skills is also named `skill-check`. That is a name collision, not a circular
 dependency, and nothing here validates itself:
 
 - **`.github/workflows/skill-check.yml`** is a GitHub Actions job owned by

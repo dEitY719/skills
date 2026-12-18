@@ -2,11 +2,13 @@
 
 # authoring-skills
 
-Six skills for the artifacts an AI coding harness reads about itself — the
-`SKILL.md`, the shell script, the help text, the command name. Packaged as a
+Seven skills for the artifacts an AI coding harness reads about itself — the
+`SKILL.md`, the shell script, the help text, the command name — plus one shared
+UX rule for the GUIs it builds. Packaged as a
 single plugin named `authoring`, installable on six coding-agent harnesses.
 
-Three of them audit and never write; three of them rewrite and say so first.
+Three of them audit and never write; three of them rewrite and say so first;
+one, `ux-destructive-actions`, is a rule the model loads while building a GUI.
 
 ## Skills
 
@@ -17,6 +19,7 @@ Three of them audit and never write; three of them rewrite and say so first.
 | `skill-refactor` | `/authoring:skill-refactor [path/to/SKILL.md]` | Shrinks an over-long `SKILL.md` under 100 lines by extracting detail into `references/`. Presents the plan and waits for confirmation before writing. |
 | `sh-check` | `/authoring:sh-check [path/to/script.sh]` | Audits a `*.sh` file against 10 criteria — POSIX hygiene, interactive guard, section anatomy, naming, zsh compat, help flag, `ux_lib` usage, input validation, verdict output, next-action hint — plus 4 separately scored Safety checks: temp file cleanup, atomic write, signal handling, dry-run. Read-only. |
 | `ux-guidelines` | `/authoring:ux-guidelines [target]` | Replaces raw `echo`/`printf`/ANSI in shell functions and help text with semantic `ux_lib` calls (`ux_header`, `ux_section`, `ux_bullet`). Single-function or bulk-sweep mode. |
+| `ux-destructive-actions` | `/authoring:ux-destructive-actions [target]` | The rule for irreversible GUI actions (delete, revoke, discard): a long press with visible progress (1.5 s single, 2 s bulk) on the dialog's confirm button, keyboard and screen-reader support, and which actions keep a plain dialog. Loads on its own when you build or review such a button. |
 | `command-rename` | `/authoring:command-rename <command-family> <convention> [remote]` | Designs a command-naming refactor — mapping table, behaviour preservation, risk and rollback — and files the tracking issue(s). Renames nothing; the rename runs later via `/gh-flow:issue`. |
 
 ### Visual guides and worked examples (GitHub Pages)
@@ -40,6 +43,7 @@ The discriminator is **what you are pointing at**:
 | a `SKILL.md` | `skill-check` | `skill-refactor`, or `skill-create` to make a new one |
 | a `*.sh` file | `sh-check` | `ux-guidelines` (its user-facing output) |
 | a command / alias name | — | `command-rename` (files an issue, does not rename) |
+| a GUI delete / revoke button | — | `ux-destructive-actions` (the rule; the component is built per project) |
 
 Run `skill-check` before `skill-refactor` — the audit tells you whether the
 rewrite is needed, and `skill-create` runs that same gate itself as its Phase 8.
@@ -108,6 +112,7 @@ per-harness tool mappings and capability gaps are documented once, in
 | `skill-refactor` | full | full | full | full | full | full |
 | `sh-check` | full | full | full | full | full | full |
 | `ux-guidelines` | full | full | full | full | full | full |
+| `ux-destructive-actions` | full | full | full | full | full | full |
 | `command-rename` | full | full | full | full | full | full |
 
 `skill-create` is **partial** everywhere but Claude Code for one reason: its
@@ -129,7 +134,7 @@ Manifests live at the repo root and all point at one flat `skills/` directory:
 
 ```
 .
-├── skills/{skill-create,skill-check,skill-refactor,sh-check,ux-guidelines,command-rename}/
+├── skills/{skill-create,skill-check,skill-refactor,sh-check,ux-guidelines,ux-destructive-actions,command-rename}/
 │   ├── SKILL.md
 │   └── references/
 ├── .claude-plugin/{marketplace,plugin}.json     Claude Code

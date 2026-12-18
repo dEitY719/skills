@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "Authoring",
     "shortDescription": "Author and audit skills, scripts, and command names",
-    "longDescription": "Authoring bundles the six skills that keep an agent harness's own source material in shape: skill-create, skill-check, skill-refactor, sh-check, ux-guidelines, and command-rename.",
+    "longDescription": "Authoring bundles the seven skills that keep an agent harness's own source material in shape: skill-create, skill-check, skill-refactor, sh-check, ux-guidelines, ux-destructive-actions, and command-rename.",
     "developerName": "dEitY719",
     "capabilities": [
       "Interactive",
