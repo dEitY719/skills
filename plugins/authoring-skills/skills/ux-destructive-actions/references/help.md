@@ -7,12 +7,14 @@ Usage:
 
 Rules:
   hold 1.5 s for a single delete/discard, 2 s for bulk; visible progress;
-  release or pointer leave cancels; keep the dialog, hold only its confirm
-  button; Space/Enter hold, reduced-motion text, aria-live announcements.
+  release, pointer leave/cancel, blur or dialog close cancels; keep the dialog,
+  hold only its confirm button; fresh Space/Enter hold, two-step path for
+  assistive tech, reduced-motion text, aria-live announcements.
 
 Decision question:
   Can the user undo it on their own? How often do they do it?
-  Cannot undo -> long press. Undoable or frequent -> keep the plain dialog.
+  Cannot undo -> long press. Can undo -> keep the plain dialog, unless high
+  impact and infrequent.
 
 See also:
   /authoring:ux-guidelines   CLI and shell help-text UX (not GUI)

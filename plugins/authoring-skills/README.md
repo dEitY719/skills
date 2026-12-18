@@ -165,7 +165,7 @@ settings in `.github/plugins/`): skill checks, `tests/*.sh` and `tests/bats/`.
 
 ## Provenance
 
-These skills were extracted from
+All skills but `ux-destructive-actions` were extracted from
 [`dEitY719/dotfiles`](https://github.com/dEitY719/dotfiles)
 (`claude/skills/{skill-create,skill-check,skill-refactor,sh-check,devx-ux-guidelines,devx-command-rename}`)
 as a content snapshot — no history rewriting. The source commit SHA is recorded

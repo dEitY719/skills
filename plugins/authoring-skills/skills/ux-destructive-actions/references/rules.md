@@ -20,8 +20,13 @@ and the eight apply cases below to long press and kept the three exclude cases.
 
 - While held, a fill across the button background or a ring shows progress.
   The action runs only when progress reaches the end.
-- Release before the end, or a pointer leaving the button, cancels at once and
-  resets progress to zero. Nothing partial happens.
+- Release before the end, a pointer leaving the button, `pointercancel`, focus
+  loss (`blur`), the page becoming hidden, or the dialog closing (Escape)
+  cancels at once and resets progress to zero; clear the timer on unmount.
+  Nothing partial happens.
+- Touch pointers are captured implicitly, so `pointerleave` does not fire when a
+  finger slides off: release the capture on `pointerdown`, or check the position
+  on `pointermove`.
 - The label names the method: "길게 눌러 삭제" / "Hold to delete". A hold that
   looks like a normal button reads as broken.
 - Recommended structure: **keep the confirm dialog, change only its confirm
@@ -31,8 +36,14 @@ and the eight apply cases below to long press and kept the three exclude cases.
 
 ## 3. Accessibility
 
-- Keyboard: holding Space or Enter advances progress; releasing cancels. Key
-  auto-repeat must not restart the timer.
+- Keyboard: holding Space or Enter advances progress; releasing cancels. Only a
+  fresh `keydown` starts a hold (ignore `event.repeat`), so a key still held
+  from opening the dialog runs nothing and auto-repeat does not restart the
+  timer.
+- Screen readers, voice control and switch access often send one instant
+  `click` and cannot hold. Give them a path that does not depend on timing, such
+  as a separate two-step confirm (first activation arms, second runs), and test
+  it with a screen reader.
 - `prefers-reduced-motion: reduce`: show progress as a number or text
   ("1.0 / 1.5 s") instead of an animated fill. The hold itself stays.
 - Screen reader: the accessible name or description says the button needs a
@@ -63,16 +74,19 @@ fatigue. Keep the existing confirm dialog:
   threshold change
 
 Decision question: "If this runs by mistake, can the user undo it on their own?
-How often do they do it?"
+How often do they do it?" Cannot undo: long press, however often. Can undo:
+long press only when high impact and infrequent.
 
 ## Review checklist
 
 - [ ] Every action in the apply list uses hold-to-confirm; none in the exclude
       list does.
 - [ ] Hold time comes from one constant; bulk uses 2 s.
-- [ ] Release and pointer leave both cancel and reset.
+- [ ] Release, pointer leave/cancel (touch too), blur and dialog close all
+      cancel and reset.
 - [ ] Label states the long-press method.
-- [ ] Keyboard hold works; auto-repeat does not restart it.
+- [ ] Keyboard hold works; an already-held key or auto-repeat starts nothing.
+- [ ] Assistive tech that cannot hold has a two-step path.
 - [ ] Reduced motion shows text progress.
 - [ ] `aria-live` announces the requirement and progress.
 - [ ] Dark mode, focus ring, touch target checked.

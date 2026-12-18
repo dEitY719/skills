@@ -138,18 +138,18 @@
     <header class="page animate">
       <span class="eyebrow">authoring plugin &middot; skill docs</span>
       <h1>authoring skills</h1>
-      <p class="lede">AI 코딩 하네스가 <strong>자기 자신에 대해 읽는 산출물</strong>을 다루는 스킬 6개 &mdash; <code>SKILL.md</code>, 셸 스크립트, help 텍스트, 명령 이름. 스킬마다 설명서 1건과 사용 예시 1건이 있습니다.</p>
+      <p class="lede">AI 코딩 하네스가 <strong>자기 자신에 대해 읽는 산출물</strong>을 다루는 스킬 7개 &mdash; <code>SKILL.md</code>, 셸 스크립트, help 텍스트, 명령 이름, 그리고 GUI 규칙 하나. <code>ux-destructive-actions</code> 를 뺀 스킬마다 설명서 1건과 사용 예시 1건이 있습니다.</p>
 
       <div class="flow"><span class="node">skill-create</span><span class="arrow">&#9472;&#9654;</span> <span class="node mid">skill-check</span><span class="arrow">&#9472;&#9654;</span> <span class="node out">skill-refactor</span></div>
 
       <div class="warn">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-        <span><strong>대상 파일을 고치는 스킬은 셋뿐입니다</strong> &mdash; <code>skill-create</code>, <code>skill-refactor</code>, <code>ux-guidelines</code>. <code>skill-check</code> 와 <code>sh-check</code> 는 리포트만 내는 read-only 감사이고, <code>command-rename</code> 은 매핑과 이슈까지만 만들고 이름은 바꾸지 않습니다. 쓰는 쪽도 계획을 먼저 보이고 확인을 받은 뒤에 씁니다.</span>
+        <span><strong>하네스 산출물을 고치는 스킬은 셋뿐입니다</strong> &mdash; <code>skill-create</code>, <code>skill-refactor</code>, <code>ux-guidelines</code>. <code>skill-check</code> 와 <code>sh-check</code> 는 리포트만 내는 read-only 감사이고, <code>command-rename</code> 은 매핑과 이슈까지만 만들고 이름은 바꾸지 않습니다. 쓰는 쪽도 계획을 먼저 보이고 확인을 받은 뒤에 씁니다.</span>
       </div>
     </header>
 
     <section data-reveal>
-      <h2><span class="num">1</span>스킬 6개</h2>
+      <h2><span class="num">1</span>스킬 7개</h2>
       <div class="skill-grid">
       <article class="card" data-reveal>
         <h3>skill-create</h3>
@@ -195,6 +195,11 @@
           <a href="skill-guides/ux-guidelines.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>설명서</span></a>
           <a class="usage" href="skill-output/ux-guidelines-usage.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H4z"/><path d="M2 20h20M10 9l4 2-4 2z"/></svg><span>사용 예시</span></a>
         </div>
+      </article>
+      <article class="card" data-reveal>
+        <h3>ux-destructive-actions</h3>
+        <code class="inv">/authoring:ux-destructive-actions [target]</code>
+        <p>되돌릴 수 없는 GUI 동작(삭제 &middot; 폐기 &middot; 권한 회수)의 확인 버튼을 <strong>길게 누르기</strong>(단건 1.5초, 일괄 2초)로 만드는 규칙. 리뷰는 보고만 하고, 구현이나 수정을 요청받았을 때만 코드를 고친다.</p>
       </article>
       <article class="card" data-reveal>
         <h3>command-rename</h3>

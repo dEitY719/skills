@@ -28,6 +28,8 @@ press with visible progress**. The user notices the intent once more and can
 let go to cancel. This skill holds the rule; each project implements the
 component in its own issue.
 
+A review only reports; edit code only when the user asks to build or fix.
+
 Scope is GUI only. Shell help text and CLI output are `ux-guidelines`
 (`/authoring:ux-guidelines`); this skill does not touch them.
 
@@ -39,10 +41,12 @@ review checklist. Summary:
 1. **Hold time** — single delete/discard **1.5 s**, bulk delete **2 s**. One
    constant, overridable per call site through a prop (e.g. `holdMs`).
 2. **Behavior** — a fill or ring shows progress while held; only a complete
-   hold runs the action. Release or pointer leave cancels and resets at once.
+   hold runs the action. Release, pointer leave or cancel, focus loss or dialog
+   close cancels and resets at once.
    The label states the method ("길게 눌러 삭제"). Keep the confirm dialog and
    make **only its confirm button** hold-to-confirm.
-3. **Accessibility** — Space/Enter held advances, release cancels;
+3. **Accessibility** — Space/Enter held advances, release cancels, and only a
+   fresh press starts; assistive tech that cannot hold gets a two-step confirm;
    `prefers-reduced-motion` swaps animation for a number or text; announce the
    hold requirement and progress via `aria-live`; check dark mode, focus ring
    and touch-target size.
@@ -56,8 +60,8 @@ Ask both before choosing:
 > If this runs by mistake, can the user undo it on their own? How often do they
 > do it?
 
-Cannot undo, or high impact and infrequent: long press. Undoable or frequent:
-keep the existing dialog — a hold there only adds confirm fatigue.
+Cannot undo: long press, however often. Can undo: long press only when high
+impact and infrequent; otherwise keep the dialog, or a hold adds confirm fatigue.
 
 | Apply long press | Keep the plain dialog |
 |---|---|

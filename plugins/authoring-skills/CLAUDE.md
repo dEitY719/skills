@@ -24,7 +24,7 @@ Three write, three only audit, and `ux-destructive-actions` is a rule reference.
 Every skill states which it is before it starts;
 do not blur that line when editing one.
 
-The skills were extracted from `dEitY719/dotfiles`
+All skills but `ux-destructive-actions` were extracted from `dEitY719/dotfiles`
 (`claude/skills/{skill-create,skill-check,skill-refactor,sh-check,devx-ux-guidelines,devx-command-rename}`)
 as a snapshot — see the first commit for the source SHA. The `devx-` prefix is
 dropped here because the plugin namespace (`authoring:`) now supplies it. The
@@ -150,7 +150,7 @@ exactly that reason. Do not widen the allowlist; do not add emoji anywhere else.
 Apache-2.0 section 4(a) requires a redistributor to keep, and its copyright
 line names Anthropic, PBC. **Do not delete it as a redundant duplicate of the
 root `LICENSE`, and do not "align" that skill's `license: Apache-2.0`
-frontmatter with the MIT of its five siblings** — the two agree with each
+frontmatter with the MIT of its six siblings** — the two agree with each
 other, and both disagree with the root on purpose. Read the README's License
 section before touching either.
 
