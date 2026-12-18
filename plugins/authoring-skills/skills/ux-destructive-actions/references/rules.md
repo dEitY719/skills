@@ -73,9 +73,7 @@ fatigue. Keep the existing confirm dialog:
 - reversible operational settings: publish, feature-flag lock/unlock,
   threshold change
 
-Decision question: "If this runs by mistake, can the user undo it on their own?
-How often do they do it?" Cannot undo: long press, however often. Can undo:
-long press only when high impact and infrequent.
+Unlisted action: apply the decision question in SKILL.md.
 
 ## Review checklist
 

@@ -21,8 +21,8 @@ files, shell scripts, help text, command names:
 | `command-rename` | Design a command-naming refactor and file the tracking issue(s) — never touches code. |
 
 Three write, three only audit, and `ux-destructive-actions` is a rule reference.
-Every skill states which it is before it starts;
-do not blur that line when editing one.
+Every skill states which it is before it starts; do not blur that line when
+editing one.
 
 All skills but `ux-destructive-actions` were extracted from `dEitY719/dotfiles`
 (`claude/skills/{skill-create,skill-check,skill-refactor,sh-check,devx-ux-guidelines,devx-command-rename}`)
