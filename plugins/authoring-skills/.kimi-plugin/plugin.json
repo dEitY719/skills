@@ -1,6 +1,6 @@
 {
   "name": "authoring",
-  "version": "0.1.41",
+  "version": "0.1.42",
   "description": "Author and audit what an AI harness reads: SKILL.md files, shell scripts, help text, command names, destructive GUI actions.",
   "author": {
     "name": "dEitY719",
