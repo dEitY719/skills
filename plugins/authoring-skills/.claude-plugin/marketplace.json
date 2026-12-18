@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "authoring",
-      "description": "Write and audit the things an AI harness reads: create, check, and refactor SKILL.md files, audit shell scripts, apply the UX guidelines to help text, and design command renames",
+      "description": "Write and audit the things an AI harness reads: create, check, and refactor SKILL.md files, audit shell scripts, apply the UX guidelines to help text, design command renames, and apply a long-press rule to irreversible GUI actions",
       "version": "0.1.41",
       "source": "./",
       "homepage": "https://github.com/dEitY719/authoring-skills",

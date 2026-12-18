@@ -1,7 +1,9 @@
 # ux-destructive-actions — full rules
 
 First applied in dev-team-404/AgentToolbox#4017, which moved the delete family
-and the eight apply cases below to long press and kept the three exclude cases.
+plus bulk delete, API key revoke, ownership transfer, consent withdrawal, hard
+merge, role change, archive and reset to long press, and kept the three exclude
+cases.
 
 ## 1. Hold time
 
@@ -39,11 +41,14 @@ and the eight apply cases below to long press and kept the three exclude cases.
 - Keyboard: holding Space or Enter advances progress; releasing cancels. Only a
   fresh `keydown` starts a hold (ignore `event.repeat`), so a key still held
   from opening the dialog runs nothing and auto-repeat does not restart the
-  timer.
+  timer. Call `preventDefault()` on those keys' `keydown`/`keyup`: a native
+  button otherwise fires `click` on Enter (repeatedly while held) and on Space
+  release, and the hold button must never act on `click`.
 - Screen readers, voice control and switch access often send one instant
-  `click` and cannot hold. Give them a path that does not depend on timing, such
-  as a separate two-step confirm (first activation arms, second runs), and test
-  it with a screen reader.
+  `click` and cannot hold. Give them a path that does not depend on timing: a
+  **separate**, labelled two-step control (first activation arms, a second,
+  distinct activation runs; ignore `event.repeat` and disarm on blur), never a
+  `click` handler on the hold button itself. Test it with a screen reader.
 - `prefers-reduced-motion: reduce`: show progress as a number or text
   ("1.0 / 1.5 s") instead of an animated fill. The hold itself stays.
 - Screen reader: the accessible name or description says the button needs a
@@ -68,7 +73,9 @@ and the eight apply cases below to long press and kept the three exclude cases.
 **Exclude** — frequent or reversible actions, where a hold only adds confirm
 fatigue. Keep the existing confirm dialog:
 
-- discard unsaved changes
+- discard unsaved changes — the prompt shown when the user closes or navigates
+  away from an edit (they already chose to leave). An explicit reset / clear
+  button that wipes the input is the apply case "reset" above.
 - leave-page confirm
 - reversible operational settings: publish, feature-flag lock/unlock,
   threshold change
