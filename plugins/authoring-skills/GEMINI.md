@@ -1,8 +1,8 @@
 # authoring — skill index
 
 Seven skills for the source material an AI harness reads: skill files, shell
-scripts, help text, command names, and one GUI UX rule. Each lives in this extension's `skills/`
-directory. They are task-triggered: load the one that matches the job by
+scripts, help text, command names, and one GUI UX rule. Each lives in this
+extension's `skills/` directory. They are task-triggered: load the one that matches the job by
 reading its `SKILL.md`, then follow it. Do not load all seven.
 
 | Skill | Read | Use when |
