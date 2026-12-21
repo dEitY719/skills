@@ -1,6 +1,6 @@
 {
   "name": "gh-issue",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "GitHub issue and discussion lifecycle: read, create, multi-harness review and reply, implement, directive-protocol execution, Discussion authoring and promotion.",
   "author": {
     "name": "dEitY719",
