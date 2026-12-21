@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Self-check for lib/review-args.sh (#70): N / #N / GHES URL / github.com URL
-# normalization, the /pull/ refusal, remote matching and lane validation.
+# normalization, the /pull/ refusal, remote matching and lane validation; and
+# for lib/review-lanes.sh, the per-PC-mode default lanes (skills#34).
 #
 #   bash lib/review-args.selfcheck.sh
 #
-# No network: the remotes live in a throwaway git repo.
+# No network: the remotes live in a throwaway git repo. HOME is a throwaway
+# directory too, so the caller's ~/.dotfiles-setup-mode never leaks in.
 set -u
 
 ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -25,7 +27,7 @@ chk() { # chk <label> <got> <want>
 # run <args...> -> "<rc>|<issue>|<remote>|<host>|<repo>|<lanes>" from inside $TMP/repo
 run() {
     local out rc=0
-    out=$(cd "$TMP/repo" && bash "$TARGET" "$@" 2>/dev/null) || rc=$?
+    out=$(cd "$TMP/repo" && HOME="$TMP/home" DOTFILES_SETUP_MODE="${MODE_ENV-}" bash "$TARGET" "$@" 2>/dev/null) || rc=$?
     printf '%s|%s|%s|%s|%s|%s\n' "$rc" \
         "$(printf '%s\n' "$out" | sed -n 's/^issue=//p')" \
         "$(printf '%s\n' "$out" | sed -n 's/^remote=//p')" \
@@ -34,6 +36,7 @@ run() {
         "$(printf '%s\n' "$out" | sed -n 's/^lanes=//p')"
 }
 
+mkdir -p "$TMP/home"
 git init -q "$TMP/repo"
 git -C "$TMP/repo" remote add origin https://github.com/Acme/Widget.git
 git -C "$TMP/repo" remote add ghes git@ghes.example.com:team/svc.git
@@ -87,6 +90,41 @@ chk "third positional"        "$(run 7 origin extra | cut -d'|' -f1)" "2"
 for h in -h --help help; do
     chk "$h"                  "$(cd "$TMP/repo" && bash "$TARGET" "$h")" "help=1"
 done
+
+# 5. Default lanes by PC mode (skills#34). Section 1-4 ran with no mode file.
+INTERNAL=claude,claude-onprem,opencode,opencode-onprem,hermes,omp
+EXTERNAL=claude,opencode,hermes
+mode() { printf '%s' "$1" >"$TMP/home/.dotfiles-setup-mode"; }
+lanes() { run 7 "$@" | cut -d'|' -f6; }
+chk "mode file missing -> fallback" "$(lanes)" "$ALL"
+mode external;  chk "external"                "$(lanes)" "$EXTERNAL"
+mode internal;  chk "internal"                "$(lanes)" "$INTERNAL"
+mode public;    chk "public (TODO) -> fallback" "$(lanes)" "$ALL"
+mode bogus;     chk "unknown mode -> fallback" "$(lanes)" "$ALL"
+mode ''; chk "empty mode file -> fallback" "$(lanes)" "$ALL"
+printf '3\r\n' >"$TMP/home/.dotfiles-setup-mode"
+chk "legacy 3 + CRLF -> external" "$(lanes)" "$EXTERNAL"
+mode internal
+chk "env DOTFILES_SETUP_MODE wins" "$(MODE_ENV=external lanes)" "$EXTERNAL"
+chk "--ai overrides internal list" "$(lanes --ai codex,agy)" "codex,agy"
+mode external
+chk "--ai overrides external list" "$(lanes --ai codex)" "codex"
+chk "--ai takes another mode's lane" "$(lanes --ai omp,claude-onprem)" "omp,claude-onprem"
+chk "--ai unknown still refused" "$(run 7 --ai gemini | cut -d'|' -f1)" "2"
+if [ "$(id -u)" -ne 0 ]; then
+    chmod 000 "$TMP/home/.dotfiles-setup-mode"
+    chk "unreadable mode file -> fallback" "$(lanes)" "$ALL"
+    chmod 600 "$TMP/home/.dotfiles-setup-mode"
+fi
+LANES_SH="$ROOT/lib/review-lanes.sh"
+chk "--preset default" "$(HOME="$TMP/home" DOTFILES_SETUP_MODE='' bash "$LANES_SH" --preset default)" \
+    "claude:default,opencode:default,hermes:default"
+chk "--preset bad token refused" "$(bash "$LANES_SH" --preset 'a/b' 2>/dev/null; echo $?)" "2"
+chk "--known is the union" "$(bash "$LANES_SH" --known)" \
+    "claude,opencode,hermes,claude-onprem,opencode-onprem,omp,codex,agy"
+# A copy without the vendored reader beside it cannot read the mode: fallback.
+mkdir -p "$TMP/bare" && cp "$LANES_SH" "$TMP/bare/"
+chk "no reader -> fallback" "$(HOME="$TMP/home" DOTFILES_SETUP_MODE='' bash "$TMP/bare/review-lanes.sh")" "$ALL"
 
 [ "$FAIL" -eq 0 ] && echo "review-args.sh: all checks passed"
 exit "$FAIL"

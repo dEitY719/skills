@@ -10,8 +10,9 @@
 #   remote=<name>  the git remote to bind; empty only for a URL whose repo no
 #                  local remote names (the caller then clones the repo)
 #   host=<host> repo=<owner/repo>   from the URL; empty for N / #N input
-#   lanes=<ai>[,<ai>...]            from --ai; default claude,codex,opencode,agy,hermes
-#                                   (the key keeps its internal name, #75)
+#   lanes=<ai>[,<ai>...]            from --ai; default: this PC mode's list from
+#                                   lib/review-lanes.sh (skills#34); the key keeps
+#                                   its internal name (#75)
 #
 # Exit 2 with the reason on stderr for every refusal: a PR URL (that is
 # gh-verify:review-all's job), any other URL shape, a remote that names a
@@ -25,9 +26,13 @@
 # Self-check: lib/review-args.selfcheck.sh
 set -u
 
-ALL_LANES="claude,codex,opencode,agy,hermes"
-
 die() { printf '%s\n' "$1" >&2; exit 2; }
+
+# Default lanes per PC mode and the names --ai accepts, from one list (skills#34).
+HERE=$(cd -P -- "$(dirname -- "$0")" && pwd)
+DEFAULT_LANES=$(bash "$HERE/review-lanes.sh") && KNOWN_LANES=$(bash "$HERE/review-lanes.sh" --known) &&
+    [ -n "$DEFAULT_LANES" ] && [ -n "$KNOWN_LANES" ] ||
+    { printf '%s\n' "$HERE/review-lanes.sh failed — broken install." >&2; exit 1; }
 
 # url_slug <git-remote-url> -> "<host> <owner>/<repo>" lowercased, or nothing.
 url_slug() {
@@ -52,7 +57,7 @@ url_slug() {
     printf '%s %s\n' "$host" "$path" | tr '[:upper:]' '[:lower:]'
 }
 
-issue="" remote="" host="" repo="" lanes="$ALL_LANES" positional=0
+issue="" remote="" host="" repo="" lanes="$DEFAULT_LANES" positional=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
     -h | --help | help)
@@ -119,12 +124,12 @@ done
 
 [ -n "$issue" ] || die "Usage: issue-review-all <N|#N|issue-URL> [remote] [--ai L] — run with -h for help."
 
-# Lanes: a subset of the five reviewer CLIs, no repeats.
+# Lanes: names some PC mode lists (an override may cross modes), no repeats.
 case ",$lanes," in *,,*) die "--ai has an empty entry: '$lanes'" ;; esac
 seen=","
 IFS=, read -r -a _l <<<"$lanes"
 for a in "${_l[@]}"; do
-    case ",$ALL_LANES," in *",$a,"*) ;; *) die "Unknown lane '$a' (allowed: $ALL_LANES)" ;; esac
+    case ",$KNOWN_LANES," in *",$a,"*) ;; *) die "Unknown lane '$a' (allowed: $KNOWN_LANES)" ;; esac
     case "$seen" in *",$a,"*) die "Lane repeated: '$a'" ;; esac
     seen="$seen$a,"
 done

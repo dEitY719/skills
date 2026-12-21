@@ -29,7 +29,7 @@ no shared assets — it links out for the
 | `proceed` | `/gh-issue:proceed <N> [remote]` | Executes the 8-section protocol a *directive* issue embeds, unattended — strict schema validation, a safety gate per write step. Not a code implementer. |
 | `discussion-create` | `/gh-issue:discussion-create [category]` | Saves a pre-decision chat as an RFC-shaped Discussion (default `Ideas`). Refuses a decided to-do and routes it to `issue-create`. |
 | `discussion-convert` | `/gh-issue:discussion-convert <N>` | Promotes a decided `Ideas` Discussion into a backlinked Issue, then locks and closes it. Idempotent. |
-| `issue-review-all` | `/gh-issue:issue-review-all <N\|#N\|issue-URL> [remote] [--ai L]` | Runs every reviewer CLI (claude, codex, opencode, agy, hermes) on one OPEN issue in parallel, in a throwaway tree, and posts one comment each. A failed lane is a skip. Never edits the issue. |
+| `issue-review-all` | `/gh-issue:issue-review-all <N\|#N\|issue-URL> [remote] [--ai L]` | Runs every reviewer CLI of this PC's mode list (`~/.dotfiles-setup-mode`; shared with `gh-verify:review-all`) on one OPEN issue in parallel, in a throwaway tree, and posts one comment each. A failed lane is a skip. Never edits the issue. |
 | `issue-reply` | `/gh-issue:issue-reply <N\|#N\|issue-URL> [remote] [--no-edit]` | Judges every `issue-review-all` finding and human comment (ACCEPT / ACCEPT-PARTIAL / DECLINE / QUESTION), fixes the issue **body** for the accepted ones after backing the original up, replies once per item, and sets `review-passed` or `review-blocked`. Never edits code. |
 
 `issue-create` and `discussion-create` are a pair split by *decidedness*: a converged
