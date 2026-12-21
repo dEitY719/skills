@@ -21,7 +21,7 @@ issue comment each. Nothing else is written.
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--ai L` | `claude,codex,opencode,agy,hermes` | Reviewer CLIs to run: one name (`--ai codex`) or a comma list (`--ai codex,claude`, or `--ai=codex`). Unknown or repeated names → exit 2. The issue text is untrusted input, and only codex and claude run sandboxed (read-only, no Bash/Edit). For an issue written by someone you do not trust, use `--ai codex,claude`. |
+| `--ai L` | by `~/.dotfiles-setup-mode` (skills#34): `external` claude,opencode,hermes; `internal` claude,claude-onprem,opencode,opencode-onprem,hermes,omp; `public` / missing / unreadable / unknown claude,codex,opencode,agy,hermes | Overrides the mode list. Reviewer CLIs to run: one name (`--ai codex`) or a comma list (`--ai codex,claude`, or `--ai=codex`). A name no mode lists, or a repeated one → exit 2. The issue text is untrusted input, and only codex and claude run sandboxed (read-only, no Bash/Edit). For an issue written by someone you do not trust, use `--ai codex,claude`. |
 | `--force` | — | Refused (exit 2). The engine skips a lane this `gh` login already reviewed for the same material and has no bypass. To re-review, add a comment to the issue (the hash covers title, body and human comments) or delete the old review comment. |
 
 ## Env Vars
@@ -31,7 +31,7 @@ issue comment each. Nothing else is written.
 | `GH_ISSUE_REVIEW_TIMEOUT_SEC` | `540` | Per-lane cap in seconds. |
 | `DOTFILES_ROOT` | `$HOME/dotfiles` | Where `shell-common` is looked up first; the vendored copy is used when it lacks the issue engine. |
 | `LEAK_PATTERNS_ERE` | (dotfiles pre-push rules) | Internal PC + github.com only: a comment matching it, or an empty value, is held → `skip(leak-guard)`. |
-| `DOTFILES_SETUP_MODE` | `~/.dotfiles-setup-mode` | `internal` / `external` / `public`; an unreadable reader counts as internal. |
+| `DOTFILES_SETUP_MODE` | `~/.dotfiles-setup-mode` | `internal` / `external` / `public`; picks the default `--ai` list (`lib/review-lanes.sh`). For the leak guard an unreadable reader counts as internal; for the lane list it means the fallback five. |
 
 ## Exit codes
 
@@ -43,7 +43,7 @@ issue comment each. Nothing else is written.
 
 ## Examples
 
-- `/gh-issue:issue-review-all 70` — all five lanes on `origin`'s issue #70.
+- `/gh-issue:issue-review-all 70` — this PC mode's lanes on `origin`'s issue #70.
 - `/gh-issue:issue-review-all 70 --ai codex` — one lane.
 - `/gh-issue:issue-review-all #12 upstream --ai codex,agy` — two lanes on `upstream`.
 - `/gh-issue:issue-review-all https://ghes.example.com/team/svc/issues/3` — a GHES issue.
