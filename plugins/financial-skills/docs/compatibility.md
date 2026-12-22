@@ -46,6 +46,7 @@
 
 - 설치: 미국 11개와 함께 28개 스킬 × 네 agent, 그리고 세 skills 디렉터리의 `krcommon` 이 SHA 원본과 같다. 재실행은 112건 모두 "이미 설치됨".
 - 데모: `~/.agents/skills/krcommon/demo.py --replays 500` 이 설치 위치에서 exit 0 (격리 HOME, 환경 변수는 PATH 와 HOME 만). 실제 시세·키·주문 경로는 실행하지 않았다.
+  네트워크를 끊은 namespace(`unshare -rn`)에서 같은 SHA 의 checkout 으로도 exit 0 (수동 1회; `npm test` 의 E2E 는 네트워크를 막지 않는다).
 - 제거: 스킬을 하나씩 제거하면 `krcommon` 은 16개째까지 남고 17개째와 함께 지워진다. 데모가 만든 `__pycache__` 는 수정으로 보지 않는다.
 
 ## 하네스 실제 실행: 미검증
