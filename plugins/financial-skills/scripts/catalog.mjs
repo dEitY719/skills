@@ -148,7 +148,7 @@ function install(one) {
     try {
       withPinned(e, (src) => {
         const sharedSrc = (t) => sharedSource(src, basename(t));
-        const clash = sharedTargets.filter((t) => exists(t) && !(existsSync(t) && sameTree(sharedSrc(t), t)));
+        const clash = sharedTargets.filter((t) => exists(t) && (!existsSync(t) || !sameTree(sharedSrc(t), t)));
         if (clash.length) throw new Error(`내용이 다른 공유 디렉터리가 이미 있습니다 — 덮어쓰지 않고 이 스킬을 설치하지 않습니다: ${clash.join(', ')}. 이 카탈로그의 이전 버전이면 이 번들의 스킬을 모두 제거(make uninstall <ID> FORCE=1)하고, 아니면 확인/백업 후 직접 옮긴 뒤 재실행하세요`);
         const todo = [];
         const conflicts = [];
@@ -170,10 +170,11 @@ function install(one) {
           if (broken.length) throw new Error(`설치 결과가 고정 SHA 내용과 다릅니다: ${broken.join(', ')}`);
         }
         // after the skill: a failed skill install never leaves a shared directory nobody uses
-        const missing = sharedTargets.filter((t) => !exists(t));
-        for (const t of missing) if (!exists(t)) copyTree(sharedSrc(t), t); // re-checked: two agents may link to one directory
-        const differs = missing.filter((t) => !sameTree(sharedSrc(t), t));
-        if (differs.length) throw new Error(`공유 디렉터리 설치 결과가 고정 SHA 내용과 다릅니다: ${differs.join(', ')}`);
+        for (const t of sharedTargets) {
+          if (exists(t)) continue; // compared above, or just copied: two agents may link to one directory
+          copyTree(sharedSrc(t), t);
+          if (!sameTree(sharedSrc(t), t)) throw new Error(`공유 디렉터리 설치 결과가 고정 SHA 내용과 다릅니다: ${t}`);
+        }
         results.push([e.id, true, todo.length ? `설치: ${todo.join(' ')}` : '이미 설치됨']);
       });
     } catch (err) {
@@ -216,7 +217,7 @@ function uninstall() {
   // With the skill already gone everywhere (removed by hand), a leftover shared directory stays removable.
   const sharedGone = (skillTargets.length ? skillTargets : targets).flatMap((t) => (e.shared ?? [])
     .filter((n) => !skills.some((s) => s.id !== e.id && s.shared?.includes(n) && exists(join(dirname(t), s.skill))))
-    .map((n) => join(dirname(t), n))).filter(exists);
+    .map((n) => sharedSource(t, n))).filter(exists);
   const present = [...skillTargets, ...sharedGone];
   console.log(`${dry ? '[DRY_RUN] ' : ''}== ${e.id}: ${e.skill}  (에이전트: ${agents.join(' ')})`);
   if (!present.length) return console.log(`설치되지 않음: ${targets.join(', ')}`);

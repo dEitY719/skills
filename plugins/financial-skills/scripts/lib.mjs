@@ -75,9 +75,9 @@ export function validateManifest(data) {
         // One installed copy per name: every entry using it must mean the same directory.
         const from = JSON.stringify([e.fork, e.sha, dirname(normalize(e.path))]);
         for (const n of e.shared) {
-          const [first, firstAt] = sharedFrom.get(n) ?? [from, at];
-          if (first !== from) bad(`shared "${n}" 의 fork·sha·위치가 ${firstAt} 와 다릅니다`);
-          else sharedFrom.set(n, [first, firstAt]);
+          const first = sharedFrom.get(n);
+          if (!first) sharedFrom.set(n, [from, at]);
+          else if (first[0] !== from) bad(`shared "${n}" 의 fork·sha·위치가 ${first[1]} 와 다릅니다`);
         }
       }
     }
