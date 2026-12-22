@@ -38,8 +38,8 @@ fork 에 자체 변경을 넣지 않는다 (원본 수정 배포는 범위 밖).
 
 1. fork 에 새 SHA 가 있는지 확인: `git ls-remote https://github.com/dEitY719/<fork> <branch>`
 2. `skills.json` 항목 수정: `sha`, (필요 시) `path`, `license`, `compat`
-3. `review` 를 `{"status": "approved", "reviewed_at": "YYYY-MM-DD", "notes": "<검토 요약>"}` 로 변경
-   (pending 항목 승인도 같은 방식)
+3. `review` 를 `{"status": "approved", "sha": "<검토한 sha>", "reviewed_at": "YYYY-MM-DD", "notes": "<검토 요약>"}` 로 변경
+   (pending 항목 승인도 같은 방식). `review.sha` 가 `sha` 와 다르면 검증이 실패한다 — `sha` 만 바꿔서는 승인이 이어지지 않는다
 4. `make check` 통과 확인 → PR 로 리뷰 후 머지
 5. 사용자: 머지분을 받기 **전에** `make uninstall <ID>` → 받은 뒤 `make install` (내용이 다른 스킬은 덮어쓰지 않으므로 제거가 필요).
    이미 받았다면 `make uninstall <ID> FORCE=1` (직접 수정한 내용도 삭제)

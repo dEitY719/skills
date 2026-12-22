@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // make add: preview (default, read-only) or APPLY=1 (fork + pending manifest entry) for a GitHub skill repo.
 // Never installs or runs the skill; the clone runs with hooks disabled and nothing in it is executed.
-import { existsSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import {
@@ -42,8 +42,8 @@ function discover(root) {
   const walk = (dir) => {
     for (const d of readdirSync(dir, { withFileTypes: true })) {
       if (d.isDirectory() && !['.git', 'node_modules'].includes(d.name)) walk(join(dir, d.name));
-      // existsSync: one dangling SKILL.md symlink must not abort the whole scan.
-      else if (d.name === 'SKILL.md') found.push({ name: existsSync(join(dir, d.name)) ? skillName(join(dir, d.name)) : null, path: relative(root, dir) || '.' });
+      // A symlinked SKILL.md is listed but never read: it can dangle or point outside the checkout.
+      else if (d.name === 'SKILL.md') found.push({ name: d.isFile() ? skillName(join(dir, d.name)) : null, path: relative(root, dir) || '.' });
     }
   };
   walk(root);
@@ -207,4 +207,4 @@ try {
   stop(`매니페스트 기록 실패 (기존 매니페스트는 그대로입니다): ${e.message}`, rerunHint());
 }
 say(`\n등록 완료: ${id} (${pick.name} @ ${sha.slice(0, 12)}) review=pending, 호환성 unverified`);
-say('다음: docs/review.md 절차로 검토 후 review.status=approved 로 바꾸면 make install 에 포함됩니다.');
+say('다음: docs/review.md 절차로 검토 후 review.status=approved, review.sha=<검토한 sha> 로 바꾸면 make install 에 포함됩니다.');

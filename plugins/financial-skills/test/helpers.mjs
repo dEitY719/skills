@@ -47,7 +47,7 @@ export function makeRepo(files) {
 export const skillMd = (name) => `---\nname: ${name}\ndescription: test skill ${name}\n---\n\n# ${name}\n`;
 
 export function entry(over = {}) {
-  return {
+  const e = {
     id: 'one', skill: 'one-skill', upstream: 'https://github.com/up/one', fork: 'file:///nonexistent',
     branch: 'main', sha: 'a'.repeat(40), path: 'skills/one', license: 'MIT',
     review: { status: 'approved', reviewed_at: '2026-12-04', notes: '' },
@@ -55,6 +55,8 @@ export function entry(over = {}) {
     comparison: { status: 'pending' },
     ...over,
   };
+  if (e.review.status === 'approved') e.review = { sha: e.sha, ...e.review };
+  return e;
 }
 
 // A fork fixture holding one skill; returns a ready manifest entry.
