@@ -177,6 +177,10 @@ test('verifySkill rejects symlinks that are broken or leave the skill directory;
     symlinkSync(to, join(t.dir, name));
     assert.throws(() => verifySkill(t.root, t.e), want, name);
   }
+  const mdLink = linkedSkill(); // SKILL.md itself: rejected before its target is read
+  mkdirSync(join(mdLink.root, 'skills', 'y'));
+  symlinkSync('/etc/hostname', join(mdLink.root, 'skills', 'y', 'SKILL.md'));
+  assert.throws(() => verifySkill(mdLink.root, { ...mdLink.e, path: 'skills/y' }), /밖을 가리키는 symlink/);
   const outside = linkedSkill();
   const elsewhere = tmp();
   writeFileSync(join(elsewhere, 'SKILL.md'), skillMd('s'));

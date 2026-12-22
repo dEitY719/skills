@@ -5,7 +5,7 @@ AGENTS ?= claude-code codex opencode hermes-agent
 # q = one KEY='value' shell word from the raw (unexpanded) variable text: no make or shell
 # expansion of $, backticks or quotes inside user-supplied values.
 q = $(1)='$(subst ','\'',$(value $(1)))'
-# APPLY (and DRY_RUN for add) count only when typed on the make command line, never from the environment.
+# APPLY (and DRY_RUN, ID for add) count only when typed on the make command line, never from the environment.
 cmdline = $(if $(filter command line,$(origin $(1))),$(call q,$(1)),$(1)=)
 
 # TARGET_DIR/SCOPE are passed (command line or environment) only so that an old project install is rejected.
@@ -49,7 +49,7 @@ financial-skills — 금융·주식 스킬 fork 카탈로그 (skills.json) 와 �
   DRY_RUN=1   대상 경로(이미 있으면 [이미 있음] 표시), fork/SHA/skill, 에이전트, 실행할 명령 표시 (uninstall: 내용 비교 없이 제거 후보 표시)
   FORCE=1     uninstall: 고정 SHA 와 내용이 다른(수정된) 설치본도 삭제
   REPO, APPLY=1, ID  make add 용 (ID: id 충돌 시 다른 id 지정)
-              APPLY=1, FORCE=1 (add 의 DRY_RUN 도) 은 make 명령줄에 줄 때만 유효 (환경 변수는 무시)
+              APPLY=1, FORCE=1 (add 의 DRY_RUN, ID 도) 은 make 명령줄에 줄 때만 유효 (환경 변수는 무시)
 
 예: 미리보기 -> 선택 -> 적용 -> 검토 -> 설치
   make add REPO=https://github.com/OWNER/xxx-trader.git
@@ -89,7 +89,7 @@ check-offline:
 	@$(NODE) scripts/catalog.mjs check --offline
 
 add:
-	@$(NODE) scripts/add.mjs $(call q,REPO) $(call q,SKILL) $(call cmdline,APPLY) $(call cmdline,DRY_RUN) $(call q,ID)
+	@$(NODE) scripts/add.mjs $(call q,REPO) $(call q,SKILL) $(call cmdline,APPLY) $(call cmdline,DRY_RUN) $(call cmdline,ID)
 
 test:
 	@npm test

@@ -53,7 +53,7 @@ test('APPLY=1 forks, registers a pending entry; install skips it until approved'
 
   // Approve (and point the fork at the local fixture) -> the same install command picks it up.
   const m = JSON.parse(s.readManifest());
-  Object.assign(m.skills[0], { fork: u.url, review: { status: 'approved', reviewed_at: '2026-12-04', notes: 'ok' } });
+  Object.assign(m.skills[0], { fork: u.url, review: { status: 'approved', sha: u.sha, reviewed_at: '2026-12-04', notes: 'ok' } });
   writeFileSync(s.manifest, JSON.stringify(m));
   const ok = s.run('catalog.mjs', 'install');
   assert.equal(ok.code, 0, ok.out);
@@ -86,11 +86,11 @@ test('ambiguous skill name (same name in two paths) fails', () => {
   assert.match(r.out, /모호/);
 });
 
-test('a dangling SKILL.md symlink does not abort the scan of the other skills', () => {
-  const { s } = setup({ 'a/SKILL.md': skillMd('alpha'), 'b/SKILL.md': { link: 'gone.md' }, LICENSE: 'MIT' });
+test('a SKILL.md symlink is never read and does not abort the scan of the other skills', () => {
+  const { s } = setup({ 'a/SKILL.md': skillMd('alpha'), 'b/SKILL.md': { link: 'gone.md' }, 'c/SKILL.md': { link: '../a/SKILL.md' }, LICENSE: 'MIT' });
   const r = s.run('add.mjs', REPO);
   assert.equal(r.code, 0, r.out);
-  assert.ok(r.out.includes('1. alpha  — a/SKILL.md'), r.out);
+  for (const line of ['1. alpha  — a/SKILL.md', '2. (name 없음)  — b/SKILL.md', '3. (name 없음)  — c/SKILL.md']) assert.ok(r.out.includes(line), r.out);
 });
 
 test('unauthenticated and unreachable gh stop with an explanation', () => {
@@ -282,7 +282,7 @@ test('DRY_RUN=1 with APPLY=1 is refused before any gh call', () => {
 
 test('make add honours APPLY/DRY_RUN only from the command line and passes values unexpanded', { skip: spawnSync('make', ['--version']).error && 'make not installed' }, () => {
   const mk = (env, ...args) => spawnSync('make', ['-s', '-n', '-C', ROOT, 'add', ...args], { env: { ...process.env, ...env }, encoding: 'utf8' }).stdout;
-  assert.match(mk({ APPLY: '1', DRY_RUN: '1' }, 'REPO=x'), /APPLY= DRY_RUN= /);
+  assert.match(mk({ APPLY: '1', DRY_RUN: '1', ID: 'env' }, 'REPO=x'), /APPLY= DRY_RUN= ID=$/m);
   assert.match(mk({}, 'REPO=x', 'APPLY=1'), /APPLY='1'/);
   assert.ok(mk({}, "REPO=a$(shell echo PWN)`id`'q").includes("REPO='a$(shell echo PWN)`id`'\\''q'"));
 });

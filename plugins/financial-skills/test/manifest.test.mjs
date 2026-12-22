@@ -63,6 +63,12 @@ test('approved entry needs reviewed_at; path must stay inside the repo', () => {
   assert.match(errs, /상대 경로/);
 });
 
+test('approval is bound to the reviewed commit: changing sha alone is rejected', () => {
+  const e = entry();
+  assert.match(validateManifest({ skills: [{ ...e, sha: 'b'.repeat(40) }] }).join(), /review.sha/);
+  assert.match(validateManifest({ skills: [{ ...e, review: { ...e.review, sha: undefined } }] }).join(), /review.sha/);
+});
+
 test('invalid manifest stops list/install/check before anything runs', () => {
   const s = sandbox([entry(), entry()]);
   for (const cmd of [['list'], ['install'], ['check', '--offline']]) {

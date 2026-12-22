@@ -81,7 +81,7 @@ make uninstall trader-news                                   # 한 항목 제거
 ```bash
 make add REPO=https://github.com/OWNER/xxx-trader.git                         # 1. 읽기 전용 미리보기
 make add REPO=https://github.com/OWNER/xxx-trader.git SKILL=xxx-trader APPLY=1 # 2-3. 선택 + 적용
-# 4. docs/review.md 로 검토 후 skills.json 의 review.status 를 approved 로 바꿔 커밋
+# 4. docs/review.md 로 검토 후 skills.json 의 review.status 를 approved 로, review.sha 를 검토한 sha 로 바꿔 커밋
 make install-one SKILL=xxx-trader                                              # 5. 설치
 ```
 

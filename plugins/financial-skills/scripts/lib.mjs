@@ -63,6 +63,7 @@ export function validateManifest(data) {
     if (typeof e.path === 'string' && (isAbsolute(e.path) || normalize(e.path).startsWith('..'))) bad(`path 는 저장소 내부 상대 경로여야 합니다: ${e.path}`);
     if (!['approved', 'pending'].includes(e.review?.status)) bad('review.status 는 approved|pending 이어야 합니다');
     if (e.review?.status === 'approved' && !e.review.reviewed_at) bad('approved 항목은 review.reviewed_at 이 필요합니다');
+    if (e.review?.status === 'approved' && e.review.sha !== e.sha) bad('approved 항목은 review.sha(검토한 commit) 가 sha 와 같아야 합니다');
     for (const a of AGENTS) if (!COMPAT.includes(e.compat?.[a]?.status)) bad(`compat.${a}.status 는 ${COMPAT.join('|')} 이어야 합니다`);
     if (typeof e.comparison?.status !== 'string') bad('comparison.status 가 필요합니다');
     for (const [key, seen] of [['id', seenId], ['skill', seenSkill]]) {
@@ -142,10 +143,10 @@ export function verifySkill(checkout, entry) {
   const dir = join(checkout, entry.path);
   const md = join(dir, 'SKILL.md');
   if (!existsSync(md)) throw new Error(`SKILL.md 없음: ${entry.path}/SKILL.md`);
+  checkLinks(checkout, dir); // before any file content is read
   const name = skillName(md);
   if (name !== entry.skill) throw new Error(`SKILL.md name 불일치: 기대 "${entry.skill}", 실제 "${name}"`);
   if (!findLicense(checkout, dir)) throw new Error('LICENSE 파일 없음');
-  checkLinks(checkout, dir);
   return dir;
 }
 
