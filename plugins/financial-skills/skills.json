@@ -1,0 +1,400 @@
+{
+  "skills": [
+    {
+      "id": "trader-alerts",
+      "skill": "trader-alerts",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-alerts",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: query1/query2.finance.yahoo.com, stooq.com GET 만(키 없음). 쓰기: 작업 디렉터리의 trader/ 아래. 네트워크·규칙·명령 코드 직접 읽음. 주문 기능 없음. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-analyst",
+      "skill": "trader-analyst",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-analyst",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: www.sec.gov, data.sec.gov GET 만. SEC_USER_AGENT 또는 trader/config.json 의 sec_user_agent(이름·이메일)를 SEC 요청 헤더로만 보낸다. 네트워크·저장 코드 직접 읽음, 재무 계산 로직은 정적 스캔만. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-broker",
+      "skill": "trader-broker",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-broker",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 주문·계정: ticket.py 전체를 읽음. 네트워크·키 접근 없음, 티켓과 승인 기록만 만들고 실제 주문은 사용자가 따로 설치하는 외부 MCP(Alpaca/IBKR)가 한다. 그 MCP 서버는 이 검토 범위 밖이고 예시 설정의 uvx alpaca-mcp-server 는 버전 미고정. 승인 문구는 에이전트가 넘기고 PAPER 표시는 trader/config.json 값이라 실제 계정을 증명하지 못한다 — 주문 도구는 반드시 하네스에서 매번 승인으로 둘 것. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음. 주문 승인 카드와 MCP 설정 안내는 Claude Desktop/Code 기준이라 다른 하네스에서는 같은 승인 게이트가 보장되지 않는다."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음. 주문 승인 카드와 MCP 설정 안내는 Claude Desktop/Code 기준이라 다른 하네스에서는 같은 승인 게이트가 보장되지 않는다."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음. 주문 승인 카드와 MCP 설정 안내는 Claude Desktop/Code 기준이라 다른 하네스에서는 같은 승인 게이트가 보장되지 않는다."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-budget",
+      "skill": "trader-budget",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-budget",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 주문 크기: 매매 계획 크기 계산과 주문 파일 쓰기를 직접 읽음. 네트워크 없음, trader/orders.json 제안만 쓴다. weights 모드의 배분 계산은 정적 스캔만. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-entry",
+      "skill": "trader-entry",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-entry",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: query1/query2.finance.yahoo.com GET 만. 네트워크·감시 루프·저장 코드 직접 읽음, 봉 계산 로직은 정적 스캔만. watch 는 마감까지 도는 장시간 실행이다. 주문 기능 없음. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-exit",
+      "skill": "trader-exit",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-exit",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: query1/query2.finance.yahoo.com GET 만(atr 손절일 때). 네트워크·저장 코드 직접 읽음, 손절/목표 계산은 일부만 읽음. 주문 기능 없음. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-news",
+      "skill": "trader-news",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-news",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: feeds/query1/query2.finance.yahoo.com, www.sec.gov GET 만. SEC_USER_AGENT(이름·이메일)는 SEC 요청에만 보낸다. 네트워크·저장 코드 직접 읽음. 외부 기사 제목이 에이전트 컨텍스트로 들어온다(신뢰할 수 없는 입력). 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-pelosi",
+      "skill": "trader-pelosi",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-pelosi",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: disclosures-clerk.house.gov GET 만. PDF 를 trader/state/ptr-pdfs/ 에 저장하고 pdftotext 가 있으면 인자 목록으로 실행한다(셸 없음). 네트워크·저장·프로세스 코드 직접 읽음, PTR 파서는 정적 스캔만. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-risk",
+      "skill": "trader-risk",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-risk",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 주문 검사: check.py 의 검사·판정·저장 코드를 직접 읽음. 네트워크 없음. 판정 파일(trader/state/risk.json)은 서명 없는 JSON 이고 --now/--today 로 시각을 바꿀 수 있어 에이전트 실수를 막는 용도이지 보안 경계가 아니다. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-scanner",
+      "skill": "trader-scanner",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-scanner",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: query1/query2.finance.yahoo.com, www.nasdaqtrader.com GET 만. 전체 스캔은 요청 수백 회. 네트워크·저장 코드 직접 읽음, 패턴 판정 로직은 정적 스캔만. 주문 기능 없음. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    },
+    {
+      "id": "trader-timemachine",
+      "skill": "trader-timemachine",
+      "upstream": "https://github.com/Jakeschincariol/day-trader-skill",
+      "fork": "https://github.com/dEitY719/day-trader-skill",
+      "branch": "main",
+      "sha": "3d0f4ef6986f4984b7c6bd46f7ff4f87744c3abd",
+      "path": "trader-timemachine",
+      "license": "MIT",
+      "review": {
+        "status": "approved",
+        "reviewed_at": "2026-12-22",
+        "notes": "커밋 3d0f4ef 검토: LICENSE(MIT), SKILL.md 전문, 모든 Python 의 import/네트워크/파일 쓰기/프로세스 호출 정적 스캔 — 표준 라이브러리만 사용, 동적 실행 없음. 네트워크: query1/query2.finance.yahoo.com GET 만. 네트워크·저장 코드 직접 읽음, 시뮬레이션 계산은 정적 스캔만. 주문 기능 없음. 업스트림 코드와 테스트는 실행하지 않음. 계산 정확성과 하네스 실제 실행은 미검증."
+      },
+      "compat": {
+        "claude-code": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령이 ${CLAUDE_SKILL_DIR} 를 쓴다. 훅 없음."
+        },
+        "codex": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "opencode": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        },
+        "hermes-agent": {
+          "status": "unverified",
+          "note": "Python 3 필요. SKILL.md 명령의 ${CLAUDE_SKILL_DIR} 는 Claude 전용 변수라 설치 폴더 경로로 바꿔 실행해야 한다. 훅 없음."
+        }
+      },
+      "comparison": {
+        "status": "pending"
+      }
+    }
+  ]
+}

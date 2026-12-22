@@ -55,6 +55,6 @@ Replace `<repo>` with the mirror from the table below. These commands are copied
 | `video` | [video-skills](https://github.com/dEitY719/video-skills) | Needs the official hyperframes plugin first (see its README). |
 | `visuals` | [visuals-skills](https://github.com/dEitY719/visuals-skills) | npx skills takes the URL form: `npx skills add https://github.com/dEitY719/visuals-skills`. |
 
-`design-skills` is not a plugin: it installs pinned third-party skills with `make install` (see its README).
+`design-skills` and `financial-skills` are not plugins: they install pinned third-party skills with `make install` (see their READMEs).
 
 `tests/marketplace-list.sh` fails when this list drifts from `plugins/`.
