@@ -3,10 +3,10 @@
 // Install and uninstall always target the user (global) scope: skills CLI -g, run from HOME.
 import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import {
-  AGENTS, agentSkillsDir, checkoutAt, command, loadManifest, manifestPath, parseArgs,
-  removeDir, run, sameTree, tempDir, validateManifest, verifySkill,
+  AGENTS, agentSkillsDir, checkoutAt, command, copyTree, loadManifest, manifestPath, parseArgs,
+  removeDir, run, sameTree, sharedSource, tempDir, validateManifest, verifySkill,
 } from './lib.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -43,7 +43,10 @@ function list() {
 function status() {
   const agents = selectAgents();
   const mark = (p) => (existsSync(p) ? 'O' : exists(p) ? '깨짐' : '-');
-  const rows = manifest().map((e) => [e.id, e.skill, ...agents.map((a) => mark(join(agentSkillsDir(a), e.skill)))]);
+  const skills = manifest();
+  const row = (id, name) => [id, name, ...agents.map((a) => mark(join(agentSkillsDir(a), name)))];
+  const shared = [...new Set(skills.flatMap((e) => e.shared ?? []))];
+  const rows = [...skills.map((e) => row(e.id, e.skill)), ...shared.map((n) => row('(shared)', n))];
   printTable([['ID', 'SKILL', ...agents], ...rows]);
   console.log('');
   for (const a of agents) console.log(`${a}: ${agentSkillsDir(a)}`);
@@ -135,6 +138,8 @@ function install(one) {
       const note = dry && exists(t) ? `  [이미 있음: 실제 설치 때 같은 내용이면 건너뛰고 다르면 실패 — 다르면 확인/백업 후 make uninstall ${e.id} AGENTS='${a}' FORCE=1]` : '';
       console.log(`   ${a} -> ${t}${note}`);
     }
+    const sharedTargets = (e.shared ?? []).flatMap((n) => [...new Set(agents.map((a) => join(agentSkillsDir(a), n)))]);
+    for (const t of sharedTargets) console.log(`   shared -> ${t}${dry && exists(t) ? '  [이미 있음: 내용이 다르면 실제 설치 실패]' : ''}`);
     if (dry) {
       console.log(`   $ git init -q <checkout> && git -C <checkout> -c core.hooksPath=/dev/null fetch -q --depth 1 ${e.fork} ${e.sha} && git -C <checkout> checkout -q --detach FETCH_HEAD`);
       console.log(`   $ (cd ${cwd} && DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 ${[...cli, ...cliArgs(`<checkout>/${e.path}`, agents)].join(' ')})`);
@@ -142,6 +147,9 @@ function install(one) {
     }
     try {
       withPinned(e, (src) => {
+        const sharedSrc = (t) => sharedSource(src, basename(t));
+        const clash = sharedTargets.filter((t) => exists(t) && !(existsSync(t) && sameTree(sharedSrc(t), t)));
+        if (clash.length) throw new Error(`내용이 다른 공유 디렉터리가 이미 있습니다 — 덮어쓰지 않고 이 스킬을 설치하지 않습니다: ${clash.join(', ')}. 이 카탈로그의 이전 버전이면 이 번들의 스킬을 모두 제거(make uninstall <ID> FORCE=1)하고, 아니면 확인/백업 후 직접 옮긴 뒤 재실행하세요`);
         const todo = [];
         const conflicts = [];
         for (const a of agents) {
@@ -161,6 +169,11 @@ function install(one) {
           const broken = todo.map(targetOf).filter((t) => !existsSync(t) || !sameTree(src, t));
           if (broken.length) throw new Error(`설치 결과가 고정 SHA 내용과 다릅니다: ${broken.join(', ')}`);
         }
+        // after the skill: a failed skill install never leaves a shared directory nobody uses
+        const missing = sharedTargets.filter((t) => !exists(t));
+        for (const t of missing) if (!exists(t)) copyTree(sharedSrc(t), t); // re-checked: two agents may link to one directory
+        const differs = missing.filter((t) => !sameTree(sharedSrc(t), t));
+        if (differs.length) throw new Error(`공유 디렉터리 설치 결과가 고정 SHA 내용과 다릅니다: ${differs.join(', ')}`);
         results.push([e.id, true, todo.length ? `설치: ${todo.join(' ')}` : '이미 설치됨']);
       });
     } catch (err) {
@@ -171,6 +184,11 @@ function install(one) {
   console.log('\n== 결과');
   for (const [id, ok, msg] of results) console.log(`${ok ? 'OK  ' : 'FAIL'}  ${id}: ${msg}`);
   for (const e of pending) console.log(`SKIP  ${e.id}: 검토 대기`);
+  for (const n of new Set(selected.flatMap((e) => e.shared ?? []))) {
+    const users = new Set(selected.filter((e) => e.shared?.includes(n)).map((e) => e.id));
+    const bad = results.filter(([id, ok]) => !ok && users.has(id)).length;
+    if (bad) console.log(`FAIL  번들 ${n}: ${bad}/${users.size}개 스킬 실패`);
+  }
   const failed = results.filter((r) => !r[1]).length;
   if (failed) fail(`${failed}/${results.length}개 항목 실패`);
 }
@@ -179,7 +197,8 @@ function install(one) {
 function uninstall() {
   const ids = (args.UNINSTALL_ID ?? '').split(/\s+/).filter(Boolean);
   if (ids.length !== 1) fail('사용법: make uninstall <ID> [AGENTS=...] [FORCE=1] [DRY_RUN=1]  (ID: make list 의 ID 열, 하나만)', 2);
-  const e = manifest().find((s) => s.id === ids[0]);
+  const skills = manifest();
+  const e = skills.find((s) => s.id === ids[0]);
   if (!e) fail(`매니페스트에 없는 id: ${ids[0]} (make list 참고)`, 2);
   // an explicitly empty AGENTS= must not widen a delete to every agent
   if (rest.includes('AGENTS=')) fail('AGENTS 가 비어 있습니다 (전체 제거는 AGENTS 를 빼고 실행)', 2);
@@ -192,7 +211,12 @@ function uninstall() {
   const dry = flag('DRY_RUN');
   const targetOf = (a) => join(agentSkillsDir(a), e.skill);
   const targets = [...new Set(agents.map(targetOf))];
-  const present = targets.filter(exists);
+  const skillTargets = targets.filter(exists);
+  // A shared directory goes with the last installed skill that uses it in the same skills directory.
+  const sharedGone = skillTargets.flatMap((t) => (e.shared ?? [])
+    .filter((n) => !skills.some((s) => s.id !== e.id && s.shared?.includes(n) && exists(join(dirname(t), s.skill))))
+    .map((n) => join(dirname(t), n))).filter(exists);
+  const present = [...skillTargets, ...sharedGone];
   console.log(`${dry ? '[DRY_RUN] ' : ''}== ${e.id}: ${e.skill}  (에이전트: ${agents.join(' ')})`);
   if (!present.length) return console.log(`설치되지 않음: ${targets.join(', ')}`);
 
@@ -201,7 +225,7 @@ function uninstall() {
       let modified;
       try {
         // a dangling symlink or edited copy counts as modified
-        modified = withPinned(e, (src) => present.filter((t) => !existsSync(t) || !sameTree(src, t)));
+        modified = withPinned(e, (src) => present.filter((t) => !existsSync(t) || !sameTree(sharedGone.includes(t) ? sharedSource(src, basename(t)) : src, t)));
       } catch (err) {
         throw new Error(`${err.message} — 고정 SHA 기준으로 수정 여부를 확인하지 못했습니다 (직접 수정하지 않은 것이 확실하면 FORCE=1)`);
       }
@@ -211,11 +235,12 @@ function uninstall() {
     const kept = [...new Set(AGENTS.filter((a) => !agents.includes(a)).map(targetOf))].filter(exists);
     // Resolve links in the skills directory and in the skill entry itself.
     // For dangling entries, only the directory containing the link can be resolved.
-    const location = (path) => existsSync(path) ? realpathSync(path) : join(realpathSync(dirname(path)), e.skill);
-    const keptLocations = new Set(kept.map(location));
+    const location = (path) => existsSync(path) ? realpathSync(path) : join(realpathSync(dirname(path)), basename(path));
+    const keptShared = (e.shared ?? []).flatMap((n) => AGENTS.map((a) => join(agentSkillsDir(a), n))).filter((t) => exists(t) && !sharedGone.includes(t));
+    const keptLocations = new Set([...kept, ...keptShared].map(location));
     const sharedTargets = present.filter((path) => keptLocations.has(location(path)));
     if (sharedTargets.length) {
-      throw new Error(`선택하지 않은 에이전트와 설치 경로를 공유합니다: ${sharedTargets.join(', ')} (공유하는 에이전트를 모두 지정하세요)`);
+      throw new Error(`남겨 둘 설치본과 같은 경로를 가리킵니다: ${sharedTargets.join(', ')} (공유하는 에이전트를 모두 지정하세요)`);
     }
     for (const t of present) console.log(`   ${dry ? '제거 후보' : '삭제 대상'}: ${t}`);
     if (dry) return console.log('\n[DRY_RUN] 내용 비교 생략, 변경 없음.');
