@@ -1,6 +1,6 @@
 // Test fixtures: local bare git repos, isolated HOME, fake gh / skills CLI.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { AGENTS, ROOT } from '../scripts/lib.mjs';
@@ -34,7 +34,8 @@ export function makeRepo(files) {
   git(work, 'init', '-q', '-b', 'main');
   for (const [p, c] of Object.entries(files)) {
     mkdirSync(dirname(join(work, p)), { recursive: true });
-    writeFileSync(join(work, p), c);
+    if (typeof c === 'object') symlinkSync(c.link, join(work, p));
+    else writeFileSync(join(work, p), c);
   }
   git(work, 'add', '-A');
   git(work, 'commit', '-qm', 'init');
