@@ -150,7 +150,7 @@ const id = args.ID ?? pick.name;
 for (const [key, v] of [['skill name', pick.name], ['id', id]]) {
   if (!NAME_RE.test(v)) stop(`${key} 형식 오류: "${v}" (소문자/숫자로 시작, 소문자 숫자 . _ - 만 허용)${key === 'id' ? ' — ID=<새 id> 로 지정하세요' : ''}`);
 }
-const clash = manifest.skills.find((e) => e.id === id || e.skill === pick.name);
+const clash = manifest.skills.find((e) => e.id === id || e.skill === pick.name || e.shared?.includes(pick.name));
 if (clash) stop(`이름 충돌: 기존 항목 ${clash.id}(${clash.skill}) 와 id 또는 skill name 이 겹칩니다. 자동 변경하지 않습니다.`, 'id 만 겹치면 ID=<새 id> 로 재실행하세요. skill name 충돌은 설치 경로가 겹치므로 등록할 수 없습니다.');
 
 // Fork: reuse only a real fork of this upstream; otherwise create one.

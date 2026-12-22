@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { sameTree, verifySkill } from '../scripts/lib.mjs';
-import { ROOT, entry, sandbox, skillMd, skillRepo, tmp } from './helpers.mjs';
+import { ROOT, entry, makeRepo, sandbox, skillMd, skillRepo, tmp } from './helpers.mjs';
 
 const dirsFor = (base, skill) => ['.claude', '.agents', '.hermes'].map((d) => join(base, d, 'skills', skill));
 
@@ -371,4 +371,131 @@ test('uninstall without FORCE fails (keeps files) when the pinned SHA cannot be 
   assert.ok(existsSync(p));
   assert.equal(un(s, 'UNINSTALL_ID=gone', 'FORCE=1').code, 0);
   assert.ok(!existsSync(p));
+});
+
+// --- bundle: skills that import a shared sibling directory (shared: ["krcommon"]) ---
+
+const SHARED_FILES = { 'krcommon/__init__.py': '', 'krcommon/kis.py': 'x = 1\n', 'krcommon/sub/a.py': 'y = 2\n' };
+// kr-a, kr-b (, kr-c ...) in one fork at one SHA, all needing krcommon.
+function bundle(names = ['kr-a', 'kr-b'], over = {}, extra = {}) {
+  const r = makeRepo({ LICENSE: 'MIT', ...SHARED_FILES, ...extra, ...Object.fromEntries(names.map((n) => [`${n}/SKILL.md`, skillMd(n)])) });
+  return names.map((n) => entry({ id: n, skill: n, fork: r.url, sha: r.sha, path: n, shared: ['krcommon'], ...over }));
+}
+const krcommon = (s) => dirsFor(s.home, 'krcommon');
+
+test('bundle: install, rerun, partial and full uninstall keep krcommon exactly as long as a skill needs it', () => {
+  const s = sandbox([...bundle(), skillRepo('other', 'other-skill')]);
+  const first = s.run('catalog.mjs', 'install');
+  assert.equal(first.code, 0, first.out);
+  for (const d of krcommon(s)) assert.equal(readFileSync(join(d, 'sub', 'a.py'), 'utf8'), 'y = 2\n');
+  assert.deepEqual(readdirSync(join(s.home, '.claude', 'skills')).sort(), ['kr-a', 'kr-b', 'krcommon', 'other-skill']); // no temp dir left
+
+  mkdirSync(join(krcommon(s)[0], '__pycache__')); // left behind by running a skill
+  writeFileSync(join(krcommon(s)[0], '__pycache__', 'kis.pyc'), 'x');
+  const calls = s.cliCalls().length;
+  const again = s.run('catalog.mjs', 'install');
+  assert.equal(again.code, 0, again.out);
+  assert.equal(s.cliCalls().length, calls);
+  assert.match(s.run('catalog.mjs', 'status').out, /krcommon +O +O +O +O\n/);
+
+  const a = un(s, 'UNINSTALL_ID=kr-a');
+  assert.equal(a.code, 0, a.out);
+  for (const d of krcommon(s)) assert.ok(existsSync(join(d, 'kis.py')), d);
+  const partial = un(s, 'UNINSTALL_ID=kr-b', 'AGENTS=claude-code');
+  assert.equal(partial.code, 0, partial.out);
+  assert.deepEqual(krcommon(s).map((d) => existsSync(d)), [false, true, true]);
+  const b = un(s, 'UNINSTALL_ID=kr-b');
+  assert.equal(b.code, 0, b.out);
+  for (const d of [...krcommon(s), ...dirsFor(s.home, 'kr-b')]) assert.ok(!existsSync(d), d);
+  assert.ok(existsSync(join(s.home, '.claude', 'skills', 'other-skill', 'SKILL.md')));
+});
+
+test('bundle: a different krcommon stops every skill of the bundle and is not overwritten; other entries still install', () => {
+  const s = sandbox([...bundle(), skillRepo('other', 'other-skill')]);
+  const mine = krcommon(s)[0];
+  mkdirSync(mine, { recursive: true });
+  writeFileSync(join(mine, 'kis.py'), 'mine');
+  const r = s.run('catalog.mjs', 'install');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /FAIL  kr-a: .*krcommon/);
+  assert.match(r.out, /FAIL  번들 krcommon: 2\/2개 스킬 실패/);
+  assert.match(r.out, /OK    other: 설치/);
+  assert.deepEqual(readdirSync(mine), ['kis.py']);
+  assert.equal(readFileSync(join(mine, 'kis.py'), 'utf8'), 'mine');
+  for (const n of ['kr-a', 'kr-b']) for (const d of dirsFor(s.home, n)) assert.ok(!existsSync(d), d);
+});
+
+test('bundle: one failing skill marks the bundle FAIL; a rerun after the fix completes it', () => {
+  const s = sandbox(bundle());
+  const mine = join(s.home, '.claude', 'skills', 'kr-b');
+  mkdirSync(mine, { recursive: true });
+  writeFileSync(join(mine, 'SKILL.md'), 'mine');
+  const r = s.run('catalog.mjs', 'install');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /OK    kr-a: 설치/);
+  assert.match(r.out, /FAIL  번들 krcommon: 1\/2개 스킬 실패/);
+  rmSync(mine, { recursive: true });
+  const again = s.run('catalog.mjs', 'install');
+  assert.equal(again.code, 0, again.out);
+  assert.doesNotMatch(again.out, /번들 krcommon:/);
+});
+
+test('bundle: install restores a missing krcommon next to an already installed skill', () => {
+  const s = sandbox(bundle(['kr-a']));
+  assert.equal(s.run('catalog.mjs', 'install').code, 0);
+  rmSync(krcommon(s)[1], { recursive: true });
+  const r = s.run('catalog.mjs', 'install');
+  assert.equal(r.code, 0, r.out);
+  assert.ok(existsSync(join(krcommon(s)[1], 'kis.py')));
+});
+
+test('bundle: uninstalling the last skill refuses an edited krcommon unless FORCE=1; DRY_RUN lists it', () => {
+  const s = sandbox(bundle(['kr-a']));
+  assert.equal(s.run('catalog.mjs', 'install').code, 0);
+  const mine = join(krcommon(s)[0], 'kis.py');
+  writeFileSync(mine, 'mine');
+  const r = un(s, 'UNINSTALL_ID=kr-a');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /krcommon/);
+  assert.equal(readFileSync(mine, 'utf8'), 'mine');
+  assert.ok(existsSync(join(s.home, '.claude', 'skills', 'kr-a')));
+  const dry = un(s, 'UNINSTALL_ID=kr-a', 'DRY_RUN=1');
+  assert.ok(dry.out.includes(krcommon(s)[0]), dry.out);
+  assert.equal(un(s, 'UNINSTALL_ID=kr-a', 'FORCE=1').code, 0);
+  for (const d of krcommon(s)) assert.ok(!existsSync(d), d);
+});
+
+test('bundle: krcommon still reached through a symlink from another skills directory is not removed', () => {
+  const s = sandbox(bundle());
+  assert.equal(s.run('catalog.mjs', 'install').code, 0);
+  assert.equal(un(s, 'UNINSTALL_ID=kr-b', 'AGENTS=codex').code, 0); // kr-b stays in .claude and .hermes
+  const [claude, agents] = krcommon(s);
+  rmSync(claude, { recursive: true });
+  symlinkSync(agents, claude, 'dir');
+  const r = un(s, 'UNINSTALL_ID=kr-a'); // last user in .agents, but kr-b in .claude reads the same directory
+  assert.equal(r.code, 1, r.out);
+  assert.ok(existsSync(join(agents, 'kis.py')));
+});
+
+test('bundle: dry-run lists the shared target and changes nothing', () => {
+  const s = sandbox(bundle(['kr-a']));
+  const r = s.run('catalog.mjs', 'install', 'DRY_RUN=1');
+  assert.equal(r.code, 0, r.out);
+  for (const d of krcommon(s)) assert.ok(r.out.includes(d), r.out);
+  assert.ok(!existsSync(join(s.home, '.claude')));
+});
+
+test('bundle: check and install fail when shared is missing at the SHA or links outside itself', () => {
+  for (const [entries, want] of [
+    [bundle(['kr-a'], { shared: ['nope'] }), /shared 디렉터리 없음: nope/],
+    [bundle(['kr-a'], {}, { 'krcommon/out.py': { link: '../LICENSE' } }), /밖을 가리키는 symlink/],
+  ]) {
+    const s = sandbox(entries);
+    for (const cmd of ['check', 'install']) {
+      const r = s.run('catalog.mjs', cmd);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, want);
+    }
+    assert.equal(s.cliCalls().length, 0);
+  }
 });

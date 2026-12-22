@@ -1,8 +1,8 @@
 // Shared helpers: manifest, argument parsing, external commands, git checkout at a pinned SHA.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
-import { dirname, join, isAbsolute, normalize, sep } from 'node:path';
+import { basename, dirname, join, isAbsolute, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const AGENTS = ['claude-code', 'codex', 'opencode', 'hermes-agent'];
@@ -47,6 +47,7 @@ export function validateManifest(data) {
   if (!data || !Array.isArray(data.skills)) return ['manifest: "skills" 배열이 없습니다'];
   const seenId = new Map();
   const seenSkill = new Map();
+  const sharedFrom = new Map(); // shared name -> [source key, first entry]
   data.skills.forEach((e, i) => {
     const at = `skills[${i}]${e?.id ? ` (${e.id})` : ''}`;
     const bad = (msg) => errors.push(`${at}: ${msg}`);
@@ -66,12 +67,27 @@ export function validateManifest(data) {
     if (e.review?.status === 'approved' && e.review.sha !== e.sha) bad('approved 항목은 review.sha(검토한 commit) 가 sha 와 같아야 합니다');
     for (const a of AGENTS) if (!COMPAT.includes(e.compat?.[a]?.status)) bad(`compat.${a}.status 는 ${COMPAT.join('|')} 이어야 합니다`);
     if (typeof e.comparison?.status !== 'string') bad('comparison.status 가 필요합니다');
+    if (e.shared !== undefined) {
+      if (!Array.isArray(e.shared) || !e.shared.length || new Set(e.shared).size !== e.shared.length || !e.shared.every((n) => typeof n === 'string' && NAME_RE.test(n))) {
+        bad('shared 는 중복 없는 디렉터리 이름의 배열이어야 합니다 (필요 없으면 생략)');
+      } else if (typeof e.path === 'string') {
+        if (normalize(e.path) === '.') bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
+        // One installed copy per name: every entry using it must mean the same directory.
+        const from = JSON.stringify([e.fork, e.sha, dirname(normalize(e.path))]);
+        for (const n of e.shared) {
+          const [first, firstAt] = sharedFrom.get(n) ?? [from, at];
+          if (first !== from) bad(`shared "${n}" 의 fork·sha·위치가 ${firstAt} 와 다릅니다`);
+          else sharedFrom.set(n, [first, firstAt]);
+        }
+      }
+    }
     for (const [key, seen] of [['id', seenId], ['skill', seenSkill]]) {
       if (!e[key]) continue;
       if (seen.has(e[key])) bad(`${key} 중복: "${e[key]}" (${seen.get(e[key])} 와 충돌)`);
       else seen.set(e[key], at);
     }
   });
+  for (const [n, [, at]] of sharedFrom) if (seenSkill.has(n)) errors.push(`${at}: shared "${n}" 이 skill 이름과 겹칩니다 (${seenSkill.get(n)})`);
   return errors;
 }
 
@@ -147,8 +163,16 @@ export function verifySkill(checkout, entry) {
   const name = skillName(md);
   if (name !== entry.skill) throw new Error(`SKILL.md name 불일치: 기대 "${entry.skill}", 실제 "${name}"`);
   if (!findLicense(checkout, dir)) throw new Error('LICENSE 파일 없음');
+  for (const n of entry.shared ?? []) {
+    const s = sharedSource(dir, n);
+    if (!statSync(s, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`shared 디렉터리 없음: ${n}`);
+    checkLinks(checkout, s);
+  }
   return dir;
 }
+
+// shared directories sit next to the skill, in the checkout and when installed (skills import ../<name>).
+export const sharedSource = (skillDir, name) => join(dirname(skillDir), name);
 
 // Where skills@1.10.0 -g puts a skill for each agent (verified; see docs/compatibility.md).
 export function agentSkillsDir(agent) {
@@ -178,6 +202,21 @@ function files(dir, skip, base = dir, out = [], seen = new Set()) {
     else out.push(p.slice(base.length + 1));
   }
   return out;
+}
+
+// Copies what sameTree compares. Built next to the target and renamed, so an interrupted copy never
+// looks like a conflicting install.
+export function copyTree(src, target) {
+  const tmp = join(dirname(target), `.${basename(target)}.tmp-${process.pid}`);
+  try {
+    for (const f of files(src, true)) {
+      mkdirSync(dirname(join(tmp, f)), { recursive: true });
+      copyFileSync(join(src, f), join(tmp, f));
+    }
+    renameSync(tmp, target);
+  } finally {
+    removeDir(tmp);
+  }
 }
 
 // a = pinned source (CLI exclusions applied), b = installed copy.

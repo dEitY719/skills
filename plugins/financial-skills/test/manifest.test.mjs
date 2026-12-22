@@ -25,6 +25,19 @@ test('repository skills.json is valid; the 11 trader-* skills are pinned to one 
   }
 });
 
+const TRADER_KR = ['alerts', 'broker', 'budget', 'earnings', 'entry', 'exit', 'insider', 'invest', 'journal', 'lab', 'masters', 'news', 'notes', 'risk', 'scanner', 'timemachine', 'today'].map((n) => `trader-kr-${n}`);
+
+test('repository skills.json: the 17 trader-kr-* skills share krcommon at one reviewed commit', () => {
+  const pack = JSON.parse(readFileSync(join(ROOT, 'skills.json'), 'utf8')).skills.filter((e) => e.upstream === 'https://github.com/sinkytiger/day-trader-skill-kr');
+  assert.deepEqual(pack.map((e) => e.skill).sort(), TRADER_KR);
+  assert.equal(new Set(pack.map((e) => e.sha)).size, 1);
+  for (const e of pack) {
+    assert.equal(e.id, e.skill);
+    assert.deepEqual(e.shared, ['krcommon'], e.id);
+    assert.equal(e.review.status, 'approved', e.id);
+  }
+});
+
 test('file:// URLs need FINANCIAL_SKILLS_ALLOW_FILE_URL=1', () => {
   delete process.env.FINANCIAL_SKILLS_ALLOW_FILE_URL;
   try {
@@ -67,6 +80,16 @@ test('approval is bound to the reviewed commit: changing sha alone is rejected',
   const e = entry();
   assert.match(validateManifest({ skills: [{ ...e, sha: 'b'.repeat(40) }] }).join(), /review.sha/);
   assert.match(validateManifest({ skills: [{ ...e, review: { ...e.review, sha: undefined } }] }).join(), /review.sha/);
+});
+
+test('shared: names are checked, never collide with a skill, and always come from one fork, SHA and directory', () => {
+  const kr = (id, over = {}) => entry({ id, skill: id, path: id, shared: ['krcommon'], ...over });
+  assert.deepEqual(validateManifest({ skills: [kr('a'), kr('b')] }), []);
+  const errs = (...skills) => validateManifest({ skills }).join('\n');
+  for (const shared of ['krcommon', [], ['../x'], ['x/y'], ['krcommon', 'krcommon']]) assert.match(errs(kr('a', { shared })), /shared 는/, JSON.stringify(shared));
+  assert.match(errs(kr('a', { path: '.' })), /하위 디렉터리/);
+  assert.match(errs(kr('a'), entry({ id: 'k', skill: 'krcommon' })), /shared "krcommon" 이 skill 이름과 겹칩니다/);
+  for (const over of [{ sha: 'b'.repeat(40) }, { fork: 'file:///other' }, { path: 'sub/b' }]) assert.match(errs(kr('a'), kr('b', over)), /shared "krcommon" 의 fork·sha·위치가/);
 });
 
 test('invalid manifest stops list/install/check before anything runs', () => {

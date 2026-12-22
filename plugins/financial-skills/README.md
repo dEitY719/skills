@@ -26,7 +26,7 @@ make list                                                    # 항목과 검토 
 make status                                                  # 에이전트별 설치 여부 (존재 여부만)
 make install DRY_RUN=1                                       # 계획만 표시 (이미 있는 대상은 [이미 있음])
 make install                                                 # 승인된 스킬 전부, 네 하네스
-make install-one SKILL=trader-news AGENTS='claude-code codex' # 한 항목만
+make install-one SKILL=trader-news AGENTS='claude-code codex' # 한 항목만 (trader-kr-* 는 아래 번들 참고)
 make uninstall trader-news                                   # 한 항목 제거
 ```
 
@@ -46,6 +46,8 @@ make uninstall trader-news                                   # 한 항목 제거
 | claude-code | `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/<name>` |
 | codex, opencode | `~/.agents/skills/<name>` (공유) |
 | hermes-agent | `${HERMES_HOME:-~/.hermes}/skills/<name>` |
+
+`shared` 가 있는 항목(국내 묶음)은 공유 디렉터리도 스킬의 형제 위치(`<skills 디렉터리>/krcommon`)에 함께 놓는다. [번들](#번들-국내-묶음과-krcommon) 참고.
 
 모노레포 루트에서는 `make -C plugins/financial-skills <target>` 로 실행한다.
 
@@ -73,6 +75,23 @@ make uninstall trader-news                                   # 한 항목 제거
   `npx skills update` 로는 복원되지 않는다. 복원 경로는 `make install` 이다.
 - **롤백**: `make uninstall <ID>` → `skills.json` 을 이전 SHA 커밋으로 되돌린다 (`git revert <commit>` 또는
   `git checkout <old-commit> -- skills.json`) → `make install`.
+
+## 번들: 국내 묶음과 krcommon
+
+`trader-kr-*` 17개는 공유 Python 디렉터리 `krcommon/` 을 `../krcommon` 으로 불러온다. `skills` CLI 는 스킬 폴더만 복사하므로
+이 설치기가 `skills.json` 의 `shared: ["krcommon"]` 을 보고 같은 SHA 의 `krcommon` 을 직접 복사·비교·제거한다.
+
+- 설치: 스킬마다 옆에 `krcommon` 이 없으면 복사하고, 같으면 그대로 둔다. **이름이 같은 다른 내용의 폴더가 있으면 번들의 스킬을
+  하나도 설치하지 않고** 실패한다(덮어쓰지 않음). 일부 스킬만 실패해도 `FAIL  번들 krcommon: n/17개 스킬 실패` 로 요약하고 0 이 아닌 코드로 끝난다.
+- 제거: 같은 skills 디렉터리에 `krcommon` 을 쓰는 스킬이 남아 있으면 두고, 마지막 스킬과 함께 지운다. 고친 `krcommon` 은 `FORCE=1` 없이는 지우지 않는다.
+  `npx skills remove` 로 직접 지우면 `krcommon` 은 남는다.
+- 묶음 전체 제거: `for id in $(make -s list | awk '$1 ~ /^trader-kr-/ {print $1}'); do make uninstall $id; done`
+- 다른 스킬의 코드를 불러 쓰는 스킬이 있어 전부 설치를 권한다: trader-kr-broker 는 risk·journal, trader-kr-today 는
+  scanner·entry·exit·timemachine·budget·risk·journal, trader-kr-invest 는 masters, trader-kr-notes 는 invest 가 필요하다. `install-one` 은 이것들을 함께 설치하지 않는다.
+- **`agents/trader-kr-analyst.md` 는 설치하지 않는다.** CLI 가 스킬만 설치하기 때문이다. trader-kr-masters 의 `SKILL.md` 가 이 에이전트를 언급하지만 이 카탈로그의 설치본에는 없다.
+- 키 없는 데모 (합성 자료, 네트워크 안 씀. 하위 스킬 9개가 필요하므로 묶음 전체를 설치한 뒤):
+  `python3 ~/.agents/skills/krcommon/demo.py --dir trader-kr-demo`
+- `make add` 는 공유 디렉터리를 감지하지 않는다. 그런 저장소는 등록 뒤 `skills.json` 항목에 `shared` 를 직접 적는다.
 
 ## 새 스킬 저장소 추가 (`make add`)
 
@@ -107,12 +126,13 @@ make install-one SKILL=xxx-trader                                              #
 | 묶음 | 스킬 (id 와 같음) | upstream | fork | SHA | 라이선스 |
 |---|---|---|---|---|---|
 | 미국 주식 단타 | trader-alerts, trader-analyst, trader-broker, trader-budget, trader-entry, trader-exit, trader-news, trader-pelosi, trader-risk, trader-scanner, trader-timemachine | [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) | [dEitY719/day-trader-skill](https://github.com/dEitY719/day-trader-skill) | `3d0f4ef` | MIT (© 2026 Jake Schincariol) |
+| 국내 주식 (번들) | trader-kr-alerts, trader-kr-broker, trader-kr-budget, trader-kr-earnings, trader-kr-entry, trader-kr-exit, trader-kr-insider, trader-kr-invest, trader-kr-journal, trader-kr-lab, trader-kr-masters, trader-kr-news, trader-kr-notes, trader-kr-risk, trader-kr-scanner, trader-kr-timemachine, trader-kr-today | [sinkytiger/day-trader-skill-kr](https://github.com/sinkytiger/day-trader-skill-kr) | [dEitY719/day-trader-skill-kr](https://github.com/dEitY719/day-trader-skill-kr) | `3b0d463` | MIT (© 2026 Jake Schincariol, sinkytiger). trader-kr-masters 의 논지 추적 부분은 Apache-2.0 |
 
 스킬 내용의 저작권은 각 원저작자에게 있다. 이 저장소는 스킬 파일을 포함하지 않는다.
 
 ## 사용 전에 알아둘 것
 
-- 스킬끼리 import 는 없지만 작업 디렉터리의 `trader/` 아래 JSON 파일로 결과를 넘긴다
+- 미국 묶음은 스킬끼리 import 는 없지만 작업 디렉터리의 `trader/` 아래 JSON 파일로 결과를 넘긴다
   (scanner → news → entry → exit → timemachine → budget → risk → broker). 전부 설치해 같은 SHA 로 맞추는 것을 권장한다.
 - 이 도구는 API 키·계정·주문을 설정하지 않고 비밀값을 읽거나 쓰지 않는다. 설치 중에 스킬 코드를 실행하지도 않는다.
 - `SEC_USER_AGENT`(이름·이메일)는 trader-analyst 와 trader-news 가 SEC 요청 헤더로 보낸다. 사용자가 직접 환경 변수나
@@ -121,6 +141,16 @@ make install-one SKILL=xxx-trader                                              #
   - 그 MCP 서버는 이 카탈로그의 검토 범위 밖이다. 예시 설정의 `uvx alpaca-mcp-server` 는 버전을 고정하지 않는다.
   - 주문 도구를 항상 허용으로 두지 않는다. 매번 승인이 유일하게 강제되는 게이트다.
   - 주문서의 PAPER 표시는 `trader/config.json` 값이다. 실제 모의 계정인지는 브로커 화면에서 확인한다.
+
+국내 묶음 (`trader-kr-*`):
+
+- 스킬이 읽는 키는 사용자가 본인 터미널에서 등록한다: `python3 <skills 디렉터리>/krcommon/keys.py status` (토스증권, KRX, OpenDART, 한국투자증권 모의투자).
+  홈의 `~/.tossinvest`, `~/.krx`, `~/.dart`, `~/.kis`, `~/.telegram` 에 평문으로 저장되고(가능하면 0600), 토큰도 거기 쌓인다. `make uninstall` 은 이 파일들을 지우지 않는다.
+- **trader-kr-broker** 는 한국투자증권 **모의투자** 서버로만 주문한다. 그래도 스크립트의 승인 기록은 고칠 수 있는 로컬 파일이라 강제력이 없다.
+  `broker.py place` 와 `flatten` 을 하네스의 항상 허용 목록에 넣지 않는다. 손절은 `watch` 가 돌고 있을 때만 지켜진다.
+- **trader-kr-risk**: `--now` 나 `--status` 로 시험할 때는 `--no-write` 를 붙인다. 없으면 그 결과가 진짜 PASS 로 저장된다.
+- **trader-kr-journal** 은 토스증권 실계좌의 보유 주식과 주문 내역을 읽는다(읽기만). 그 내용은 에이전트 대화에 나온다.
+- **trader-kr-notes** 의 `tg send` 는 입력한 글을 텔레그램으로 바로 보낸다.
 
 ## 하네스별 사용법과 제한
 
@@ -135,7 +165,7 @@ make install-one SKILL=xxx-trader                                              #
 
 ```bash
 make test                 # = npm test, 오프라인 (가짜 gh / skills CLI, 로컬 bare git repo)
-E2E=1 npm test            # 실제 skills@1.10.0 + 실제 fork, 격리 HOME (설치 + 제거)
+E2E=1 npm test            # 실제 skills@1.10.0 + 실제 fork, 격리 HOME (설치 + 제거 + krcommon 데모 실행)
 make check                # 네트워크: 각 SHA 의 SKILL.md/LICENSE 확인
 ```
 
