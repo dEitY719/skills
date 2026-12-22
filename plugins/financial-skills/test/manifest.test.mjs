@@ -87,7 +87,7 @@ test('shared: names are checked, never collide with a skill, and always come fro
   assert.deepEqual(validateManifest({ skills: [kr('a'), kr('b')] }), []);
   const errs = (...skills) => validateManifest({ skills }).join('\n');
   for (const shared of ['krcommon', [], ['../x'], ['x/y'], ['krcommon', 'krcommon']]) assert.match(errs(kr('a', { shared })), /shared 는/, JSON.stringify(shared));
-  assert.match(errs(kr('a', { path: '.' })), /하위 디렉터리/);
+  for (const path of ['.', './']) assert.match(errs(kr('a', { path })), /하위 디렉터리/, path);
   assert.match(errs(kr('a'), entry({ id: 'k', skill: 'krcommon' })), /shared "krcommon" 이 skill 이름과 겹칩니다/);
   for (const over of [{ sha: 'b'.repeat(40) }, { fork: 'file:///other' }, { path: 'sub/b' }]) assert.match(errs(kr('a'), kr('b', over)), /shared "krcommon" 의 fork·sha·위치가/);
 });

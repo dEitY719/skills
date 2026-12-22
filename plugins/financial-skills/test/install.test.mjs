@@ -465,6 +465,17 @@ test('bundle: uninstalling the last skill refuses an edited krcommon unless FORC
   for (const d of krcommon(s)) assert.ok(!existsSync(d), d);
 });
 
+test('bundle: a krcommon left behind after its skills were removed by hand can still be uninstalled', () => {
+  const s = sandbox(bundle(['kr-a']));
+  assert.equal(s.run('catalog.mjs', 'install').code, 0);
+  for (const d of dirsFor(s.home, 'kr-a')) rmSync(d, { recursive: true });
+  const calls = s.cliCalls().length;
+  const r = un(s, 'UNINSTALL_ID=kr-a');
+  assert.equal(r.code, 0, r.out);
+  for (const d of krcommon(s)) assert.ok(!existsSync(d), d);
+  assert.equal(s.cliCalls().length, calls); // nothing for the CLI to remove
+});
+
 test('bundle: krcommon still reached through a symlink from another skills directory is not removed', () => {
   const s = sandbox(bundle());
   assert.equal(s.run('catalog.mjs', 'install').code, 0);

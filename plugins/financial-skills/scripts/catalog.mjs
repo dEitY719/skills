@@ -213,7 +213,8 @@ function uninstall() {
   const targets = [...new Set(agents.map(targetOf))];
   const skillTargets = targets.filter(exists);
   // A shared directory goes with the last installed skill that uses it in the same skills directory.
-  const sharedGone = skillTargets.flatMap((t) => (e.shared ?? [])
+  // With the skill already gone everywhere (removed by hand), a leftover shared directory stays removable.
+  const sharedGone = (skillTargets.length ? skillTargets : targets).flatMap((t) => (e.shared ?? [])
     .filter((n) => !skills.some((s) => s.id !== e.id && s.shared?.includes(n) && exists(join(dirname(t), s.skill))))
     .map((n) => join(dirname(t), n))).filter(exists);
   const present = [...skillTargets, ...sharedGone];
@@ -240,7 +241,7 @@ function uninstall() {
     const keptLocations = new Set([...kept, ...keptShared].map(location));
     const sharedTargets = present.filter((path) => keptLocations.has(location(path)));
     if (sharedTargets.length) {
-      throw new Error(`남겨 둘 설치본과 같은 경로를 가리킵니다: ${sharedTargets.join(', ')} (공유하는 에이전트를 모두 지정하세요)`);
+      throw new Error(`남겨 둘 설치본과 같은 경로를 가리킵니다: ${sharedTargets.join(', ')} (공유하는 에이전트를 모두 지정하세요. 이미 모두 지정했다면 직접 만든 symlink 를 정리한 뒤 재실행하세요)`);
     }
     for (const t of present) console.log(`   ${dry ? '제거 후보' : '삭제 대상'}: ${t}`);
     if (dry) return console.log('\n[DRY_RUN] 내용 비교 생략, 변경 없음.');
@@ -248,7 +249,7 @@ function uninstall() {
     // The CLI drops the skill's ~/.agents/.skill-lock.json entry and may delete an unselected
     // ~/.agents/skills copy, so it runs only when no unselected agent keeps a copy.
     if (kept.length) console.log(`   다른 에이전트 설치본이 남아 있어 CLI lock 항목은 유지: ${kept.join(', ')}`);
-    else runCli(['remove', e.skill, '-g', '-a', ...agents, '-y']);
+    else if (skillTargets.length) runCli(['remove', e.skill, '-g', '-a', ...agents, '-y']);
     // removes what the CLI was not asked to, or left because another detected agent still uses it
     for (const t of present) if (exists(t)) removeDir(t);
     const left = present.filter(exists);
