@@ -86,6 +86,13 @@ test('ambiguous skill name (same name in two paths) fails', () => {
   assert.match(r.out, /모호/);
 });
 
+test('a dangling SKILL.md symlink does not abort the scan of the other skills', () => {
+  const { s } = setup({ 'a/SKILL.md': skillMd('alpha'), 'b/SKILL.md': { link: 'gone.md' }, LICENSE: 'MIT' });
+  const r = s.run('add.mjs', REPO);
+  assert.equal(r.code, 0, r.out);
+  assert.ok(r.out.includes('1. alpha  — a/SKILL.md'), r.out);
+});
+
 test('unauthenticated and unreachable gh stop with an explanation', () => {
   const unauth = setup(undefined, { state: { login: null } }).s;
   const a = unauth.run('add.mjs', REPO);
