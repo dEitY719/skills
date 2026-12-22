@@ -71,7 +71,7 @@ export function validateManifest(data) {
       if (!Array.isArray(e.shared) || !e.shared.length || new Set(e.shared).size !== e.shared.length || !e.shared.every((n) => typeof n === 'string' && NAME_RE.test(n))) {
         bad('shared 는 중복 없는 디렉터리 이름의 배열이어야 합니다 (필요 없으면 생략)');
       } else if (typeof e.path === 'string') {
-        if (normalize(e.path) === '.') bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
+        if (['.', './'].includes(normalize(e.path))) bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
         // One installed copy per name: every entry using it must mean the same directory.
         const from = JSON.stringify([e.fork, e.sha, dirname(normalize(e.path))]);
         for (const n of e.shared) {
