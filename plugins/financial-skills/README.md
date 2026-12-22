@@ -25,7 +25,7 @@ git clone https://github.com/dEitY719/skills && cd skills/plugins/financial-skil
 make list                                                    # 항목과 검토 상태
 make status                                                  # 에이전트별 설치 여부 (존재 여부만)
 make install DRY_RUN=1                                       # 계획만 표시 (이미 있는 대상은 [이미 있음])
-make install                                                 # 승인된 스킬 전부, 네 하네스
+make install                                                 # 승인된 스킬 전부(미국 11 + 국내 17), 네 하네스
 make install-one SKILL=trader-news AGENTS='claude-code codex' # 한 항목만 (trader-kr-* 는 아래 번들 참고)
 make uninstall trader-news                                   # 한 항목 제거
 ```
@@ -37,6 +37,8 @@ make uninstall trader-news                                   # 한 항목 제거
   fetch 실패나 SHA 불일치는 그 항목을 실패시킨다. 최신 branch 로 대체하지 않는다.
 - 이미 같은 이름의 스킬이 있으면 내용을 비교한다. 같으면 "이미 설치됨"으로 건너뛰고(재실행 안전),
   다르면 덮어쓰지 않고 실패한다. CLI 자체는 충돌을 감지하지 않고 덮어쓰므로 이 사전 검사가 보호막이다.
+- 묶음만 고르는 옵션은 없다. `make install` 은 모의 주문(trader-kr-broker)과 실계좌 조회(trader-kr-journal) 스킬도 설치한다.
+  원하지 않으면 `install-one` 으로 필요한 것만 설치하거나, 설치 후 `make uninstall <ID>` 로 뺀다.
 - 일부 항목이 실패하면 항목별 OK/FAIL 요약을 출력하고 0 이 아닌 코드로 종료한다.
 
 설치 위치 (skills@1.10.0, 검증 기록: [docs/compatibility.md](docs/compatibility.md)):
@@ -129,6 +131,7 @@ make install-one SKILL=xxx-trader                                              #
 | 국내 주식 (번들) | trader-kr-alerts, trader-kr-broker, trader-kr-budget, trader-kr-earnings, trader-kr-entry, trader-kr-exit, trader-kr-insider, trader-kr-invest, trader-kr-journal, trader-kr-lab, trader-kr-masters, trader-kr-news, trader-kr-notes, trader-kr-risk, trader-kr-scanner, trader-kr-timemachine, trader-kr-today | [sinkytiger/day-trader-skill-kr](https://github.com/sinkytiger/day-trader-skill-kr) | [dEitY719/day-trader-skill-kr](https://github.com/dEitY719/day-trader-skill-kr) | `3b0d463` | MIT (© 2026 Jake Schincariol, sinkytiger). trader-kr-masters 의 논지 추적 부분은 Apache-2.0 |
 
 스킬 내용의 저작권은 각 원저작자에게 있다. 이 저장소는 스킬 파일을 포함하지 않는다.
+라이선스 전문과 고지(국내 묶음은 `LICENSES/`, `THIRD_PARTY_NOTICES.md` 포함)는 스킬 폴더 밖에 있어 설치본에 복사되지 않는다. 설치본을 재배포하려면 fork 에서 함께 가져간다.
 
 ## 사용 전에 알아둘 것
 
@@ -148,6 +151,8 @@ make install-one SKILL=xxx-trader                                              #
   홈의 `~/.tossinvest`, `~/.krx`, `~/.dart`, `~/.kis`, `~/.telegram` 에 평문으로 저장되고(가능하면 0600), 토큰도 거기 쌓인다. `make uninstall` 은 이 파일들을 지우지 않는다.
 - **trader-kr-broker** 는 한국투자증권 **모의투자** 서버로만 주문한다. 그래도 스크립트의 승인 기록은 고칠 수 있는 로컬 파일이라 강제력이 없다.
   `broker.py place` 와 `flatten` 을 하네스의 항상 허용 목록에 넣지 않는다. 손절은 `watch` 가 돌고 있을 때만 지켜진다.
+  주문 요청의 응답을 받지 못하면 기록이 남지 않는다. 다시 보내기 전에 증권사 화면에서 확인한다(중복 주문 위험).
+- **trader-kr-invest**: `forward update --name` 은 이름을 검사하지 않아 `../` 로 폴더 밖에 쓸 수 있다. 파일 이름만 준다.
 - **trader-kr-risk**: `--now` 나 `--status` 로 시험할 때는 `--no-write` 를 붙인다. 없으면 그 결과가 진짜 PASS 로 저장된다.
 - **trader-kr-journal** 은 토스증권 실계좌의 보유 주식과 주문 내역을 읽는다(읽기만). 그 내용은 에이전트 대화에 나온다.
 - **trader-kr-notes** 의 `tg send` 는 입력한 글을 텔레그램으로 바로 보낸다.

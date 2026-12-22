@@ -185,6 +185,7 @@ function install(one) {
   console.log('\n== 결과');
   for (const [id, ok, msg] of results) console.log(`${ok ? 'OK  ' : 'FAIL'}  ${id}: ${msg}`);
   for (const e of pending) console.log(`SKIP  ${e.id}: 검토 대기`);
+  if (one && selected[0].shared) console.log('참고: 번들 스킬입니다. 함께 필요한 다른 스킬은 설치하지 않았습니다 (README 의 "번들" 참고)');
   for (const n of new Set(selected.flatMap((e) => e.shared ?? []))) {
     const users = new Set(selected.filter((e) => e.shared?.includes(n)).map((e) => e.id));
     const bad = results.filter(([id, ok]) => !ok && users.has(id)).length;
@@ -214,7 +215,8 @@ function uninstall() {
   const targets = [...new Set(agents.map(targetOf))];
   const skillTargets = targets.filter(exists);
   // A shared directory goes with the last installed skill that uses it in the same skills directory.
-  // With the skill already gone everywhere (removed by hand), a leftover shared directory stays removable.
+  // With the skill already gone everywhere (removed by hand), a leftover shared directory stays removable,
+  // but only while it matches the pinned SHA: nothing else shows that this catalog installed it.
   const sharedGone = (skillTargets.length ? skillTargets : targets).flatMap((t) => (e.shared ?? [])
     .filter((n) => !skills.some((s) => s.id !== e.id && s.shared?.includes(n) && exists(join(dirname(t), s.skill))))
     .map((n) => sharedSource(t, n))).filter(exists);
@@ -223,15 +225,15 @@ function uninstall() {
   if (!present.length) return console.log(`설치되지 않음: ${targets.join(', ')}`);
 
   try {
-    if (!dry && !flag('FORCE')) {
+    if (!dry && (!flag('FORCE') || !skillTargets.length)) {
       let modified;
       try {
         // a dangling symlink or edited copy counts as modified
         modified = withPinned(e, (src) => present.filter((t) => !existsSync(t) || !sameTree(sharedGone.includes(t) ? sharedSource(src, basename(t)) : src, t)));
       } catch (err) {
-        throw new Error(`${err.message} — 고정 SHA 기준으로 수정 여부를 확인하지 못했습니다 (직접 수정하지 않은 것이 확실하면 FORCE=1)`);
+        throw new Error(`${err.message} — 고정 SHA 기준으로 수정 여부를 확인하지 못했습니다 (${skillTargets.length ? '직접 수정하지 않은 것이 확실하면 FORCE=1' : '스킬은 이미 없으므로 남은 폴더는 확인 후 직접 지우세요'})`);
       }
-      if (modified.length) throw new Error(`고정 SHA 내용과 다른 설치본은 삭제하지 않습니다: ${modified.join(', ')} (삭제하려면 FORCE=1)`);
+      if (modified.length) throw new Error(`고정 SHA 내용과 다른 설치본은 삭제하지 않습니다: ${modified.join(', ')} (${skillTargets.length ? '삭제하려면 FORCE=1' : '스킬이 없어 이 카탈로그가 설치한 것인지 알 수 없습니다. FORCE=1 로도 지우지 않으니 확인 후 직접 지우세요'})`);
     }
 
     const kept = [...new Set(AGENTS.filter((a) => !agents.includes(a)).map(targetOf))].filter(exists);

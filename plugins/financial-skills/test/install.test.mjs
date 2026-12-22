@@ -476,6 +476,23 @@ test('bundle: a krcommon left behind after its skills were removed by hand can s
   assert.equal(s.cliCalls().length, calls); // nothing for the CLI to remove
 });
 
+test('bundle: with no skill installed, a different krcommon is never removed, not even with FORCE=1', () => {
+  const s = sandbox(bundle(['kr-a']));
+  const own = join(s.home, '.claude', 'skills', 'krcommon');
+  mkdirSync(own, { recursive: true });
+  writeFileSync(join(own, 'mine.txt'), 'x');
+  const r = un(s, 'UNINSTALL_ID=kr-a', 'FORCE=1');
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /FORCE=1 로도 지우지 않으니/);
+  assert.equal(readFileSync(join(own, 'mine.txt'), 'utf8'), 'x');
+});
+
+test('bundle: install-one says that sibling skills are not installed with it', () => {
+  const s = sandbox([...bundle(), skillRepo('other', 'other-skill')]);
+  assert.match(s.run('catalog.mjs', 'install-one', 'SKILL=kr-a').out, /참고: 번들 스킬입니다/);
+  assert.doesNotMatch(s.run('catalog.mjs', 'install-one', 'SKILL=other').out, /번들 스킬/);
+});
+
 test('bundle: krcommon still reached through a symlink from another skills directory is not removed', () => {
   const s = sandbox(bundle());
   assert.equal(s.run('catalog.mjs', 'install').code, 0);

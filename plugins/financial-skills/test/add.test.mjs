@@ -162,6 +162,10 @@ test('id or skill-name collision with another entry stops without changes', () =
   assert.equal(s.readManifest(), before);
   assert.ok(!s.gh().forked);
 
+  const shared = setup(undefined, { skills: [entry({ id: 'x', skill: 'different', path: 'different', shared: ['solo'] })] }).s;
+  assert.match(shared.run('add.mjs', REPO, 'APPLY=1').out, /이름 충돌/);
+  assert.ok(!shared.gh().forked);
+
   const idClash = setup(undefined, { skills: [entry({ id: 'solo', skill: 'different' })] }).s;
   assert.match(idClash.run('add.mjs', REPO, 'APPLY=1').out, /이름 충돌/);
   const renamed = idClash.run('add.mjs', REPO, 'APPLY=1', 'ID=solo2');
