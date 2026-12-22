@@ -3,9 +3,9 @@
 # plugins under plugins/: one entry per plugin entry in each
 # plugins/<repo>/.claude-plugin/marketplace.json, fetched from the <repo>
 # mirror. A plugin at a mirror's root ("./") is a github source; one in a
-# subfolder is git-subdir. A repo without a marketplace.json (design-skills)
-# is not a plugin and is not listed. The owner comes from the root file, so no
-# owner is hardcoded here.
+# subfolder is git-subdir. A repo without a marketplace.json (design-skills,
+# financial-skills) is not a plugin and is not listed. The owner comes from the
+# root file, so no owner is hardcoded here.
 #
 # Offline: no network, no gh, no claude.
 set -euo pipefail
