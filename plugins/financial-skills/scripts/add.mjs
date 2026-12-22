@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // make add: preview (default, read-only) or APPLY=1 (fork + pending manifest entry) for a GitHub skill repo.
 // Never installs or runs the skill; the clone runs with hooks disabled and nothing in it is executed.
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import {
@@ -42,7 +42,8 @@ function discover(root) {
   const walk = (dir) => {
     for (const d of readdirSync(dir, { withFileTypes: true })) {
       if (d.isDirectory() && !['.git', 'node_modules'].includes(d.name)) walk(join(dir, d.name));
-      else if (d.name === 'SKILL.md') found.push({ name: skillName(join(dir, d.name)), path: relative(root, dir) || '.' });
+      // existsSync: one dangling SKILL.md symlink must not abort the whole scan.
+      else if (d.name === 'SKILL.md') found.push({ name: existsSync(join(dir, d.name)) ? skillName(join(dir, d.name)) : null, path: relative(root, dir) || '.' });
     }
   };
   walk(root);

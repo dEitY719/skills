@@ -170,6 +170,8 @@ function files(dir, skip, base = dir, out = [], seen = new Set()) {
     const p = join(dir, n.name);
     const st = n.isSymbolicLink() ? statSync(p, { throwIfNoEntry: false }) : n;
     if (!st) { out.push(`${p.slice(base.length + 1)}\0broken`); continue; }
+    // Running a skill's Python leaves __pycache__ in the installed copy: not a user edit.
+    if (n.name === '__pycache__' && st.isDirectory()) continue;
     if (skip && excluded(n.name, st.isDirectory())) continue;
     if (st.isDirectory()) files(p, skip, base, out, seen);
     else out.push(p.slice(base.length + 1));

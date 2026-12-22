@@ -197,6 +197,9 @@ test('sameTree mirrors the CLI copy: follows inside links, skips cycles and CLI-
   writeFileSync(join(dst, 'ref', 'a.md'), 'a');
   writeFileSync(join(dst, 'alias.md'), 'a');
   assert.ok(sameTree(src.dir, dst));
+  mkdirSync(join(dst, 'ref', '__pycache__')); // left behind by running the installed skill
+  writeFileSync(join(dst, 'ref', '__pycache__', 'm.pyc'), 'x');
+  assert.ok(sameTree(src.dir, dst));
   symlinkSync('/nonexistent', join(dst, 'dangling'));
   assert.equal(sameTree(src.dir, dst), false);
 });
