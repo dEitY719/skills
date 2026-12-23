@@ -57,6 +57,7 @@ for n in ("before", "after"):
 PY
 build=skills/eli5-comment/scripts/build_sheets.py
 if python3 "$build" "$work/spec.json" "$work/explain.html" >/dev/null; then ok "explain template builds"; else bad "explain template does not build"; fi
+if grep -qF '새로 생긴 단계' "$work/explain.html"; then bad "explain sheet shows the change legend with no changed step"; else ok "explain sheet has no change legend"; fi
 if python3 "$build" "$work/spec-compare.json" "$work/compare.html" >/dev/null; then ok "compare template builds"; else bad "compare template does not build"; fi
 
 # 3. Markers carry a position only, and every marker has its note.

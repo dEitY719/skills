@@ -75,7 +75,7 @@ node "$_eli5/scripts/render_png.mjs" <out>/<skill>/mock.html <out>/<skill>/shots
 
 ## 4. 텍스트 검증
 
-가상 예제 문구가 한 번 이상, 삽입 이미지가 정확히 2개인지 본다. `check.sh`로 저장해 `bash check.sh <out>/<skill>/compare.html`로 돌린다.
+가상 예제 문구가 한 번 이상, 삽입 이미지가 정확히 2개인지 본다. `<out>/<skill>/check.sh`로 저장해 `bash <out>/<skill>/check.sh <out>/<skill>/compare.html`로 돌린다. 작업 디렉터리는 사용자의 저장소이므로 거기에는 저장하지 않는다.
 
 ```sh
 html=$1
@@ -85,7 +85,7 @@ n=$(grep -oF 'data:image/png;base64,' "$html" | wc -l)
 echo '[OK] 문구와 이미지 2개 확인'
 ```
 
-표지마다 `notes`의 제목이 HTML에 있는지도 `grep -F`로 확인한다.
+표지마다 `notes`의 제목이 HTML에 있는지도 `grep -F`로 확인한다. 백틱과 `**`는 태그로, `&`·`<`·`>`·따옴표는 HTML 기호로 바뀌어 들어가므로, 제목에 이런 글자가 있으면 그 글자가 없는 부분만 찾는다.
 
 ## 알려진 함정
 
