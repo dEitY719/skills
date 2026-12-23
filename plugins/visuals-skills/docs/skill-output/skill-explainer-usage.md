@@ -30,7 +30,7 @@ python3 "$_eli5/scripts/build_sheets.py" <out>/slides/spec.json <out>/slides/exp
 python3 "$_eli5/scripts/build_sheets.py" <out>/slides/spec-compare.json <out>/slides/compare.html
 node "$_eli5/scripts/render_png.mjs" <out>/slides/explain.html <out>/slides slides
 node "$_eli5/scripts/render_png.mjs" <out>/slides/compare.html <out>/slides slides
-bash check.sh <out>/slides/compare.html
+bash <out>/slides/check.sh <out>/slides/compare.html
 ```
 
 ## 4. 결과
@@ -39,8 +39,8 @@ bash check.sh <out>/slides/compare.html
 | --- | --- | --- |
 | `shots/mock-before.png` | 1280×720 | 규칙을 적용하지 않은 목업 |
 | `shots/mock-after.png` | 1280×720 | 규칙을 적용한 목업 |
-| `slides-explain.png` | 1200×1154 | 설명 장 |
-| `slides-compare.png` | 1200×863 | 전·후 예제 장, 표지 A~E |
+| `slides-explain.png` | 1200×1118 | 설명 장 |
+| `slides-compare.png` | 1200×864 | 전·후 예제 장, 표지 A~E |
 
 텍스트 검증은 `[OK] 문구와 이미지 2개 확인`으로 끝났습니다. 이 저장소에는 PNG 2장을 `skill-explainer-explain.png`, `skill-explainer-compare.png`라는 이름으로 복사했습니다.
 
@@ -50,6 +50,6 @@ bash check.sh <out>/slides/compare.html
 
 ## 5. 확인과 범위
 
-- PNG 2장을 직접 열어 보았습니다. 첫 렌더에서 목업의 제목 "기다림이 절반이 됐다"가 본문의 9일 → 4일과 맞지 않아 "절반 아래로 줄었다"로 고치고 다시 만들었습니다.
+- PNG 2장을 직접 열어 보았습니다. 첫 렌더에서 목업의 제목 "기다림이 절반이 됐다"가 본문의 9일 → 4일과 맞지 않아 "절반 아래로 줄었다"로 고치고 다시 만들었습니다. 상태 표시가 없는 순서 그림에 색 풀이 줄이 나오던 것도 `build_sheets.py`에서 고친 뒤 다시 만들었습니다.
 - 전·후 예제 장의 도서실 이야기와 숫자는 지어낸 것입니다. `slides` 스킬을 실제로 돌린 결과가 아니며, 장에도 그렇게 적혀 있습니다.
 - 플러그인 모드와 워커 병렬 분배는 이번 기록에서 실행하지 않았습니다.
