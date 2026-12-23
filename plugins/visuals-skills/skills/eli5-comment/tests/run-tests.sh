@@ -78,6 +78,7 @@ check "build: 순서 밖 번호는 #번호만" 'grep -q "ref plain.>#999" "$OUT"
 check "build: 스크린샷을 HTML 에 넣음" 'grep -q "data:image/png;base64," "$OUT"'
 check "build: 화면 전·후 두 칸" 'grep -q "pill before" "$OUT" && grep -q "pill after" "$OUT"'
 check "build: 흐름 단계 상태(새로·바뀜·없앰)" 'grep -q "st new" "$OUT" && grep -q "st changed" "$OUT" && grep -q "st removed" "$OUT"'
+check "build: 상태가 있으면 흐름 색 풀이가 나옴" 'grep -q "새로 생긴 단계" "$OUT"'
 check "build: 흐름 화살표 글" 'grep -q "<small>넘김</small>" "$OUT"'
 check "build: 정할 것 칸" 'grep -q "class='"'"'decide'"'"'" "$OUT"'
 check "build: PR 장의 작은 화면" 'grep -q "작은 화면" "$OUT"'

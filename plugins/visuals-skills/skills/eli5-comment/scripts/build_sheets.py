@@ -391,6 +391,7 @@ STATE_LABEL = {"changed": "바뀜", "new": "새로", "removed": "없앰"}
 def flow(c: Ctx, fl: dict) -> str:
     """백엔드 처리 흐름을 전·후 두 줄로 그리고, 새로·바뀜·없앰 단계를 색과 표지로 보인다."""
     lanes = []
+    marked = False
     for lane in fl.get("lanes", []):
         tone = lane.get("tone", "plain")
         parts = []
@@ -405,6 +406,7 @@ def flow(c: Ctx, fl: dict) -> str:
                 raise SystemExit(
                     f"흐름 단계 state 는 same·changed·new·removed 중 하나입니다(받은 값: {state!r})"
                 )
+            marked = marked or state in STATE_LABEL
             badge = (
                 f"<span class='badge'>{STATE_LABEL[state]}</span>"
                 if state in STATE_LABEL
@@ -426,6 +428,8 @@ def flow(c: Ctx, fl: dict) -> str:
         "<span><i style='border-color:#2563eb;background:#eff6ff'></i>바뀐 단계</span>"
         "<span><i style='border-color:#ea580c;background:#fff4e6;border-style:dashed'></i>없앤 단계</span>"
         "<span><i style='border-color:#d5dbe5;background:#fff'></i>그대로</span></div>"
+        if marked
+        else ""
     )
     title = f"<h2>{fmt(fl['title'])}</h2>" if fl.get("title") else ""
     return f"{title}<div class='flow'>{''.join(lanes)}{states}</div>{notes(c, fl.get('notes'))}"
