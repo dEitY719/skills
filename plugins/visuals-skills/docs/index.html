@@ -138,18 +138,18 @@
     <header class="page animate">
       <span class="eyebrow">visuals plugin &middot; skill docs</span>
       <h1>visuals skills</h1>
-      <p class="lede">가진 내용을 <strong>보여 줄 수 있는 파일 하나</strong>로 바꾸는 스킬 4개 &mdash; 자체 완결형 HTML, 1280×720 발표 덱, <code>.excalidraw</code> 다이어그램, 그리고 PR·이슈 그림 코멘트. 스킬마다 설명서 1건과 사용 예시 1건이 있고, 실제로 만들어진 산출물이 이 저장소에 그대로 들어 있습니다.</p>
+      <p class="lede">가진 내용을 <strong>보여 줄 수 있는 파일 하나</strong>로 바꾸는 스킬 5개 &mdash; 자체 완결형 HTML, 1280×720 발표 덱, <code>.excalidraw</code> 다이어그램, PR·이슈 그림 코멘트, 그리고 스킬을 설명하는 그림 장. 스킬마다 설명서 1건과 사용 예시 1건이 있고, 실제로 만들어진 산출물이 이 저장소에 그대로 들어 있습니다.</p>
 
       <div class="flow"><span class="node">내용 &middot; 문서 &middot; 주제</span><span class="arrow">&#9472;&#9654;</span> <span class="node mid">스킬 1개</span><span class="arrow">&#9472;&#9654;</span> <span class="node out">파일 1개</span></div>
 
       <div class="warn">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-        <span><strong>네 스킬은 산출물로 나뉘고 서로를 명시적으로 배제합니다</strong> &mdash; 겹치는 영역을 협상하지 않고 산출물 종류로 잘라 놓았습니다. 고를 때 보는 것은 주제가 아니라 <strong>손에 남는 파일이 무엇인가</strong>입니다. 아래 2번이 그 분기입니다.</span>
+        <span><strong>다섯 스킬은 산출물로 나뉘고 서로를 명시적으로 배제합니다</strong> &mdash; 겹치는 영역을 협상하지 않고 산출물 종류로 잘라 놓았습니다. 고를 때 보는 것은 주제가 아니라 <strong>손에 남는 파일이 무엇인가</strong>입니다. 아래 2번이 그 분기입니다.</span>
       </div>
     </header>
 
     <section data-reveal>
-      <h2><span class="num">1</span>스킬 4개</h2>
+      <h2><span class="num">1</span>스킬 5개</h2>
       <div class="skill-grid">
       <article class="card" data-reveal>
         <h3>visualize</h3>
@@ -189,6 +189,15 @@
           <a class="usage" href="skill-output/eli5-comment-usage.html"><span>사용 예시</span></a>
         </div>
       </article>
+      <article class="card" data-reveal>
+        <h3>skill-explainer</h3>
+        <code class="inv">/visuals:skill-explainer &lt;스킬-또는-플러그인&gt;</code>
+        <p>스킬 하나를 PNG <strong>2장</strong>(설명 장 · 전·후 예제 장)으로 설명한다. 플러그인 이름을 주면 모든 스킬에 2장씩 만든다. 로컬 파일까지만 만들고 올리지 않는다.</p>
+        <div class="links">
+          <a href="skill-guides/skill-explainer.html"><span>설명서</span></a>
+          <a class="usage" href="skill-output/skill-explainer-usage.html"><span>사용 예시</span></a>
+        </div>
+      </article>
       </div>
     </section>
 
@@ -199,6 +208,10 @@
         <article class="card out-card">
           <h3>PR·이슈에 그림 코멘트를 달아야 한다 &rarr; eli5-comment</h3>
           <p>리뷰어가 그림만 보고 변경을 알아야 할 때. 게시 전에 사용자 확인을 받는다.</p>
+        </article>
+        <article class="card out-card">
+          <h3>스킬이나 플러그인을 팀에 그림으로 소개해야 한다 &rarr; skill-explainer</h3>
+          <p>PR이 아니라 스킬 자체를 설명할 때. 원문의 정확한 값을 담은 설명 장과, 가상 예제라고 밝힌 전·후 목업 장이 로컬 PNG로 남는다.</p>
         </article>
         <article class="card out-card">
           <h3>&period;excalidraw 파일이 필요하다 &rarr; excalidraw-diagram</h3>

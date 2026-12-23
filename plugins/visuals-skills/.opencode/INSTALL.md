@@ -16,7 +16,7 @@ project-level):
 ```
 
 Restart OpenCode. The plugin installs through OpenCode's plugin manager and
-registers all four skills.
+registers all five skills.
 
 OpenCode uses its own plugin install. If you also use Claude Code, Codex, or
 another harness, install this plugin separately for each one.
@@ -57,7 +57,7 @@ run with a single `apply_patch` call, and never echo the generated HTML or
 - `visualize` and `slides` auto-open the file they wrote (`xdg-open`
   on Linux/WSL, `open` on macOS). In a headless OpenCode session that step is a
   no-op — report the `file://` path instead.
-- `${CLAUDE_PLUGIN_ROOT}` is a Claude Code variable and is unset here. Every skill command that uses it (`excalidraw-diagram`'s render command, both HTML skills' vendored `lib/vendor/verify-html.sh` call, `eli5-comment`'s script calls) resolves the skill directory from `CLAUDE_PLUGIN_ROOT`, else `HERMES_SKILL_DIR`, and prints `[FAIL] skill dir unresolved` otherwise — export `CLAUDE_PLUGIN_ROOT` as the directory this plugin was installed into (the one holding `skills/`) before running it.
+- `${CLAUDE_PLUGIN_ROOT}` is a Claude Code variable and is unset here. Every skill command that uses it (`excalidraw-diagram`'s render command, both HTML skills' vendored `lib/vendor/verify-html.sh` call, `eli5-comment`'s and `skill-explainer`'s script calls) resolves the skill directory from `CLAUDE_PLUGIN_ROOT`, else `HERMES_SKILL_DIR`, and prints `[FAIL] skill dir unresolved` otherwise — export `CLAUDE_PLUGIN_ROOT` as the directory this plugin was installed into (the one holding `skills/`) before running it.
 - The optional render check (`lib/vendor/render-check.mjs`, after `verify-html.sh`) needs Node 18+, a global `playwright` and its Chromium. It never installs them. Exit 3 means it skipped every check (missing or unlaunchable Chromium, or an external resource that could not be fetched): tell the user the render check was skipped, pass on its `[MISSING]` / `[SKIP] network` lines exactly, and continue. Exit 1 is a `[FAIL]` to fix and re-run. Certificate checks stay on unless the user sets `RENDER_CHECK_IGNORE_HTTPS_ERRORS=1`. Delivery is never blocked by it.
 - `excalidraw-diagram` Step 5 renders the diagram to PNG with
   `uv run python render_excalidraw.py` and then reads the image back to audit
@@ -65,6 +65,7 @@ run with a single `apply_patch` call, and never echo the generated HTML or
   audit rather than claiming all 23 quality items passed.
 
 - `visuals:eli5-comment` writes one HTML file plus one PNG per sheet into a temporary folder outside the target repo. It needs `gh`, Python 3, Node 18+ and `playwright` with a Chromium; `render_png.mjs` exits 3 and prints npm install steps when playwright or Chromium is missing. It pushes images to a `pr-assets/*` branch and posts the comment only after the user confirms. If image reading is unavailable, say the visual check of the PNGs was skipped.
+- `visuals:skill-explainer` runs `eli5-comment`'s scripts with the same prerequisites except `gh`, writes two PNGs per skill into a temporary folder, and publishes nothing. For a plugin with four or more skills it dispatches `task` subagents; if that is unavailable, make the skills one after another and say so.
 
 ## Troubleshooting
 

@@ -1,7 +1,7 @@
 {
   "name": "visuals",
   "version": "0.6.7",
-  "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; self-contained 1280x720 presentation decks built from one Markdown document; Excalidraw architecture and concept diagrams; and picture-sheet GitHub comments that explain a PR or issue.",
+  "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; self-contained 1280x720 presentation decks built from one Markdown document; Excalidraw architecture and concept diagrams; picture-sheet GitHub comments that explain a PR or issue; and local picture sheets that explain a skill or a whole plugin.",
   "author": {
     "name": "dEitY719",
     "url": "https://github.com/dEitY719"
@@ -25,8 +25,8 @@
   "hooks": {},
   "interface": {
     "displayName": "Visuals",
-    "shortDescription": "HTML decks, presentation decks, Excalidraw diagrams, and picture comments on PRs and issues",
-    "longDescription": "Visuals bundles the three skills that turn content into something you can show: visualize writes a single self-contained HTML file — deck, dashboard, infographic, poster, timeline — from a skeleton and a design system; slides converts one Markdown document into a self-contained 1280x720 presentation deck; excalidraw-diagram generates .excalidraw JSON that argues visually, then renders it to PNG and audits its own output before delivering; eli5-comment explains a PR, issue, or parent issue as 1200px picture sheets and posts them as one GitHub comment.",
+    "shortDescription": "HTML decks, presentation decks, Excalidraw diagrams, picture comments on PRs and issues, and picture sheets that explain skills",
+    "longDescription": "Visuals bundles the five skills that turn content into something you can show: visualize writes a single self-contained HTML file — deck, dashboard, infographic, poster, timeline — from a skeleton and a design system; slides converts one Markdown document into a self-contained 1280x720 presentation deck; excalidraw-diagram generates .excalidraw JSON that argues visually, then renders it to PNG and audits its own output before delivering; eli5-comment explains a PR, issue, or parent issue as 1200px picture sheets and posts them as one GitHub comment; skill-explainer explains a skill, or every skill in a plugin, as two local PNG sheets each.",
     "developerName": "dEitY719",
     "category": "Developer Tools",
     "capabilities": [
