@@ -93,6 +93,6 @@ node "$_skill/scripts/render_png.mjs" <out>/sheets.html <out> <접두어>   # �
 
 ## Related Skills
 
-`visuals:visualize` — 코멘트로 올리지 않는 일반 HTML 시각화(대시보드·인포그래픽·덱) · `visuals:excalidraw-diagram` — 고쳐 쓸 `.excalidraw` 다이어그램.
+`visuals:visualize` — 코멘트로 올리지 않는 일반 HTML 시각화(대시보드·인포그래픽·덱) · `visuals:excalidraw-diagram` — 고쳐 쓸 `.excalidraw` 다이어그램 · `visuals:skill-explainer` — PR이 아니라 스킬·플러그인을 설명하는 로컬 PNG(이 스킬의 스크립트를 함께 씀).
 
 출처: junyung.ahn이 만든 스킬을 허락받아 이 저장소에 맞게 옮겼다(이름, 경로, 공개 저장소 규칙을 바꿈).

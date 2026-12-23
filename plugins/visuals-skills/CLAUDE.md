@@ -7,7 +7,7 @@ text. Edit `CLAUDE.md`; never replace the symlink with a second copy.
 ## What this repo is
 
 A single-plugin skill marketplace. The plugin is named `visuals` and it bundles
-four skills that turn content into a visual deliverable:
+five skills that turn content into a visual deliverable:
 
 | Skill | Role |
 |-------|------|
@@ -15,11 +15,12 @@ four skills that turn content into a visual deliverable:
 | `slides` | One Markdown file into a 1280×720 HTML presentation from Markdown. |
 | `excalidraw-diagram` | An `.excalidraw` architecture or concept diagram, rendered to PNG and self-audited against a 23-item checklist. |
 | `eli5-comment` | 1200px picture sheets (marked screenshots, before/after flows, checks) that explain a PR, issue, or parent issue, posted as one GitHub comment after the user confirms. |
+| `skill-explainer` | Two local PNG sheets per skill — what it decides, and a before/after mockup — for one skill or every skill in a plugin. Runs `eli5-comment`'s scripts and has none of its own. |
 
 The boundary between them is the deliverable, not the topic: `.excalidraw` file
 -> `excalidraw-diagram`; Markdown in and a presentation deck out ->
-`slides`; a picture comment posted on a PR or issue -> `eli5-comment`;
-everything else visual -> `visualize`. Each `SKILL.md` ends with a "Related
+`slides`; a picture comment posted on a PR or issue -> `eli5-comment`; picture
+sheets about a skill or plugin, kept local -> `skill-explainer`; everything else visual -> `visualize`. Each `SKILL.md` ends with a "Related
 Skills" section stating that boundary — keep them in sync when you change one.
 
 The skills were extracted from `dEitY719/dotfiles` (`claude/skills/devx-*`) as a
@@ -87,7 +88,8 @@ link — one tool rename must stay one edit across all fifteen repos (NF-2).
   never echo the generated HTML or `.excalidraw` JSON back into chat — a
   summary plus a `file://` path only. `eli5-comment` is the exception: its
   scripts write an HTML file and one PNG per sheet into a temporary folder, and
-  it pushes or posts nothing until the user confirms. The
+  it pushes or posts nothing until the user confirms. `skill-explainer` follows
+  the same pattern with two PNGs per skill and never pushes or posts. The
   failure mode this prevents is documented in
   `skills/visualize/references/bedrock-safe-write.md` and
   `skills/slides/references/font-and-bedrock-safety.md`. Those two are
@@ -165,8 +167,8 @@ skills appear — so they were removed. Do not add them back, and do not add a
 custom `skills` array either; the runtime auto-scans `skills/`.
 
 **Upstream credit therefore lives in prose, not in the manifests.** `visualize`
-is by careerhackeralex, `excalidraw-diagram` by coleam00, `slides` by
-dEitY719, and `eli5-comment` is adapted, with permission, from a skill by
+is by careerhackeralex, `excalidraw-diagram` by coleam00, `slides` and
+`skill-explainer` by dEitY719, and `eli5-comment` is adapted, with permission, from a skill by
 junyung.ahn. Four places carry that attribution and all four are load-bearing:
 `README.md`'s Provenance section, `skills/visualize/SKILL.md`,
 `skills/excalidraw-diagram/README.md`, and `skills/eli5-comment/SKILL.md`. Dropping a third-party author's credit

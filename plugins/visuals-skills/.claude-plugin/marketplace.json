@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "visuals",
-      "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; self-contained 1280x720 presentation decks built from one Markdown document; Excalidraw architecture and concept diagrams; and picture-sheet GitHub comments that explain a PR or issue. Bundles the 'visualize', 'slides', 'excalidraw-diagram', and 'eli5-comment' skills.",
+      "description": "Turn any content into a visual deliverable: self-contained HTML decks, dashboards, infographics and posters; self-contained 1280x720 presentation decks built from one Markdown document; Excalidraw architecture and concept diagrams; picture-sheet GitHub comments that explain a PR or issue; and local picture sheets that explain a skill or a whole plugin. Bundles the 'visualize', 'slides', 'excalidraw-diagram', 'eli5-comment', and 'skill-explainer' skills.",
       "version": "0.6.7",
       "source": "./",
       "author": {

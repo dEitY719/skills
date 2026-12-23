@@ -96,4 +96,4 @@ Chart.js patterns → [references/chartjs-patterns.md](references/chartjs-patter
 `visuals:slides` — a Markdown file into a presentation deck;
 this skill owns everything else (dashboards, infographics, posters, horizontal
 decks) · `visuals:excalidraw-diagram` — an `.excalidraw` file, not HTML ·
-`visuals:eli5-comment` — picture sheets posted as a PR or issue comment.
+`visuals:eli5-comment` — picture sheets posted as a PR or issue comment · `visuals:skill-explainer` — local PNG sheets that explain a skill or plugin.

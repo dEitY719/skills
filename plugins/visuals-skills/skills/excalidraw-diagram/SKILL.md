@@ -97,4 +97,4 @@ eyeball it), then emit a deterministic verdict:
 `visuals:visualize` — the general-purpose sibling for dashboards, infographics,
 posters, and horizontal decks; this skill owns the `.excalidraw` file only ·
 `visuals:slides` — a Markdown file into a presentation deck, not a diagram ·
-`visuals:eli5-comment` — picture sheets posted as a PR or issue comment.
+`visuals:eli5-comment` — picture sheets posted as a PR or issue comment · `visuals:skill-explainer` — local PNG sheets that explain a skill or plugin.
