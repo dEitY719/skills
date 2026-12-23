@@ -12,6 +12,7 @@ label='가상 예제 — 실제 스킬 실행 결과가 아님'
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fails=0
+skipped=''
 ok() { printf 'ok   - %s\n' "$1"; }
 bad() { printf 'FAIL - %s\n' "$1" >&2; fails=$((fails + 1)); }
 
@@ -87,9 +88,9 @@ case $rc in
       [ "$(printf '%s\n' "$out" | sed -n 's/.*\.png\t//p' | sort -u | wc -l)" -eq 1 ]; then
       ok "mockup renders before and after at one size"
     else bad "mockup sizes differ or a side is missing: $out"; fi ;;
-  3 | 127) printf 'skip - mockup render (no playwright, Chromium or Node)\n' ;;
+  3 | 127) skipped=' (mockup render skipped: no playwright, Chromium or Node)' ;;
   *) bad "mockup render failed ($rc): $out" ;;
 esac
 
 [ "$fails" -eq 0 ] || { printf '[FAIL] skill-explainer: %d check(s) failed\n' "$fails" >&2; exit 1; }
-printf '[OK] skill-explainer\n'
+printf '[OK] skill-explainer%s\n' "$skipped"
