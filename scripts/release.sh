@@ -43,11 +43,13 @@ for name; do
         git diff --quiet FETCH_HEAD "$tree" -- "${shipped[@]/#/$rel}" && continue
         theirs=$(jq -r .version <<<"$published")
         ours=$(jq -r .version "$manifest")
+        merged=$(git show "$tree:${rel}.claude-plugin/plugin.json" | jq -r .version)
+        [ "$merged" = "$theirs" ] || continue # already bumped here
         if [ "$theirs" = "$ours" ]; then
             python3 -I "$(dirname "$0")/bump_version.py" "$dir"
-        elif ! printf '%s\n' "$theirs" "$ours" | sort -VC; then
-            # Bumped on the mirror itself: a merge would keep that version for new content.
-            echo "::error::mirror $name is at $theirs, ahead of $dir at $ours; restore $ours on the mirror, versions are bumped only here"
+        else
+            # Version changed on the mirror itself: the merge would keep it for new content.
+            echo "::error::mirror $name changed the version of $dir from $ours to $theirs; restore $ours on the mirror, versions are bumped only here"
             held[$name]=1
         fi
     done
@@ -73,6 +75,8 @@ for name; do
             fail=1
             continue
         fi
+        edited=$(git diff --name-only --no-renames --diff-filter=MD "$sha" "$tree")
+        [ -z "$edited" ] || echo "::warning::mirror $name keeps its own edits to files from plugins/$name: ${edited//$'\n'/ }"
         sha=$(git "${bot[@]}" commit-tree "$tree" -p "$sha" -p "$main" -m 'chore(release): merge mirror main')
     fi
     git push "$base/$name.git" "$sha:refs/heads/main" || fail=1

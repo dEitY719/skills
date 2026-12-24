@@ -122,16 +122,25 @@ echo theirs >plugins/a/skills/s && echo new >plugins/a/skills/new && git add -A 
 run || { echo "FAIL  must release once both sides agree"; exit 1; }
 check "$(ver a) $(mirror a skills/s) $(mirror a skills/new)" "0.2.3 theirs new" "released after the conflict is settled"
 
-# version bumped on the mirror itself: fail instead of publishing under that version
+# a mirror edit that merges cleanly into a file from here is kept, and reported
+direct README.md mirror-doc
+echo v6 >plugins/a/skills/s && save v6
+out=$(bash scripts/release.sh "$tmp" a 2>&1) || { echo "FAIL  clean mirror edit must release: $out"; exit 1; }
+[[ $out == *'::warning::mirror a '*README.md* ]] || { echo "FAIL  mirror edit not reported: $out"; exit 1; }
+check "$(ver a) $(mirror a README.md) $(mirror a skills/s)" "0.2.4 mirror-doc v6" "clean mirror edit is kept"
+
+# version changed on the mirror itself: fail instead of publishing under that version
 git clone -q -b main "$tmp/b.git" "$tmp/direct-b"
-echo '{"version": "0.9.0"}' >"$tmp/direct-b/.claude-plugin/plugin.json"
-git -C "$tmp/direct-b" commit -qam bump && git -C "$tmp/direct-b" push -q
-ahead=$(head b)
-echo b3 >plugins/b/skills/s && save mirror-ahead
-out=$(bash scripts/release.sh "$tmp" b 2>&1) && { echo "FAIL  mirror with a newer version must fail"; exit 1; }
-[[ $out == *'::error::mirror b is at 0.9.0'* ]] || { echo "FAIL  newer mirror version not reported: $out"; exit 1; }
-check "$(head b)" "$ahead" "mirror with a newer version is left untouched"
-git -C "$tmp/direct-b" revert --no-edit HEAD >/dev/null && git -C "$tmp/direct-b" push -q
+echo b3 >plugins/b/skills/s && save mirror-version
+for v in 0.9.0 0.0.1; do
+    echo "{\"version\": \"$v\"}" >"$tmp/direct-b/.claude-plugin/plugin.json"
+    git -C "$tmp/direct-b" commit -qam version && git -C "$tmp/direct-b" push -q
+    own=$(head b)
+    out=$(bash scripts/release.sh "$tmp" b 2>&1) && { echo "FAIL  mirror with its own version must fail ($v)"; exit 1; }
+    [[ $out == *"::error::mirror b changed the version"*"to $v;"* ]] || { echo "FAIL  mirror version not reported: $out"; exit 1; }
+    check "$(head b)" "$own" "mirror with its own version is left untouched ($v)"
+    git -C "$tmp/direct-b" revert --no-edit HEAD >/dev/null && git -C "$tmp/direct-b" push -q
+done
 before=$(jq -r .version plugins/b/.claude-plugin/plugin.json)
 run || { echo "FAIL  must release once the mirror version is restored"; exit 1; }
 check "$(ver b) $(mirror b skills/s)" "${before%.*}.$((${before##*.} + 1)) b3" "released after the version is restored"
