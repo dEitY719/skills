@@ -94,6 +94,7 @@ make uninstall trader-news                                   # 한 항목 제거
 - 키 없는 데모 (합성 자료, 네트워크 안 씀. 하위 스킬 9개가 필요하므로 묶음 전체를 설치한 뒤):
   `python3 ~/.agents/skills/krcommon/demo.py --dir trader-kr-demo`
 - `make add` 는 공유 디렉터리를 감지하지 않는다. 그런 저장소는 등록 뒤 `skills.json` 항목에 `shared` 를 직접 적는다.
+  `shared` 는 스킬 폴더 바로 옆에 있는 디렉터리의 이름이다. 스킬 이름·스킬 경로와 겹치면 검증에서 거부한다.
 
 ## 새 스킬 저장소 추가 (`make add`)
 
