@@ -10,7 +10,8 @@ Development monorepo for the *-skills plugin repos. Issues and PRs go here.
 ## Release
 
 - After validation on `main`, `scripts/release.sh` publishes each mirror in the repo variable `MIRROR_ALLOWLIST`. Never force-push a mirror.
-- A non-fast-forward failure means someone committed to the mirror: bring that commit into `plugins/<repo>/` here, then re-run.
+- Commits made on a mirror itself (for example, picture assets) are kept: the release pushes a merge of the split and the mirror's `main`. Do not copy them into `plugins/<repo>/`.
+- A merge conflict fails that mirror's release, never auto-resolved: the same file changed on both sides. Make `plugins/<repo>/` and the mirror agree on that file with a normal commit, then re-run.
 - Versions are per plugin. When `skills/`, `lib/`, `hooks/`, `commands/` or `agents/` differ from the mirror, the release patch-bumps that plugin; bump by hand only for minor or major.
 - Never hardcode a git host or owner in scripts or workflows.
 - No emojis. Do not commit secrets.

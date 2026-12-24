@@ -48,13 +48,11 @@ echo doc >plugins/a/README.md && git add -A && save doc
 run
 check "$(ver a) $(mirror a README.md)" "0.1.10 doc" "docs publish without bump"
 
-sed -i 's/0\.1\.10/0.2.0/' plugins/a/.claude-plugin/*.json
+sed -i 's/0\.1\.10/0.2.0/' plugins/a/.claude-plugin/*.json plugins/a/.hermes-plugin/plugin.yaml
 echo v3 >plugins/a/skills/s && save manual
 run
 check "$(ver a)" 0.2.0 "manual bump wins"
 
-git clone -q "$tmp/a.git" "$tmp/direct"
-git -C "$tmp/direct" commit -q --allow-empty -m direct && git -C "$tmp/direct" push -q
 # multi-plugin repo: each nested plugin bumps alone, its marketplace entry too
 for u in x y; do
     mkdir -p plugins/m/$u/.claude-plugin plugins/m/$u/hooks
@@ -81,6 +79,43 @@ bash scripts/release.sh "$tmp" n >/dev/null 2>&1 || { echo "FAIL  empty mirror m
 check "$(ver n) $(mirror n skills/s)" "0.1.0 v1" "empty mirror published without bump"
 if bash scripts/release.sh "$tmp" missing >/dev/null 2>&1; then echo "FAIL  nonexistent mirror must fail"; exit 1; fi
 
-echo v4 >plugins/a/skills/s && save after-direct
-if run; then echo "FAIL  diverged mirror must fail"; exit 1; fi
+# commits made on the mirror itself: kept by a merge, on this release and later ones
+head() { git -C "$tmp/$1.git" rev-parse main; }
+split() { git subtree split -q --prefix="plugins/$1"; }
+in_mirror() { git -C "$tmp/a.git" merge-base --is-ancestor "$1" main || { echo "FAIL  $2"; exit 1; }; }
+direct() { # <file> <content>: commit one file straight to mirror a
+    git -C "$tmp/direct" pull -q --ff-only
+    mkdir -p "$(dirname "$tmp/direct/$1")"
+    echo "$2" >"$tmp/direct/$1"
+    git -C "$tmp/direct" add -A && git -C "$tmp/direct" commit -qm direct && git -C "$tmp/direct" push -q
+}
+check "$(head a)" "$(split a)" "plain mirror gets the split sha itself"
+git clone -q -b main "$tmp/a.git" "$tmp/direct"
+direct docs/pic.png pic
+direct skills/pic.png pic
+pic=$(head a)
+run
+check "$(head a) $(git status --porcelain)" "$pic " "mirror-only files: nothing to publish, no bump"
+
+for v in v4 v5; do
+    echo $v >plugins/a/skills/s && save $v
+    run || { echo "FAIL  mirror with its own commits must release ($v)"; exit 1; }
+    in_mirror "$pic" "mirror commit lost ($v)"
+    in_mirror "$(split a)" "split sha not published ($v)"
+    check "$(mirror a skills/s) $(mirror a docs/pic.png) $(mirror a skills/pic.png)" "$v pic pic" "merged content"
+    merged=$(head a)
+    run
+    check "$(head a)" "$merged" "rerun after a merge push is a no-op ($v)"
+done
+check "$(ver a)" 0.2.2 "one bump per changed release"
+
+# same file changed on both sides: fail, leave the mirror alone, still publish the others
+direct skills/s theirs
+theirs=$(head a)
+echo ours >plugins/a/skills/s && echo b2 >plugins/b/skills/s && save conflict
+out=$(bash scripts/release.sh "$tmp" a b 2>&1) && { echo "FAIL  conflicting mirror must fail"; exit 1; }
+[[ $out == *'::error::'*'mirror a'*skills/s* ]] || { echo "FAIL  conflict not reported: $out"; exit 1; }
+check "$(head a) $(mirror b skills/s)" "$theirs b2" "conflict leaves its mirror untouched, others publish"
+check "$(git status --porcelain)$(git symbolic-ref --short HEAD)" main "checkout stays clean on main"
+if grep -nE 'force|push .*( -f| "?\+)' scripts/release.sh; then echo "FAIL  release.sh must never force-push"; exit 1; fi
 echo "ok    release behaves"
