@@ -1,6 +1,6 @@
 {
   "name": "visuals-skills",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "description": "Skills for turning content into HTML decks, presentation decks, Excalidraw diagrams, picture comments on PRs and issues, and picture sheets that explain skills",
   "type": "module",
   "main": ".opencode/plugins/visuals.js",

@@ -1,6 +1,6 @@
 {
   "name": "visuals",
   "description": "HTML decks, presentation decks, Excalidraw diagrams, picture comments on PRs and issues, and picture sheets that explain skills",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "contextFileName": "GEMINI.md"
 }
