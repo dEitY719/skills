@@ -242,6 +242,9 @@ new_mirror
 sed -n '1,2p' "$WORK/urls" > "$WORK/urls.cut"
 merge_a pr-assets/t 2 "$WORK/urls.cut"
 check "merge: 잘린 URL 목록 거부(PR 안 만듦)" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
+printf '%s' "$(sed '3s/raw=true$/ra/' "$WORK/urls")" > "$WORK/urls.tail"
+merge_a pr-assets/t 2 "$WORK/urls.tail"
+check "merge: 개행 없이 잘린 마지막 행 거부" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
 sed '2p; 3d' "$WORK/urls" > "$WORK/urls.dup"
 merge_a pr-assets/t 2 "$WORK/urls.dup"
 check "merge: 같은 주소가 겹친 목록 거부" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out"'
