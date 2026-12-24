@@ -45,7 +45,7 @@ for name; do
         ours=$(jq -r .version "$manifest")
         if [ "$theirs" = "$ours" ]; then
             python3 -I "$(dirname "$0")/bump_version.py" "$dir"
-        elif [ "$(printf '%s\n' "$theirs" "$ours" | sort -V | tail -n1)" != "$ours" ]; then
+        elif ! printf '%s\n' "$theirs" "$ours" | sort -VC; then
             # Bumped on the mirror itself: a merge would keep that version for new content.
             echo "::error::mirror $name is at $theirs, ahead of $dir at $ours; restore $ours on the mirror, versions are bumped only here"
             held[$name]=1
