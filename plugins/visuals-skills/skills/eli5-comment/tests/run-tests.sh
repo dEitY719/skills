@@ -213,7 +213,6 @@ new_mirror() { # main 에 플러그인 파일이 있는 미러와 그 클론을 
   echo plugin > "$WORK/mirror/README.md"
   [[ -z "${1:-}" ]] || echo "$1" > "$WORK/mirror/$TOPIC/a.png"
   git -C "$WORK/mirror" add . && git -C "$WORK/mirror" commit -q -m init && git -C "$WORK/mirror" push -q origin HEAD:main
-  : > "$M_LOG"
   (cd "$WORK/mirror" && PATH="$WORK/mbin:$PATH" bash "$SCRIPTS/publish_assets.sh" pr-assets/t "$TOPIC" "$WORK/a.png" "$WORK/b.png") > "$WORK/urls"
   # shellcheck disable=SC2034 # check() 의 eval 문자열 안에서 쓴다
   ORPHAN="$(awk '/^commit/{print $2}' "$WORK/urls")"
