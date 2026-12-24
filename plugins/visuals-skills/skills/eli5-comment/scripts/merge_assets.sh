@@ -39,7 +39,7 @@ COMMIT="$(sed -nE '1s/^commit ([0-9a-f]{40,64})$/\1/p' "$LIST")"
 [[ -n "$COMMIT" ]] || fail 2 "$LIST 첫 행이 'commit <SHA>' 가 아님"
 [[ "$(grep -c '' "$LIST")" -eq $((COUNT + 1)) ]] || fail 2 "$LIST 가 $((COUNT + 1)) 행이 아님 — 출력이 잘렸는지 확인"
 PATHS=()
-while IFS= read -r line; do
+while IFS= read -r line || [[ -n "$line" ]]; do # 개행 없이 잘린 마지막 행도 검사한다
   p="${line#"$URL/blob/$COMMIT/"}"
   [[ "$p" != "$line" && "$p" == *'?raw=true' ]] || fail 2 "$URL 의 $COMMIT 고정 주소가 아님: $line"
   PATHS+=("${p%'?raw=true'}")

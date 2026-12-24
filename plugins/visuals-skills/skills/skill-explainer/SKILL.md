@@ -84,7 +84,7 @@ node "$_eli5/scripts/render_png.mjs" <out>/<skill>/compare.html <out>/<skill> <s
 
 ### 6. 게시한다 (플러그인 모드)
 
-[references/publish-flow.md](references/publish-flow.md)를 읽고 그 6단계를 따른다: 대상 확정·확인 → 그림 push → 무공통이력 우회 → PR·merge commit 병합 → 검증 → 이슈 게시. **그림은 플러그인과 같은 이름의 미러 저장소에, 정리 이슈와 코멘트는 모노레포에** 둔다. 미러가 없으면 다른 저장소를 고르지 말고 멈춘다. push 전에 저장소와 브랜치를 한 번 보여 주고 확인받으며, 거절하거나 확인받을 수 없으면 5단계에서 끝낸다. 끝나면 5단계 보고 아래에 `published issue=<이슈 주소> pr=<PR 주소> comments=<N>`을 붙인다.
+[references/publish-flow.md](references/publish-flow.md)를 읽고 그 6단계를 따른다: 대상 확정·확인 → 그림 push → 무공통이력 우회 → PR·merge commit 병합 → 검증 → 이슈 게시. **그림은 플러그인과 같은 이름의 미러 저장소에, 정리 이슈와 코멘트는 모노레포에** 둔다. 미러가 없으면 다른 저장소를 고르지 말고 멈춘다. push 전에 저장소와 브랜치를 한 번 보여 주고 확인받는다(이번 요청에서 올리라고 분명히 했으면 그 말이 확인이다). 거절하거나 확인받을 수 없으면 5단계에서 끝낸다. 끝나면 5단계 보고 아래에 `published issue=<이슈 주소> pr=<PR 주소> comments=<N>`을 붙인다.
 
 ## 하지 않는 일
 
