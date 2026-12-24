@@ -65,7 +65,7 @@ run with a single `apply_patch` call, and never echo the generated HTML or
   audit rather than claiming all 23 quality items passed.
 
 - `visuals:eli5-comment` writes one HTML file plus one PNG per sheet into a temporary folder outside the target repo. It needs `gh`, Python 3, Node 18+ and `playwright` with a Chromium; `render_png.mjs` exits 3 and prints npm install steps when playwright or Chromium is missing. It pushes images to a `pr-assets/*` branch and posts the comment only after the user confirms. If image reading is unavailable, say the visual check of the PNGs was skipped.
-- `visuals:skill-explainer` runs `eli5-comment`'s scripts with the same prerequisites except `gh`, writes two PNGs per skill into a temporary folder, and publishes nothing. For a plugin with four or more skills it dispatches `task` subagents; if that is unavailable, make the skills one after another and say so.
+- `visuals:skill-explainer` runs `eli5-comment`'s scripts with the same prerequisites and writes two PNGs per skill into a temporary folder. For a whole plugin it can also publish: after one confirmation it pushes the PNGs to the plugin's mirror repo, merges them into `main` with a merge commit, and posts one issue with a comment per skill in the monorepo; that part needs `gh` and git 2.38+. For a plugin with four or more skills it dispatches `task` subagents; if that is unavailable, make the skills one after another and say so.
 
 ## Troubleshooting
 

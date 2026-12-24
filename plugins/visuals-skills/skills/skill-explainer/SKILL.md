@@ -1,8 +1,9 @@
 ---
 name: skill-explainer
 description: >-
-  Explain a skill, or every skill in a plugin, as local 1200px PNGs: one
-  what-it-does sheet and one before/after mockup sheet per skill. Use for
+  Explain a skill, or every skill in a plugin, as 1200px PNGs: one
+  what-it-does sheet and one before/after mockup sheet per skill. Plugin mode
+  can publish them to GitHub once confirmed. Use for
   /visuals:skill-explainer, "이 스킬 그림으로 설명해줘". PR·이슈 그림은
   visuals:eli5-comment.
 argument-hint: "<skill-name | plugin-name> [--out <dir>] | -h"
@@ -23,7 +24,7 @@ metadata:
 ## 두 모드
 
 - `/visuals:skill-explainer <skill-name>` — 스킬 1개, PNG 2장.
-- `/visuals:skill-explainer <plugin-name>` — 플러그인의 모든 스킬, 스킬마다 PNG 2장. 스킬이 4개 이상이면 워커에게 나눠 병렬로 만든다.
+- `/visuals:skill-explainer <plugin-name>` — 플러그인의 모든 스킬, 스킬마다 PNG 2장. 스킬이 4개 이상이면 워커에게 나눠 병렬로 만든다. 확인을 받으면 GitHub에 게시까지 한다(6단계).
 
 이름으로 원문을 찾는 순서, 이름이 겹칠 때, 워커 분배는 [references/targets.md](references/targets.md)를 읽고 따른다.
 
@@ -45,7 +46,7 @@ fi
 [ -n "$_eli5" ] && [ -f "$_eli5/scripts/build_sheets.py" ] || { printf '[FAIL] skill dir unresolved — export HERMES_SKILL_DIR=<this skill dir> or CLAUDE_PLUGIN_ROOT=<plugin dir>\n' >&2; false; }
 ```
 
-## 흐름: 1 원문 → 2 설명 장 → 3 예제 장 → 4 렌더·검증 → 5 보고
+## 흐름: 1 원문 → 2 설명 장 → 3 예제 장 → 4 렌더·검증 → 5 보고 → 6 게시(플러그인 모드)
 
 ### 1. 원문을 읽는다
 
@@ -79,11 +80,15 @@ node "$_eli5/scripts/render_png.mjs" <out>/<skill>/compare.html <out>/<skill> <s
 <PNG 절대 경로, 한 줄에 하나>
 ```
 
-실패하면 `[FAIL] visuals:skill-explainer target=<이름> step=<1-5> reason=<한 줄>`. 플러그인 모드에서 일부만 실패하면 `[WARN]`으로 시작하고 실패한 스킬마다 이 이유를 한 줄씩 적는다.
+실패하면 `[FAIL] visuals:skill-explainer target=<이름> step=<1-6> reason=<한 줄>`. 플러그인 모드에서 일부만 실패하면 `[WARN]`으로 시작하고 실패한 스킬마다 이 이유를 한 줄씩 적는다.
+
+### 6. 게시한다 (플러그인 모드)
+
+[references/publish-flow.md](references/publish-flow.md)를 읽고 그 6단계를 따른다: 대상 확정·확인 → 그림 push → 무공통이력 우회 → PR·merge commit 병합 → 검증 → 이슈 게시. **그림은 플러그인과 같은 이름의 미러 저장소에, 정리 이슈와 코멘트는 모노레포에** 둔다. 미러가 없으면 다른 저장소를 고르지 말고 멈춘다. push 전에 저장소와 브랜치를 한 번 보여 주고 확인받으며, 거절하거나 확인받을 수 없으면 5단계에서 끝낸다. 끝나면 5단계 보고 아래에 `published issue=<이슈 주소> pr=<PR 주소> comments=<N>`을 붙인다.
 
 ## 하지 않는 일
 
-- **GitHub 게시.** 산출물은 로컬 PNG까지다. push도 코멘트도 하지 않는다. 올리고 싶다는 사용자에게는 eli5-comment의 게시 절차([publish.md](../eli5-comment/references/publish.md))를 안내만 한다.
+- **스킬 1개 모드의 자동 게시.** 로컬 PNG까지만 만든다. 올리고 싶다는 사용자에게는 eli5-comment의 게시 절차([publish.md](../eli5-comment/references/publish.md))를 안내한다.
 - **전량 자동화.** 명세 작성, 목업 설계, 원문에서 값 뽑기는 매번 읽고 판단한다. 틀에 값만 끼우는 스크립트를 만들지 않는다.
 
 ## Related Skills

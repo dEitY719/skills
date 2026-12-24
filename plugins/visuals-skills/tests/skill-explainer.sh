@@ -21,7 +21,7 @@ block() {
   awk -v open="\`\`\`$2" '$0 == open && !n { n = 1; on = 1; next } on && /^```/ { exit } on' "$1"
 }
 
-for f in "$skill/SKILL.md" "$skill/references/"{help,targets,explain-sheet,compare-sheet}.md; do
+for f in "$skill/SKILL.md" "$skill/references/"{help,targets,explain-sheet,compare-sheet,publish-flow}.md; do
   [ -f "$f" ] || { bad "$f is missing"; exit 1; }
 done
 
@@ -91,6 +91,18 @@ case $rc in
   3 | 127) skipped=' (mockup render skipped: no playwright, Chromium or Node)' ;;
   *) bad "mockup render failed ($rc): $out" ;;
 esac
+
+# 6. Publishing is step 6, and its reference keeps the decisions that were once
+#    re-made on every run: which repo, which merge strategy, how to verify.
+if grep -q '^### 6\. 게시' "$skill/SKILL.md" && grep -qF '(references/publish-flow.md)' "$skill/SKILL.md" &&
+  ! grep -qF -- '- **GitHub 게시.**' "$skill/SKILL.md"; then ok "publish is step 6, not a ban"; else bad "SKILL.md lacks step 6 or still bans publishing"; fi
+flow=$skill/references/publish-flow.md
+for want in '**미러 저장소**' '**모노레포**' 'merge_assets.sh' '--allow-unrelated-histories' 'merge-base --is-ancestor' '?ref=<커밋>' '2N+1' '404'; do
+  if grep -qF -- "$want" "$flow"; then ok "publish-flow states $want"; else bad "publish-flow.md lost '$want'"; fi
+done
+while read -r s; do
+  if [ -f "skills/eli5-comment/scripts/$s" ]; then ok "publish-flow script $s exists"; else bad "publish-flow.md names a missing script: $s"; fi
+done < <(grep -oE 'scripts/[a-z_]+\.(sh|py)' "$flow" | sed 's#.*/##' | sort -u)
 
 [ "$fails" -eq 0 ] || { printf '[FAIL] skill-explainer: %d check(s) failed\n' "$fails" >&2; exit 1; }
 printf '[OK] skill-explainer%s\n' "$skipped"

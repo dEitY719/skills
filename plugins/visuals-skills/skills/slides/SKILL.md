@@ -33,4 +33,4 @@ Report `[OK] visuals:slides slides=<n> out=<path>` and `file://<absolute-path>`,
 
 ## Related Skills
 
-`visuals:visualize` — dashboards, infographics, posters, and other visual HTML · `visuals:excalidraw-diagram` — editable architecture or concept diagrams · `visuals:eli5-comment` — picture sheets posted as a PR or issue comment · `visuals:skill-explainer` — local PNG sheets that explain a skill or plugin.
+`visuals:visualize` — dashboards, infographics, posters, and other visual HTML · `visuals:excalidraw-diagram` — editable architecture or concept diagrams · `visuals:eli5-comment` — picture sheets posted as a PR or issue comment · `visuals:skill-explainer` — PNG sheets that explain a skill or plugin.

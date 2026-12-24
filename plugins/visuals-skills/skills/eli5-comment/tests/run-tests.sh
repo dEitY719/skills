@@ -7,6 +7,7 @@
 # - publish_assets.sh: 임시 bare 저장소를 원격으로 삼아 push·고정 주소·두 번째 커밋을 보고,
 #   pr-assets/* 가 아닌 브랜치 이름은 거부하는지 본다.
 # - publish_assets.sh --in-repo: 작업 브랜치에 docs/pr-assets/<이름> 커밋·push·head 고정 주소, 재실행, 거부 경우를 본다.
+# - merge_assets.sh: 가짜 gh 와 bare 저장소로 무공통이력 우회 → PR → merge commit → 조상·blob 검증과 거부 경우를 본다.
 # - comment.py: 가짜 gh 로 미리 보기 / 새 코멘트 / 같은 key 고침 / 없는 그림 거부 / --repin 을 본다.
 # - render_png.mjs: playwright 와 Chromium 이 있으면 PNG 크기까지 본다(없으면 exit 3 → 건너뜀).
 # 픽스처는 모두 이 파일이 임시 디렉터리에 만든다.
@@ -171,6 +172,92 @@ check "in-repo: 같은 내용이면 새 커밋 없음(재개)" 'grep -q "^commit
 check "in-repo: 분리된 HEAD 거부" '[[ "$(cat "$WORK/in-detached.rc")" == 2 ]] && grep -q "분리된 HEAD" "$WORK/in-detached"'
 check "in-repo: 기본 브랜치 거부" '[[ "$(cat "$WORK/in-main.rc")" == 2 ]]'
 check "in-repo: 절대·상위 경로 폴더 거부" '[[ "$(grep -c " 2$" "$WORK/in-baddir")" == 3 ]]'
+
+# ── merge_assets.sh (가짜 gh + bare 저장소) ─────────────────────────
+mkdir -p "$WORK/mbin"
+cat > "$WORK/mbin/gh" <<'SH'
+#!/usr/bin/env bash
+# 가짜 gh: PR 을 $M_BARE 에 실제로 병합한다. GitHub 처럼 공통 이력이 없는 브랜치의 PR 은 거부한다.
+echo "$*" >> "$M_LOG"
+g() { git --git-dir="$M_BARE" "$@"; }
+b=refs/heads/pr-assets/t
+case "$*" in
+  *mergeCommitAllowed*) printf 'https://git.example.invalid/o/m\t%s\n' "${M_ALLOW:-true}" ;;
+  "repo view"*) echo "https://git.example.invalid/o/m" ;;
+  "pr list"*) ;;
+  "pr create"*)
+    g merge-base main "$b" >/dev/null || { echo "pr-assets/t has no history in common with main" >&2; exit 1; }
+    echo "https://git.example.invalid/o/m/pull/1" ;;
+  "pr merge"*)
+    [[ "$*" == *" --merge "* && "$*" == *"--match-head-commit $(g rev-parse "$b")"* ]] || { echo "bad merge args: $*" >&2; exit 1; }
+    if [[ -n "${M_SQUASH:-}" ]]; then new=$(g commit-tree "$b^{tree}" -p main -m squash)
+    else new=$(g commit-tree "$b^{tree}" -p main -p "$b" -m merge); fi
+    g update-ref refs/heads/main "$new"
+    [[ "$*" != *--delete-branch* ]] || g update-ref -d "$b" ;;
+  "api --hostname git.example.invalid repos/o/m/contents/"*)
+    [[ -z "${M_NOBLOB:-}" ]] || { echo "Not Found" >&2; exit 1; }
+    p="${4#repos/o/m/contents/}"
+    g rev-parse "${p#*\?ref=}:${p%%\?ref=*}" ;;
+  *) echo "unexpected: $*" >&2; exit 9 ;;
+esac
+SH
+chmod +x "$WORK/mbin/gh"
+export M_LOG="$WORK/m.log" M_BARE="$WORK/mirror.git"
+TOPIC=docs/pr-assets/t
+
+new_mirror() { # main 에 플러그인 파일이 있는 미러와 그 클론을 새로 만들고, 그림 2장을 pr-assets/t 에 올린다
+  rm -rf "$M_BARE" "$WORK/mirror"
+  git init -q --bare -b main "$M_BARE"
+  git clone -q "$M_BARE" "$WORK/mirror" 2>/dev/null
+  mkdir -p "$WORK/mirror/$TOPIC"
+  echo plugin > "$WORK/mirror/README.md"
+  [[ -z "${1:-}" ]] || echo "$1" > "$WORK/mirror/$TOPIC/a.png"
+  git -C "$WORK/mirror" add . && git -C "$WORK/mirror" commit -q -m init && git -C "$WORK/mirror" push -q origin HEAD:main
+  : > "$M_LOG"
+  (cd "$WORK/mirror" && PATH="$WORK/mbin:$PATH" bash "$SCRIPTS/publish_assets.sh" pr-assets/t "$TOPIC" "$WORK/a.png" "$WORK/b.png") > "$WORK/urls"
+  # shellcheck disable=SC2034 # check() 의 eval 문자열 안에서 쓴다
+  ORPHAN="$(awk '/^commit/{print $2}' "$WORK/urls")"
+  : > "$M_LOG"
+}
+merge_a() { # 종료 코드는 $rc, 출력은 $WORK/m.out
+  rc=0
+  (cd "$WORK/mirror" && PATH="$WORK/mbin:$PATH" bash "$SCRIPTS/merge_assets.sh" "$@") > "$WORK/m.out" 2>&1 || rc=$?
+}
+mg() { git --git-dir="$M_BARE" "$@"; }
+
+new_mirror
+merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: 부모 없는 그림 브랜치를 PR 로 병합" '[[ "$rc" -eq 0 ]] && grep -q "^\[OK\] merged pr=https://git.example.invalid/o/m/pull/1 " "$WORK/m.out"'
+check "merge: 고정 주소 커밋이 main 의 조상(merge commit)" 'mg merge-base --is-ancestor "$ORPHAN" main && [[ "$(mg rev-list --parents -1 main | wc -w)" -eq 3 ]]'
+check "merge: 병합 뒤 그림 브랜치를 지움" '! mg rev-parse -q --verify refs/heads/pr-assets/t >/dev/null'
+check "merge: 미러 파일과 그림이 main 에 함께 있음" '[[ "$(mg ls-tree -r --name-only main | tr "\n" " ")" == "README.md $TOPIC/a.png $TOPIC/b.png " ]]'
+check "merge: 작업 트리는 그대로" '[[ -z "$(git -C "$WORK/mirror" status --porcelain)" ]]'
+: > "$M_LOG"
+merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: 이미 병합됐으면 검증만 다시 함(재개)" '[[ "$rc" -eq 0 ]] && ! grep -qE "^pr (create|merge)" "$M_LOG"'
+M_NOBLOB=1 merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: API 에서 그림이 안 보이면 실패" '[[ "$rc" -eq 1 ]] && grep -q "step=5" "$WORK/m.out"'
+
+new_mirror
+sed -n '1,2p' "$WORK/urls" > "$WORK/urls.cut"
+merge_a pr-assets/t 2 "$WORK/urls.cut"
+check "merge: 잘린 URL 목록 거부(PR 안 만듦)" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
+sed '2p; 3d' "$WORK/urls" > "$WORK/urls.dup"
+merge_a pr-assets/t 2 "$WORK/urls.dup"
+check "merge: 같은 주소가 겹친 목록 거부" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out"'
+sed 's#/o/m/#/o/mother/#' "$WORK/urls" > "$WORK/urls.other"
+merge_a pr-assets/t 2 "$WORK/urls.other"
+check "merge: 다른 저장소의 URL 목록 거부" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
+M_ALLOW=false merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: merge commit 을 막아 둔 저장소는 PR 전에 멈춤" '[[ "$rc" -eq 1 ]] && grep -q "step=1" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
+merge_a feature/x 2 "$WORK/urls"
+check "merge: pr-assets/* 가 아닌 브랜치 거부" '[[ "$rc" -eq 2 ]]'
+M_SQUASH=1 merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: squash 로 병합되면 조상 검증이 잡음" '[[ "$rc" -eq 1 ]] && grep -q "step=5" "$WORK/m.out" && grep -q "$ORPHAN:refs/heads/pr-assets/t" "$WORK/m.out"'
+
+new_mirror old
+merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: main 의 같은 경로 그림과 다르면 덮어쓰지 않고 멈춤" '[[ "$rc" -eq 1 ]] && grep -q "step=3" "$WORK/m.out" && [[ "$(mg rev-parse pr-assets/t)" == "$ORPHAN" && "$(mg show "main:$TOPIC/a.png")" == old ]]'
 
 # ── comment.py (가짜 gh) ────────────────────────────────────────────
 mkdir -p "$WORK/bin"
