@@ -1,7 +1,8 @@
 # visuals:skill-explainer
 
 스킬 하나, 또는 플러그인의 모든 스킬을 스킬당 PNG 2장(설명 장 · 전·후 예제 장)으로 설명한다.
-로컬 PNG까지만 만든다. GitHub에 올리지 않는다.
+플러그인 이름을 주면 확인을 받은 뒤 그림을 미러 저장소에, 정리 이슈와 코멘트를 모노레포에 올린다.
+스킬 하나면 로컬 PNG까지만 만든다.
 
 ## Usage
 
@@ -37,4 +38,4 @@
 
 ## 필요한 것
 
-Python 3, Node 18+, `playwright`(Chromium), 같은 플러그인의 `eli5-comment` 스킬.
+Python 3, Node 18+, `playwright`(Chromium), 같은 플러그인의 `eli5-comment` 스킬. 게시하려면 로그인된 `gh`와 git 2.38 이상.

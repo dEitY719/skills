@@ -89,10 +89,10 @@ node "$_skill/scripts/render_png.mjs" <out>/sheets.html <out> <접두어>   # �
 
 ## 스크립트
 
-`scripts/build_sheets.py`(명세 → HTML, 표준 라이브러리만) · `scripts/render_png.mjs`(HTML → 장마다 PNG) · `scripts/publish_assets.sh`(`pr-assets/*` 브랜치에, 또는 `--in-repo`로 PR 브랜치의 `docs/pr-assets/`에 그림 커밋·push, 고정 주소 출력) · `scripts/comment.py`(숨은 표지로 코멘트 하나를 만들거나 고침, 기본은 미리 보기, `--repin <sha>`는 머지 후 주소 SHA만 바꿈). 시험은 `tests/run-tests.sh`이고 실제 GitHub에 접속하지 않는다.
+`scripts/build_sheets.py`(명세 → HTML, 표준 라이브러리만) · `scripts/render_png.mjs`(HTML → 장마다 PNG) · `scripts/publish_assets.sh`(`pr-assets/*` 브랜치에, 또는 `--in-repo`로 PR 브랜치의 `docs/pr-assets/`에 그림 커밋·push, 고정 주소 출력) · `scripts/merge_assets.sh`(그 그림 브랜치를 PR로 `main`에 merge commit 병합하고 고정 주소를 검증) · `scripts/comment.py`(숨은 표지로 코멘트 하나를 만들거나 고침, 기본은 미리 보기, `--repin <sha>`는 머지 후 주소 SHA만 바꿈). 시험은 `tests/run-tests.sh`이고 실제 GitHub에 접속하지 않는다.
 
 ## Related Skills
 
-`visuals:visualize` — 코멘트로 올리지 않는 일반 HTML 시각화(대시보드·인포그래픽·덱) · `visuals:excalidraw-diagram` — 고쳐 쓸 `.excalidraw` 다이어그램 · `visuals:skill-explainer` — PR이 아니라 스킬·플러그인을 설명하는 로컬 PNG(이 스킬의 스크립트를 함께 씀).
+`visuals:visualize` — 코멘트로 올리지 않는 일반 HTML 시각화(대시보드·인포그래픽·덱) · `visuals:excalidraw-diagram` — 고쳐 쓸 `.excalidraw` 다이어그램 · `visuals:skill-explainer` — PR이 아니라 스킬·플러그인을 설명하는 PNG(이 스킬의 스크립트를 함께 씀).
 
 출처: junyung.ahn이 만든 스킬을 허락받아 이 저장소에 맞게 옮겼다(이름, 경로, 공개 저장소 규칙을 바꿈).

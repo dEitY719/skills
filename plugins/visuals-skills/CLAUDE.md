@@ -15,12 +15,12 @@ five skills that turn content into a visual deliverable:
 | `slides` | One Markdown file into a 1280×720 HTML presentation from Markdown. |
 | `excalidraw-diagram` | An `.excalidraw` architecture or concept diagram, rendered to PNG and self-audited against a 23-item checklist. |
 | `eli5-comment` | 1200px picture sheets (marked screenshots, before/after flows, checks) that explain a PR, issue, or parent issue, posted as one GitHub comment after the user confirms. |
-| `skill-explainer` | Two local PNG sheets per skill — what it decides, and a before/after mockup — for one skill or every skill in a plugin. Runs `eli5-comment`'s scripts and has none of its own. |
+| `skill-explainer` | Two PNG sheets per skill — what it decides, and a before/after mockup — for one skill or every skill in a plugin. Plugin mode publishes them after the user confirms. Runs `eli5-comment`'s scripts and has none of its own. |
 
 The boundary between them is the deliverable, not the topic: `.excalidraw` file
 -> `excalidraw-diagram`; Markdown in and a presentation deck out ->
 `slides`; a picture comment posted on a PR or issue -> `eli5-comment`; picture
-sheets about a skill or plugin, kept local -> `skill-explainer`; everything else visual -> `visualize`. Each `SKILL.md` ends with a "Related
+sheets about a skill or plugin -> `skill-explainer`; everything else visual -> `visualize`. Each `SKILL.md` ends with a "Related
 Skills" section stating that boundary — keep them in sync when you change one.
 
 The skills were extracted from `dEitY719/dotfiles` (`claude/skills/devx-*`) as a
@@ -89,7 +89,8 @@ link — one tool rename must stay one edit across all fifteen repos (NF-2).
   summary plus a `file://` path only. `eli5-comment` is the exception: its
   scripts write an HTML file and one PNG per sheet into a temporary folder, and
   it pushes or posts nothing until the user confirms. `skill-explainer` follows
-  the same pattern with two PNGs per skill and never pushes or posts. The
+  the same pattern with two PNGs per skill; only its plugin mode pushes or posts,
+  after one confirmation (`skills/skill-explainer/references/publish-flow.md`). The
   failure mode this prevents is documented in
   `skills/visualize/references/bedrock-safe-write.md` and
   `skills/slides/references/font-and-bedrock-safety.md`. Those two are
