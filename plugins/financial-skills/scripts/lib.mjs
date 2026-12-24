@@ -174,7 +174,7 @@ function checkLinks(checkout, dir) {
 
 // Checks that checkout/<path>/SKILL.md exists, its name matches, and a LICENSE file exists.
 export function verifySkill(checkout, entry) {
-  const dir = join(checkout, entry.path);
+  const dir = join(checkout, repoPath(entry.path)); // a trailing slash would break the relative names in files()
   const md = join(dir, 'SKILL.md');
   if (!existsSync(md)) throw new Error(`SKILL.md 없음: ${entry.path}/SKILL.md`);
   checkLinks(checkout, dir); // before any file content is read
