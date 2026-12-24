@@ -70,9 +70,10 @@ export function validateManifest(data) {
     // file:// only for test fixtures (FINANCIAL_SKILLS_ALLOW_FILE_URL=1)
     const urlRe = process.env.FINANCIAL_SKILLS_ALLOW_FILE_URL === '1' ? /^(https|file):\/\// : /^https:\/\//;
     for (const k of ['upstream', 'fork']) if (e[k] && !urlRe.test(e[k])) bad(`${k} URL 은 https:// 여야 합니다: ${e[k]}`);
-    if (typeof e.path === 'string' && escapes(e.path)) bad(`path 는 저장소 내부 상대 경로여야 합니다: ${e.path}`);
+    const path = typeof e.path === 'string' ? repoPath(e.path) : null;
+    if (path && escapes(e.path)) bad(`path 는 저장소 내부 상대 경로여야 합니다: ${e.path}`);
     const source = `${e.fork}@${e.sha}`;
-    if (typeof e.path === 'string') skillDirs.push([source, repoPath(e.path), at]);
+    if (path) skillDirs.push([source, path, at]);
     if (!['approved', 'pending'].includes(e.review?.status)) bad('review.status 는 approved|pending 이어야 합니다');
     if (e.review?.status === 'approved' && !e.review.reviewed_at) bad('approved 항목은 review.reviewed_at 이 필요합니다');
     if (e.review?.status === 'approved' && e.review.sha !== e.sha) bad('approved 항목은 review.sha(검토한 commit) 가 sha 와 같아야 합니다');
@@ -82,11 +83,11 @@ export function validateManifest(data) {
       const names = Array.isArray(e.shared) && e.shared.every((n) => typeof n === 'string') ? sharedNames(e) : [];
       if (!names.length || new Set(names).size !== names.length || !names.every((n) => NAME_RE.test(n))) {
         bad('shared 는 중복 없는 디렉터리 이름의 배열이어야 합니다 (필요 없으면 생략)');
-      } else if (typeof e.path === 'string') {
-        if (repoPath(e.path) === '.') bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
+      } else if (path) {
+        if (path === '.') bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
         // One installed copy per name: every entry using it must mean the same directory.
         for (const n of names) {
-          const dir = posix.join(posix.dirname(repoPath(e.path)), n);
+          const dir = posix.join(posix.dirname(path), n);
           const first = sharedFrom.get(n);
           if (!first) sharedFrom.set(n, [source, dir, at]);
           else if (first[0] !== source || first[1] !== dir) bad(`shared "${n}" 의 fork·sha·위치가 ${first[2]} 와 다릅니다`);
