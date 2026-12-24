@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import {
   AGENTS, agentSkillsDir, checkoutAt, command, copyTree, loadManifest, manifestPath, parseArgs,
-  removeDir, run, sameTree, sharedSource, tempDir, validateManifest, verifySkill,
+  removeDir, run, sameTree, sharedNames, sharedSource, tempDir, validateManifest, verifySkill,
 } from './lib.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -45,7 +45,7 @@ function status() {
   const mark = (p) => (existsSync(p) ? 'O' : exists(p) ? '깨짐' : '-');
   const skills = manifest();
   const row = (id, name) => [id, name, ...agents.map((a) => mark(join(agentSkillsDir(a), name)))];
-  const shared = [...new Set(skills.flatMap((e) => e.shared ?? []))];
+  const shared = [...new Set(skills.flatMap(sharedNames))];
   const rows = [...skills.map((e) => row(e.id, e.skill)), ...shared.map((n) => row('(shared)', n))];
   printTable([['ID', 'SKILL', ...agents], ...rows]);
   console.log('');
@@ -138,7 +138,7 @@ function install(one) {
       const note = dry && exists(t) ? `  [이미 있음: 실제 설치 때 같은 내용이면 건너뛰고 다르면 실패 — 다르면 확인/백업 후 make uninstall ${e.id} AGENTS='${a}' FORCE=1]` : '';
       console.log(`   ${a} -> ${t}${note}`);
     }
-    const sharedTargets = (e.shared ?? []).flatMap((n) => [...new Set(agents.map((a) => join(agentSkillsDir(a), n)))]);
+    const sharedTargets = sharedNames(e).flatMap((n) => [...new Set(agents.map((a) => join(agentSkillsDir(a), n)))]);
     for (const t of sharedTargets) console.log(`   shared -> ${t}${dry && exists(t) ? '  [이미 있음: 내용이 다르면 실제 설치 실패]' : ''}`);
     if (dry) {
       console.log(`   $ git init -q <checkout> && git -C <checkout> -c core.hooksPath=/dev/null fetch -q --depth 1 ${e.fork} ${e.sha} && git -C <checkout> checkout -q --detach FETCH_HEAD`);
@@ -186,8 +186,8 @@ function install(one) {
   for (const [id, ok, msg] of results) console.log(`${ok ? 'OK  ' : 'FAIL'}  ${id}: ${msg}`);
   for (const e of pending) console.log(`SKIP  ${e.id}: 검토 대기`);
   if (one && selected[0].shared) console.log('참고: 번들 스킬입니다. 함께 필요한 다른 스킬은 설치하지 않았습니다 (README 의 "번들" 참고)');
-  for (const n of new Set(selected.flatMap((e) => e.shared ?? []))) {
-    const users = new Set(selected.filter((e) => e.shared?.includes(n)).map((e) => e.id));
+  for (const n of new Set(selected.flatMap(sharedNames))) {
+    const users = new Set(selected.filter((e) => sharedNames(e).includes(n)).map((e) => e.id));
     const bad = results.filter(([id, ok]) => !ok && users.has(id)).length;
     if (bad) console.log(`FAIL  번들 ${n}: ${bad}/${users.size}개 스킬 실패`);
   }
@@ -217,8 +217,8 @@ function uninstall() {
   // A shared directory goes with the last installed skill that uses it in the same skills directory.
   // With the skill already gone everywhere (removed by hand), a leftover shared directory stays removable,
   // but only while it matches the pinned SHA: nothing else shows that this catalog installed it.
-  const sharedGone = (skillTargets.length ? skillTargets : targets).flatMap((t) => (e.shared ?? [])
-    .filter((n) => !skills.some((s) => s.id !== e.id && s.shared?.includes(n) && exists(join(dirname(t), s.skill))))
+  const sharedGone = (skillTargets.length ? skillTargets : targets).flatMap((t) => sharedNames(e)
+    .filter((n) => !skills.some((s) => s.id !== e.id && sharedNames(s).includes(n) && exists(join(dirname(t), s.skill))))
     .map((n) => sharedSource(t, n))).filter(exists);
   const present = [...skillTargets, ...sharedGone];
   console.log(`${dry ? '[DRY_RUN] ' : ''}== ${e.id}: ${e.skill}  (에이전트: ${agents.join(' ')})`);
@@ -240,7 +240,7 @@ function uninstall() {
     // Resolve links in the skills directory and in the skill entry itself.
     // For dangling entries, only the directory containing the link can be resolved.
     const location = (path) => existsSync(path) ? realpathSync(path) : join(realpathSync(dirname(path)), basename(path));
-    const keptShared = (e.shared ?? []).flatMap((n) => AGENTS.map((a) => join(agentSkillsDir(a), n))).filter((t) => exists(t) && !sharedGone.includes(t));
+    const keptShared = sharedNames(e).flatMap((n) => AGENTS.map((a) => join(agentSkillsDir(a), n))).filter((t) => exists(t) && !sharedGone.includes(t));
     const keptLocations = new Set([...kept, ...keptShared].map(location));
     const sharedTargets = present.filter((path) => keptLocations.has(location(path)));
     if (sharedTargets.length) {

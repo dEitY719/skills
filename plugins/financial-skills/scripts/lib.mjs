@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
-import { basename, dirname, join, isAbsolute, normalize, sep } from 'node:path';
+import { basename, dirname, join, posix, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const AGENTS = ['claude-code', 'codex', 'opencode', 'hermes-agent'];
@@ -42,12 +42,21 @@ export function loadManifest(file = manifestPath()) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
+// Manifest paths are POSIX on every platform; "x/", "./x" and "x" are the same directory.
+const repoPath = (p) => posix.normalize(p).replace(/(.)\/+$/, '$1');
+const escapes = (p) => p.includes('\\') || posix.isAbsolute(p) || /^\.\.(\/|$)/.test(repoPath(p));
+const holds = (dir, p) => dir === '.' || p === dir || p.startsWith(`${dir}/`);
+
+// Names of the shared directories an entry uses (they sit next to the skill, see sharedSource).
+export const sharedNames = (e) => (e.shared ?? []).map(repoPath);
+
 export function validateManifest(data) {
   const errors = [];
   if (!data || !Array.isArray(data.skills)) return ['manifest: "skills" 배열이 없습니다'];
   const seenId = new Map();
   const seenSkill = new Map();
-  const sharedFrom = new Map(); // shared name -> [source key, first entry]
+  const sharedFrom = new Map(); // shared name -> [fork@sha, path, first entry]
+  const skillDirs = []; // [fork@sha, path, entry]
   data.skills.forEach((e, i) => {
     const at = `skills[${i}]${e?.id ? ` (${e.id})` : ''}`;
     const bad = (msg) => errors.push(`${at}: ${msg}`);
@@ -61,23 +70,26 @@ export function validateManifest(data) {
     // file:// only for test fixtures (FINANCIAL_SKILLS_ALLOW_FILE_URL=1)
     const urlRe = process.env.FINANCIAL_SKILLS_ALLOW_FILE_URL === '1' ? /^(https|file):\/\// : /^https:\/\//;
     for (const k of ['upstream', 'fork']) if (e[k] && !urlRe.test(e[k])) bad(`${k} URL 은 https:// 여야 합니다: ${e[k]}`);
-    if (typeof e.path === 'string' && (isAbsolute(e.path) || normalize(e.path).startsWith('..'))) bad(`path 는 저장소 내부 상대 경로여야 합니다: ${e.path}`);
+    if (typeof e.path === 'string' && escapes(e.path)) bad(`path 는 저장소 내부 상대 경로여야 합니다: ${e.path}`);
+    const source = `${e.fork}@${e.sha}`;
+    if (typeof e.path === 'string') skillDirs.push([source, repoPath(e.path), at]);
     if (!['approved', 'pending'].includes(e.review?.status)) bad('review.status 는 approved|pending 이어야 합니다');
     if (e.review?.status === 'approved' && !e.review.reviewed_at) bad('approved 항목은 review.reviewed_at 이 필요합니다');
     if (e.review?.status === 'approved' && e.review.sha !== e.sha) bad('approved 항목은 review.sha(검토한 commit) 가 sha 와 같아야 합니다');
     for (const a of AGENTS) if (!COMPAT.includes(e.compat?.[a]?.status)) bad(`compat.${a}.status 는 ${COMPAT.join('|')} 이어야 합니다`);
     if (typeof e.comparison?.status !== 'string') bad('comparison.status 가 필요합니다');
     if (e.shared !== undefined) {
-      if (!Array.isArray(e.shared) || !e.shared.length || new Set(e.shared).size !== e.shared.length || !e.shared.every((n) => typeof n === 'string' && NAME_RE.test(n))) {
+      const names = Array.isArray(e.shared) && e.shared.every((n) => typeof n === 'string') ? sharedNames(e) : [];
+      if (!names.length || new Set(names).size !== names.length || !names.every((n) => NAME_RE.test(n))) {
         bad('shared 는 중복 없는 디렉터리 이름의 배열이어야 합니다 (필요 없으면 생략)');
       } else if (typeof e.path === 'string') {
-        if (['.', './'].includes(normalize(e.path))) bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
+        if (repoPath(e.path) === '.') bad('shared 를 쓰는 항목의 path 는 저장소의 하위 디렉터리여야 합니다');
         // One installed copy per name: every entry using it must mean the same directory.
-        const from = JSON.stringify([e.fork, e.sha, dirname(normalize(e.path))]);
-        for (const n of e.shared) {
+        for (const n of names) {
+          const dir = posix.join(posix.dirname(repoPath(e.path)), n);
           const first = sharedFrom.get(n);
-          if (!first) sharedFrom.set(n, [from, at]);
-          else if (first[0] !== from) bad(`shared "${n}" 의 fork·sha·위치가 ${first[1]} 와 다릅니다`);
+          if (!first) sharedFrom.set(n, [source, dir, at]);
+          else if (first[0] !== source || first[1] !== dir) bad(`shared "${n}" 의 fork·sha·위치가 ${first[2]} 와 다릅니다`);
         }
       }
     }
@@ -87,7 +99,13 @@ export function validateManifest(data) {
       else seen.set(e[key], at);
     }
   });
-  for (const [n, [, at]] of sharedFrom) if (seenSkill.has(n)) errors.push(`${at}: shared "${n}" 이 skill 이름과 겹칩니다 (${seenSkill.get(n)})`);
+  for (const [n, [source, dir, at]] of sharedFrom) {
+    if (seenSkill.has(n)) errors.push(`${at}: shared "${n}" 이 skill 이름과 겹칩니다 (${seenSkill.get(n)})`);
+    // A skill inside a shared directory (or the reverse) would be copied and removed along with it.
+    for (const [s, path, other] of skillDirs) {
+      if (s === source && (holds(dir, path) || holds(path, dir))) errors.push(`${at}: shared "${n}" 의 경로 ${dir} 가 skill 경로 ${path} 와 겹칩니다 (${other})`);
+    }
+  }
   return errors;
 }
 
@@ -163,7 +181,7 @@ export function verifySkill(checkout, entry) {
   const name = skillName(md);
   if (name !== entry.skill) throw new Error(`SKILL.md name 불일치: 기대 "${entry.skill}", 실제 "${name}"`);
   if (!findLicense(checkout, dir)) throw new Error('LICENSE 파일 없음');
-  for (const n of entry.shared ?? []) {
+  for (const n of sharedNames(entry)) {
     const s = sharedSource(dir, n);
     if (!statSync(s, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`shared 디렉터리 없음: ${n}`);
     checkLinks(checkout, s);
