@@ -250,6 +250,12 @@ check "merge: 같은 주소가 겹친 목록 거부" '[[ "$rc" -eq 1 ]] && grep 
 sed 's#/o/m/#/o/mother/#' "$WORK/urls" > "$WORK/urls.other"
 merge_a pr-assets/t 2 "$WORK/urls.other"
 check "merge: 다른 저장소의 URL 목록 거부" '[[ "$rc" -eq 1 ]] && grep -q "step=2" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
+extra="$(printf '%s\n' leaked | git -C "$WORK/mirror" hash-object -w --stdin)"
+mixed="$(printf '100644 blob %s\tsecret.txt\n' "$extra" | git -C "$WORK/mirror" mktree)"
+git -C "$WORK/mirror" push -q origin "$(git -C "$WORK/mirror" commit-tree "$mixed" -p "$ORPHAN" -m mixed):refs/heads/pr-assets/t"
+merge_a pr-assets/t 2 "$WORK/urls"
+check "merge: 그림 폴더 밖의 파일이 섞인 브랜치는 PR 전에 멈춤" '[[ "$rc" -eq 1 ]] && grep -q "step=3" "$WORK/m.out" && ! grep -q "^pr create" "$M_LOG" && mg rev-parse -q --verify main:README.md >/dev/null && ! mg rev-parse -q --verify main:secret.txt >/dev/null'
+new_mirror
 M_ALLOW=false merge_a pr-assets/t 2 "$WORK/urls"
 check "merge: merge commit 을 막아 둔 저장소는 PR 전에 멈춤" '[[ "$rc" -eq 1 ]] && grep -q "step=1" "$WORK/m.out" && ! grep -q "^pr " "$M_LOG"'
 merge_a feature/x 2 "$WORK/urls"

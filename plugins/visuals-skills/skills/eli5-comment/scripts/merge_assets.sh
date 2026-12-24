@@ -65,6 +65,12 @@ else
     [[ "$rc" -ne 1 ]] || fail 3 "main 에 같은 경로의 다른 파일이 있음 — 새 주제 이름으로 다시 올릴 것"
     [[ "$rc" -eq 0 ]] || fail 3 "git merge-tree 실패(exit $rc) — git 2.38 이상이 필요함"
     TIP="$(git commit-tree "$TREE" -p "$TIP" -p "$MAIN" -m "chore: main 을 $BRANCH 에 병합 (공통 이력 만들기)")"
+    PUSH=1
+  fi
+  # 되돌릴 수 없는 main 병합이므로, 그림 폴더 밖을 건드리는 브랜치는 올리지 않는다.
+  git diff --quiet "$MAIN...$TIP" -- ':(top)' ":(top,exclude,literal)$(dirname "${PATHS[0]}")" ||
+    fail 3 "$BRANCH 에 $(dirname "${PATHS[0]}") 밖의 변경이 섞여 있음 — 새 주제 이름으로 다시 올릴 것"
+  if [[ -n "${PUSH:-}" ]]; then
     git push -q --no-verify "$REMOTE" "$TIP:refs/heads/$BRANCH" || fail 3 "$BRANCH push 실패"
   fi
 
