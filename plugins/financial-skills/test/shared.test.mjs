@@ -50,7 +50,7 @@ test('a skill path that is, contains or lies inside a shared directory is reject
 
 test('shared: ["krcommon/"] with a symlink cycle installs, reinstalls over __pycache__ and uninstalls', { timeout: 60_000 }, () => {
   const r = makeRepo({ 'kr-a/SKILL.md': skillMd('kr-a'), 'krcommon/kis.py': 'x = 1\n', 'krcommon/loop': { link: '.' }, LICENSE: 'MIT' });
-  const s = sandbox([kr('kr-a', { fork: r.url, sha: r.sha, shared: ['krcommon/'] })]);
+  const s = sandbox([kr('kr-a', { fork: r.url, sha: r.sha, path: 'kr-a/', shared: ['krcommon/'] })]);
   const dirs = ['.claude', '.agents', '.hermes'].map((d) => join(s.home, d, 'skills', 'krcommon'));
   const ok = (...args) => { const x = s.run('catalog.mjs', ...args); assert.equal(x.code, 0, x.out); return x; };
   ok('check');
