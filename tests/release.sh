@@ -117,5 +117,24 @@ out=$(bash scripts/release.sh "$tmp" a b 2>&1) && { echo "FAIL  conflicting mirr
 [[ $out == *'::error::'*'mirror a'*skills/s* ]] || { echo "FAIL  conflict not reported: $out"; exit 1; }
 check "$(head a) $(mirror b skills/s)" "$theirs b2" "conflict leaves its mirror untouched, others publish"
 check "$(git status --porcelain)$(git symbolic-ref --short HEAD)" main "checkout stays clean on main"
-if grep -nE 'force|push .*( -f| "?\+)' scripts/release.sh; then echo "FAIL  release.sh must never force-push"; exit 1; fi
+check "$(jq -r .version plugins/a/.claude-plugin/plugin.json)" 0.2.2 "conflict bumps nothing"
+echo theirs >plugins/a/skills/s && echo new >plugins/a/skills/new && git add -A && save agree
+run || { echo "FAIL  must release once both sides agree"; exit 1; }
+check "$(ver a) $(mirror a skills/s) $(mirror a skills/new)" "0.2.3 theirs new" "released after the conflict is settled"
+
+# version bumped on the mirror itself: fail instead of publishing under that version
+git clone -q -b main "$tmp/b.git" "$tmp/direct-b"
+echo '{"version": "0.9.0"}' >"$tmp/direct-b/.claude-plugin/plugin.json"
+git -C "$tmp/direct-b" commit -qam bump && git -C "$tmp/direct-b" push -q
+ahead=$(head b)
+echo b3 >plugins/b/skills/s && save mirror-ahead
+out=$(bash scripts/release.sh "$tmp" b 2>&1) && { echo "FAIL  mirror with a newer version must fail"; exit 1; }
+[[ $out == *'::error::mirror b is at 0.9.0'* ]] || { echo "FAIL  newer mirror version not reported: $out"; exit 1; }
+check "$(head b)" "$ahead" "mirror with a newer version is left untouched"
+git -C "$tmp/direct-b" revert --no-edit HEAD >/dev/null && git -C "$tmp/direct-b" push -q
+before=$(jq -r .version plugins/b/.claude-plugin/plugin.json)
+run || { echo "FAIL  must release once the mirror version is restored"; exit 1; }
+check "$(ver b) $(mirror b skills/s)" "${before%.*}.$((${before##*.} + 1)) b3" "released after the version is restored"
+
+if grep -nE 'force|push( .*)? (-[a-z]*f|"?\+)' scripts/release.sh; then echo "FAIL  release.sh must never force-push"; exit 1; fi
 echo "ok    release behaves"

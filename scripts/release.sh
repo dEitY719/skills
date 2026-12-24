@@ -13,6 +13,7 @@ shift
 shipped=(skills/ lib/ hooks/ commands/ agents/ bin/ types/)
 bot=(-c user.name='github-actions[bot]' -c user.email='41898583+github-actions[bot]@users.noreply.github.com')
 declare -A mirror # published main per repo; unset for a brand-new mirror
+declare -A held # repos that must not be published
 
 for name; do
     # ls-remote --exit-code: 2 = reachable but no main (a brand-new mirror,
@@ -35,12 +36,20 @@ for name; do
         rel=${rel:+$rel/}
         published=$(git show "FETCH_HEAD:${rel}.claude-plugin/plugin.json" 2>/dev/null) || continue
         git diff --quiet FETCH_HEAD "HEAD:plugins/$name" -- "${shipped[@]/#/$rel}" && continue
-        [ "$(jq -r .version <<<"$published")" = "$(jq -r .version "$manifest")" ] || continue
         # Files that exist only on the mirror survive the merge: no bump for them.
+        # A conflict bumps nothing: the publish loop below fails that plugin.
         sha=$(git subtree split -q --prefix="plugins/$name")
-        tree=$(git merge-tree --write-tree "$sha" "${mirror[$name]}") &&
-            git diff --quiet FETCH_HEAD "$tree" -- "${shipped[@]/#/$rel}" && continue
-        python3 -I "$(dirname "$0")/bump_version.py" "$dir"
+        tree=$(git merge-tree --write-tree "$sha" "${mirror[$name]}") || continue
+        git diff --quiet FETCH_HEAD "$tree" -- "${shipped[@]/#/$rel}" && continue
+        theirs=$(jq -r .version <<<"$published")
+        ours=$(jq -r .version "$manifest")
+        if [ "$theirs" = "$ours" ]; then
+            python3 -I "$(dirname "$0")/bump_version.py" "$dir"
+        elif [ "$(printf '%s\n' "$theirs" "$ours" | sort -V | tail -n1)" != "$ours" ]; then
+            # Bumped on the mirror itself: a merge would keep that version for new content.
+            echo "::error::mirror $name is at $theirs, ahead of $dir at $ours; restore $ours on the mirror, versions are bumped only here"
+            held[$name]=1
+        fi
     done
 done
 
@@ -52,6 +61,7 @@ fi
 
 fail=0
 for name; do
+    [ -z "${held[$name]:-}" ] || { fail=1; continue; }
     sha=$(git subtree split -q --prefix="plugins/$name")
     main=${mirror[$name]:-}
     if [ -n "$main" ] && ! git merge-base --is-ancestor "$main" "$sha"; then
