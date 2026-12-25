@@ -102,7 +102,7 @@ export function validateManifest(data) {
   });
   for (const [n, [source, dir, at]] of sharedFrom) {
     if (seenSkill.has(n)) errors.push(`${at}: shared "${n}" 이 skill 이름과 겹칩니다 (${seenSkill.get(n)})`);
-    // A skill inside a shared directory (or the reverse) would be copied and removed along with it.
+    // Nested, one directory's files would also be installed inside the other's copy: two owners for the same content.
     for (const [s, path, other] of skillDirs) {
       if (s === source && (holds(dir, path) || holds(path, dir))) errors.push(`${at}: shared "${n}" 의 경로 ${dir} 가 skill 경로 ${path} 와 겹칩니다 (${other})`);
     }
