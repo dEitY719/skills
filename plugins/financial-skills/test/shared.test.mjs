@@ -48,9 +48,10 @@ test('a skill path that is, contains or lies inside a shared directory is reject
   assert.equal(errs(nested, entry({ path: 'skills/krcommon/b', fork: 'file:///other' })), ''); // another repository
 });
 
-test('shared: ["krcommon/"] with a symlink cycle installs, reinstalls over __pycache__ and uninstalls', { timeout: 60_000 }, () => {
-  const r = makeRepo({ 'kr-a/SKILL.md': skillMd('kr-a'), 'krcommon/kis.py': 'x = 1\n', 'krcommon/loop': { link: '.' }, LICENSE: 'MIT' });
-  const s = sandbox([kr('kr-a', { fork: r.url, sha: r.sha, path: 'kr-a/', shared: ['krcommon/'] })]);
+test('shared: ["krcommon/"] with a symlink cycle installs, reinstalls over __pycache__ and leaves with the last skill', { timeout: 60_000 }, () => {
+  const r = makeRepo({ 'kr-a/SKILL.md': skillMd('kr-a'), 'kr-b/SKILL.md': skillMd('kr-b'), 'krcommon/kis.py': 'x = 1\n', 'krcommon/loop': { link: '.' }, LICENSE: 'MIT' });
+  const pin = { fork: r.url, sha: r.sha };
+  const s = sandbox([kr('kr-a', { ...pin, path: 'kr-a/', shared: ['krcommon/'] }), kr('kr-b', pin)]);
   const dirs = ['.claude', '.agents', '.hermes'].map((d) => join(s.home, d, 'skills', 'krcommon'));
   const ok = (...args) => { const x = s.run('catalog.mjs', ...args); assert.equal(x.code, 0, x.out); return x; };
   ok('check');
@@ -62,5 +63,7 @@ test('shared: ["krcommon/"] with a symlink cycle installs, reinstalls over __pyc
   }
   assert.match(ok('install').out, /이미 설치됨/);
   ok('uninstall', 'UNINSTALL_ID=kr-a');
+  for (const d of dirs) assert.ok(existsSync(d), d); // kr-b still uses it, spelled without the slash
+  ok('uninstall', 'UNINSTALL_ID=kr-b');
   for (const d of dirs) assert.ok(!existsSync(d), d);
 });
