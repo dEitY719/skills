@@ -20,7 +20,7 @@
 근거: `skills/review/references/help.md`.
 
 ```
-/gh-pr:review --ai <codex|agy|claude|opencode|hermes> [--review <preset>]
+/gh-pr:review --ai <codex|agy|claude|claude-onprem|opencode|opencode-onprem|hermes|omp> [--review <preset>]
               [--user <name>] [--no-post-comment] [--paths <path>]
               [<PR#>] [<remote>]
 ```
@@ -32,7 +32,7 @@
 
 | 플래그 | 필수 | 설명 |
 |---|---|---|
-| `--ai <codex\|agy\|claude\|opencode\|hermes>` | 예 | 위임할 외부 AI CLI. 단일 값이며 CSV 불가 |
+| `--ai <codex\|agy\|claude\|claude-onprem\|opencode\|opencode-onprem\|hermes\|omp>` | 예 | 위임할 외부 AI CLI. 단일 값이며 CSV 불가 |
 | `--review <preset>` | 아니오 | 리뷰 렌즈. 기본 `default` |
 | `--user <name>` | 아니오 | `--ai claude` 전용 다계정 라우팅. 다른 `--ai` 와 쓰면 exit 2 |
 | `--no-post-comment` | 아니오 | PR 코멘트를 건너뛰고 stdout 으로만 출력 |
@@ -76,7 +76,7 @@
    파일을 지운다.
 5. **Step 5 — 외부 CLI 디스패치.** `_gh_pr_review_run_ai` 가 CLI 별 호출 형태를
    담당한다: `codex exec --color=never`, `agy --print`, `claude -p`,
-   `opencode run --model "$DOTFILES_OPENCODE_REVIEW_MODEL" --dir ... --file`, `hermes -z`.
+   `opencode run --model "$DOTFILES_OPENCODE_REVIEW_MODEL" --file`, `hermes -z`.
    stdout 은 재가공 없이 그대로 흘려보낸다. `opencode` / `hermes` 는 8~10분이
    걸릴 수 있어 Bash 호출 timeout 을 600000ms 이상으로 올려야 한다.
 6. **Step 6 — PR 코멘트 게시(기본 ON).** 외부 AI 의 stdout 을 접힌 `<details>`

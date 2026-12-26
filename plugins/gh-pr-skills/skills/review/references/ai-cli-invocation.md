@@ -1,6 +1,6 @@
 # AI CLI Invocation — for gh-pr:review
 
-Maps the five supported `--ai` values to concrete CLI commands. The
+Maps the eight supported `--ai` values to concrete CLI commands. The
 prompt (built from `references/review-presets.md`) is passed via
 **stdin** by default; the PR diff is appended to that same stdin
 payload. Exceptions: `agy --print` and `hermes -z` take the whole prompt as
@@ -19,8 +19,9 @@ command -v "$AI_BIN" >/dev/null 2>&1 || {
 }
 ```
 
-`AI_BIN` is the literal command name: `codex`, `agy`, `claude`,
-`opencode`, or `hermes`. There is no internal/external PC gate on any
+`AI_BIN` is the `--ai` value itself, except for `claude`, where
+`_ai_cli_claude_bin` (`shell-common/lib/ai_cli_registry.sh`) picks
+`$DOTFILES_CLAUDE_CLI`, else `claude-aws` when on PATH, else `claude`. There is no internal/external PC gate on any
 lane (dEitY719/dotfiles#2069, dEitY719/gh-verify-skills#77 D-6): a missing
 CLI, an unset model env, or an unreachable provider just fails that run.
 
@@ -142,7 +143,7 @@ CLAUDE_CONFIG_DIR="$CFG_DIR" claude -p < "$PROMPT_FILE"
 
 ```sh
 if [ -n "$USER_ACCOUNT" ] && [ "$AI" != "claude" ]; then
-    echo "--user is only valid with --ai claude (codex/agy/opencode/hermes have no multi-account routing)" >&2
+    echo "--user is only valid with --ai claude (no other CLI has multi-account routing)" >&2
     exit 2
 fi
 ```
@@ -170,10 +171,9 @@ _OPENCODE_MODEL=$(_ai_cli_opencode_model)
     exit 1
 }
 
-opencode run "첨부 파일의 지시사항에 따라 위 PR diff를 리뷰해줘." \
+cd "$OPENCODE_WORKDIR" && opencode run "첨부 파일의 지시사항에 따라 위 PR diff를 리뷰해줘." \
     --model "$_OPENCODE_MODEL" \
-    --dir "$OPENCODE_WORKDIR" \
-    --file "$PROMPT_FILE"
+    --file "$OPENCODE_WORKDIR/prompt.md"
 ```
 
 The model comes from `DOTFILES_OPENCODE_REVIEW_MODEL`: the env var wins,
@@ -183,7 +183,9 @@ the lane is skipped with a `[WARN]`, never a silent fall back to
 opencode's default model. No user-facing `--model` override is
 accepted. Because OpenCode is agentic and may have filesystem
 permissions, the dispatcher creates an isolated temporary run directory,
-passes it with `--dir`, and removes it after the run. The PR worktree is
+copies the prompt into it, runs there in a subshell, and removes it after
+the run. `opencode run` has no `--dir` flag (v2.3.x rejects it,
+dEitY719/dotfiles#2575). The PR worktree is
 not the OpenCode process directory, so relative agent writes do not leak
 into the caller checkout or race with `/simplify`.
 
@@ -233,14 +235,47 @@ above (shared internal backend), and is bound by the same two enforcement
 layers described there (issue dEitY719/dotfiles#1506): the internal `timeout` wrap and the
 caller's own ≥ `600000` ms Bash-tool timeout.
 
+## `--ai opencode-onprem`
+
+Same invocation as `--ai opencode` with the `opencode-onprem` binary plus
+`--agent plan`, the restricted agent. Whether a build without a `plan` agent
+fails or falls back to its default agent is unverified. The model
+comes from `DOTFILES_OPENCODE_ONPREM_REVIEW_MODEL`; unset means skipped.
+
+## `--ai claude-onprem`
+
+```sh
+claude-onprem -p < "$PROMPT_FILE"
+```
+
+`claude-onprem` is a wrapper that starts `claude` with the on-prem settings
+profile. It counts as its own reviewer. `--user` is refused, because the wrapper
+clears `CLAUDE_CONFIG_DIR`. Bounded by the same 540s `timeout` as `opencode`.
+
+## `--ai omp`
+
+```sh
+omp -p --no-session --no-tools "@$PROMPT_FILE" </dev/null
+```
+
+It starts in an empty temporary directory, so no config of the reviewed tree
+loads. `@<file>` attaches the prompt, so there is no argv ceiling; over omp's own 5 MiB
+`@file` limit the lane is skipped. `--no-tools` is what makes this safe: omp's
+default approval mode is `yolo`, so without it a prompt injection in the diff
+could write to the caller's tree. From omp 19.2 the flag also drops MCP servers,
+extensions and hooks; an older or unreadable version is skipped, not run.
+`DOTFILES_OMP_REVIEW_MODEL` optionally adds `--model`. Bounded by the same 540s
+`timeout`. The flags come from the upstream docs and source; a real run on the
+internal PC is still unverified, as is `opencode-onprem`'s.
+
 ## Step 5 dispatch procedure (`_ai_cli_run`)
 
 Step 5 of the skill delegates to `_ai_cli_run` in
 `shell-common/lib/ai_cli_run.sh`, loaded by `gh_pr_review.sh`. The function pipes
 `PROMPT_FILE` into the chosen CLI with the exact invocation shape
 documented above (`codex exec --color=never`, `agy --print`, `claude -p`,
-`opencode run ... --model "$DOTFILES_OPENCODE_REVIEW_MODEL" --dir ... --file`, or
-`hermes -z "$(cat "$PROMPT_FILE")"`, plus the
+`opencode run ... --model "$DOTFILES_OPENCODE_REVIEW_MODEL" --file`,
+`hermes -z "$(cat "$PROMPT_FILE")"`, or `omp -p --no-session --no-tools @...`, plus the
 `CLAUDE_CONFIG_DIR` injection for `--user`). Stdout streams to
 the user verbatim — no reformatting, no summarization, no truncation.
 
@@ -253,12 +288,15 @@ skips Step 6; partial output is discarded.
 
 | Condition | Exit | stderr |
 |-----------|------|--------|
-| `--ai` missing | 2 | `missing required flag: --ai <codex\|agy\|claude\|opencode\|hermes>` |
-| `--ai` unknown | 2 | `Unknown --ai value: '<x>' (allowed: codex, agy, claude, opencode, hermes)` |
-| `--user` with codex/agy/opencode/hermes | 2 | `--user is only valid with --ai claude (codex/agy/opencode/hermes have no multi-account routing)` |
+| `--ai` missing | 2 | `missing required flag: --ai <codex\|agy\|claude\|claude-onprem\|opencode\|opencode-onprem\|hermes\|omp>` |
+| `--ai` unknown | 2 | `Unknown --ai value: '<x>' (allowed: codex, agy, claude, claude-onprem, opencode, opencode-onprem, hermes, omp)` |
+| `--user` with any other `--ai` | 2 | `--user is only valid with --ai claude (no other CLI has multi-account routing)` |
 | `--user <bogus>` with claude | 1 | `Unknown claude account: '<bogus>' (allowed: ...)` |
 | `--ai opencode` with `DOTFILES_OPENCODE_REVIEW_MODEL` unset | 1 | `[WARN] --ai opencode skipped: DOTFILES_OPENCODE_REVIEW_MODEL is not set (...)` |
+| `--ai opencode-onprem` with `DOTFILES_OPENCODE_ONPREM_REVIEW_MODEL` unset | 1 | `[WARN] --ai opencode-onprem skipped: DOTFILES_OPENCODE_ONPREM_REVIEW_MODEL is not set (...)` |
+| `--ai omp` with omp older than 19.2 | 1 | `[WARN] --ai omp skipped: omp 19.2 or newer is required, installed version is older or unreadable` |
 | AI CLI not on PATH | 1 | `Required CLI '<name>' not found in PATH` |
 | AI CLI non-zero exit | 1 | `External AI CLI '<name>' failed (exit <rc>): <noise-filtered first line>` + full tail + `/tmp/gh-pr-review-stderr.<pid>.<ai>.log` (issue dEitY719/dotfiles#694 Bug B — no longer surfaces codex's "Reading prompt from stdin…" banner as the failure cause) |
+| `gh pr diff` fails or is empty | 1 | `gh pr diff returned nothing for PR #<N> — no review` |
 | PR closed / merged / draft | 1 | `PR #<N> is <state>; aborting` |
 | `gh pr comment` post failed | 0 | `[WARN] PR comment post failed — output retained on stdout` (soft fail) |

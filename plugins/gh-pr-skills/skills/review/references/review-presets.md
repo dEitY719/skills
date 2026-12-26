@@ -3,7 +3,7 @@
 `--review` is a **closed enum**. Free-text input is rejected; Korean
 aliases normalize to the English enum before dispatch. The same prompt
 template is fed to every reviewer CLI (`codex` / `agy` / `claude` /
-`opencode` / `hermes`) so
+`claude-onprem` / `opencode` / `opencode-onprem` / `hermes` / `omp`) so
 their outputs are comparable side-by-side.
 
 ## Enum + Korean alias table

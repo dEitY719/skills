@@ -24,6 +24,28 @@ export CLAUDE_ENABLED_ACCOUNTS
 [ "$(_ai_cli_resolve_claude_account example)" = "$HOME/.claude-example" ]
 '
 printf 'ok    standalone review engine loads and executes a stub CLI lane\n'
+# skills#33: the vendored registry knows the three lanes, and an omp whose
+# --no-tools is not a full tool cut-off is skipped, never run.
+cat > "$tmp/bin/omp" <<'EOF'
+#!/bin/sh
+[ "$1" = --version ] && { echo "$OMP_VERSION"; exit 0; }
+printf '%s\n' "$*" > "$OMP_ARGS"
+echo 'Verdict: LGTM'
+EOF
+chmod +x "$tmp/bin/omp"
+export OMP_ARGS="$tmp/omp-args"
+bash -c '
+set -eu
+. "$SHELL_COMMON/lib/ai_cli_run.sh"
+for ai in claude-onprem opencode-onprem omp; do
+    case "$(_ai_cli_require "$ai" 2>&1 || :)" in *Unknown*) exit 1 ;; esac
+done
+if OMP_VERSION=omp/19.1.1 _ai_cli_run omp "$TEST_REVIEW_PROMPT" >/dev/null 2>&1; then exit 1; fi
+[ ! -e "$OMP_ARGS" ]
+OMP_VERSION=omp/19.2.0 _ai_cli_run omp "$TEST_REVIEW_PROMPT" >/dev/null
+grep -q -- "--no-tools" "$OMP_ARGS"
+'
+printf 'ok    new lanes are registered; omp runs only with every tool off\n'
 for symbol in _ai_cli_run _ai_cli_mktemp_prompt _ai_cli_estimate_tokens _ai_cli_argv_prompt_or_fail _ai_cli_opencode_model; do
     grep -q "^${symbol}\\(\\)" "$SHELL_COMMON/lib/ai_cli_run.sh"
 done

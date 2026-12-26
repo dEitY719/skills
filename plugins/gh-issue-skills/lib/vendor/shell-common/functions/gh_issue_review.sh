@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/functions/gh_issue_review.sh
-# Synced 2026-11-12T02:40Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shellcheck shell=bash
 case $- in *i*) ;; *) [ -n "${DOTFILES_FORCE_INIT-}" ] || return 0 ;; esac
 # shell-common/functions/gh_issue_review.sh
@@ -92,7 +92,8 @@ _gh_issue_review_help_list_sections() {
 }
 
 _gh_issue_review_help_full() {
-    cat <<'EOF'
+    # @AI_NAMES@ is the lane list from lib/ai_cli_registry.sh (#2575).
+    sed "s/@AI_NAMES@/$(_ai_cli_names '|')/g" <<'EOF'
 gh-issue-review — have an external AI CLI review one GitHub issue (the spec,
 not code) and post the review as one issue comment.
 
@@ -101,11 +102,12 @@ Usage:
   gh-issue-review -h | --help | help
 
 Flags:
-  --ai <codex|agy|claude|opencode|hermes>   required; reviewer CLI
+  --ai <@AI_NAMES@>
+                        required; reviewer CLI
   --repo <owner/repo>   required; never defaulted (dual-host safety, #1403)
   --host <host>         required; GH_HOST for every gh call
   --workdir <dir>       the CLI runs here so it can check the issue's claims
-                        against code (opencode gets it as --dir). Omitted:
+                        against code (opencode included). Omitted:
                         the caller's cwd (opencode: an empty temp dir)
 
 Behavior:
@@ -118,10 +120,14 @@ Behavior:
     the comment must not match LEAK_PATTERNS_ERE; an empty variable blocks.
     It is a regex over the posted text, nothing more: external mode and GHES
     targets are not checked, and with --workdir the CLI can read that tree.
-  - With --workdir, codex runs under `--sandbox read-only` and claude with
-    Bash/Edit/Write/web tools disallowed. The issue text is untrusted input;
-    the prompt's "read only" line is not the only barrier, but other CLIs
-    (agy, hermes, opencode) get no extra sandbox flag.
+  - With --workdir, codex runs under `--sandbox read-only`, claude /
+    claude-onprem with Bash/Edit/Write/web tools disallowed, agy with
+    `--mode plan`. The issue text is untrusted input.
+  - hermes gets `-t todo` and omp `--no-tools` (no file tools), so they cannot
+    check claims against code: their comment says no-workdir even with
+    --workdir.
+  - opencode / opencode-onprem get `--agent plan` (no edits, shell still
+    allowed).
 
 Exit: 0 posted or skipped | 1 runtime / output gate / CLI failure (CLI rc
       passes through, 124 = timeout) | 2 argument error | 3 leak-guard
@@ -409,8 +415,11 @@ EOF
     # ---- review basis: <branch>@<short-sha> of the tree the CLI reads ----
     local _ref _br _sha
     # Without --workdir the CLI reads no code of ours, so the caller's cwd
-    # branch/sha would be a false basis: say so instead.
-    if [ -n "$workdir" ]; then
+    # branch/sha would be a false basis: say so instead. Same for a lane whose
+    # tool stance leaves no file tools (_ai_cli_reads_workdir, #2591).
+    local _code="$workdir"
+    _ai_cli_reads_workdir "$ai" || _code=""
+    if [ -n "$_code" ]; then
         _br=$(git -C "$workdir" rev-parse --abbrev-ref HEAD 2>/dev/null) || _br="unknown"
         _sha=$(git -C "$workdir" rev-parse --short HEAD 2>/dev/null) || _sha="unknown"
         _ref="$_br@$_sha"
@@ -439,7 +448,7 @@ EOF
         echo ""
         _gh_issue_review_perspective_body "$_kind"
         echo ""
-        if [ -n "$workdir" ]; then
+        if [ -n "$_code" ]; then
             printf 'Code to check claims against: your current working directory (%s).\n\n' "$_ref"
         else
             printf 'Your current working directory may not be this repository; mark claims you cannot check UNVERIFIABLE.\n\n'
