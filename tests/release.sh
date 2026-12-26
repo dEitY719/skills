@@ -145,9 +145,12 @@ before=$(jq -r .version plugins/b/.claude-plugin/plugin.json)
 run || { echo "FAIL  must release once the mirror version is restored"; exit 1; }
 check "$(ver b) $(mirror b skills/s)" "${before%.*}.$((${before##*.} + 1)) b3" "released after the version is restored"
 
-# --force counts on any line: it may sit on a continuation line of the push
-force_pushes() { grep -nE -e '--force|push( .*)? (-[a-z]*f|"?\+)' | grep -vE '^[0-9]+:[[:space:]]*#'; }
-for line in 'git push --force' 'git push origin main --force-with-lease' '    --force "$url"' 'git push -f' 'git push -qf origin' 'git push origin +main' 'git push "$url" "+$sha:main"'; do
+# --force and --mirror count on any line; comments are dropped, then backslash continuations joined
+force_pushes() {
+    grep -nvE '^[[:space:]]*#' | sed -e ':a' -e '/\\$/{N;s/\\\n[0-9]*:/ /;ta' -e '}' |
+        grep -E -e '--force|--mirror|push( .*)? (-[a-z]*f|["'\'']?\+)'
+}
+for line in 'git push --force' 'git push origin main --force-with-lease' '    --force "$url"' 'git push -f' 'git push -qf origin' 'git push origin +main' 'git push "$url" "+$sha:main"' "git push origin '+main'" 'git push --mirror "$url"' $'git push "$url" \\\n    -f' $'git push \\\n    "$url" \\\n    "+$sha:main"' $'# ends in a backslash \\\ngit push -f'; do
     force_pushes <<<"$line" >/dev/null || { echo "FAIL  force push not detected: $line"; exit 1; }
 done
 for line in '# never force-push a mirror' '    # not git push --force' 'git push origin main # never force-push'; do
