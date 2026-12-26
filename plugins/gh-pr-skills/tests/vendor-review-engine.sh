@@ -37,9 +37,7 @@ export OMP_ARGS="$tmp/omp-args"
 bash -c '
 set -eu
 . "$SHELL_COMMON/lib/ai_cli_run.sh"
-for ai in claude-onprem opencode-onprem omp; do
-    case "$(_ai_cli_require "$ai" 2>&1 || :)" in *Unknown*) exit 1 ;; esac
-done
+for ai in claude-onprem opencode-onprem omp; do _ai_cli_is_known "$ai"; done
 if OMP_VERSION=omp/19.1.1 _ai_cli_run omp "$TEST_REVIEW_PROMPT" >/dev/null 2>&1; then exit 1; fi
 [ ! -e "$OMP_ARGS" ]
 OMP_VERSION=omp/19.2.0 _ai_cli_run omp "$TEST_REVIEW_PROMPT" >/dev/null
