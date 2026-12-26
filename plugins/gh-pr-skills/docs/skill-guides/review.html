@@ -181,7 +181,7 @@
     <section data-reveal>
       <h2><span class="num">2</span>호출 형식</h2>
       <p>근거: <code>skills/review/references/help.md</code>.</p>
-      <pre><code>/gh-pr:review --ai &lt;codex|agy|claude|opencode|hermes&gt; [--review &lt;preset&gt;]
+      <pre><code>/gh-pr:review --ai &lt;codex|agy|claude|claude-onprem|opencode|opencode-onprem|hermes|omp&gt; [--review &lt;preset&gt;]
               [--user &lt;name&gt;] [--no-post-comment] [--paths &lt;path&gt;]
               [&lt;PR#&gt;] [&lt;remote&gt;]</code></pre>
 
@@ -201,7 +201,7 @@
         <table>
           <thead><tr><th>플래그</th><th>필수</th><th>설명</th></tr></thead>
           <tbody>
-            <tr><td><code>--ai &lt;codex|agy|claude|opencode|hermes&gt;</code></td><td>예</td><td>위임할 외부 AI CLI. 단일 값이며 CSV 불가</td></tr>
+            <tr><td><code>--ai &lt;codex|agy|claude|claude-onprem|opencode|opencode-onprem|hermes|omp&gt;</code></td><td>예</td><td>위임할 외부 AI CLI. 단일 값이며 CSV 불가</td></tr>
             <tr><td><code>--review &lt;preset&gt;</code></td><td>아니오</td><td>리뷰 렌즈. 기본 <code>default</code></td></tr>
             <tr><td><code>--user &lt;name&gt;</code></td><td>아니오</td><td><code>--ai claude</code> 전용 다계정 라우팅. 다른 <code>--ai</code> 와 쓰면 exit 2</td></tr>
             <tr><td><code>--no-post-comment</code></td><td>아니오</td><td>PR 코멘트를 건너뛰고 stdout 으로만 출력</td></tr>
@@ -248,7 +248,7 @@
         </li>
         <li>
           <h3>외부 CLI 디스패치</h3>
-          <p><code>_gh_pr_review_run_ai</code> 가 CLI 별 호출 형태를 담당한다: <code>codex exec --color=never</code>, <code>agy --print</code>, <code>claude -p</code>, <code>opencode run --model "$DOTFILES_OPENCODE_REVIEW_MODEL" --dir ... --file</code>, <code>hermes -z</code>. stdout 은 재가공 없이 그대로 흘려보낸다. <code>opencode</code> / <code>hermes</code> 는 8~10분이 걸릴 수 있어 Bash 호출 timeout 을 600000ms 이상으로 올려야 한다.</p>
+          <p><code>_gh_pr_review_run_ai</code> 가 CLI 별 호출 형태를 담당한다: <code>codex exec --color=never</code>, <code>agy --print</code>, <code>claude -p</code>, <code>opencode run --model "$DOTFILES_OPENCODE_REVIEW_MODEL" --file</code>, <code>hermes -z</code>. stdout 은 재가공 없이 그대로 흘려보낸다. <code>opencode</code> / <code>hermes</code> 는 8~10분이 걸릴 수 있어 Bash 호출 timeout 을 600000ms 이상으로 올려야 한다.</p>
         </li>
         <li>
           <h3>PR 코멘트 게시 (기본 ON)</h3>

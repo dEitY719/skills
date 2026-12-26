@@ -11,7 +11,7 @@ PR diff  ──▶  /gh-pr:review  ──▶  집계 코멘트 1개
 ## 1. 실행할 명령
 
 ```
-/gh-pr:review --ai <codex|agy|claude|opencode|hermes> [--review <preset>] [<PR#>] [<remote>]
+/gh-pr:review --ai <codex|agy|claude|claude-onprem|opencode|opencode-onprem|hermes|omp> [--review <preset>] [<PR#>] [<remote>]
 /gh-pr:review --ai codex --review thorough 12   # 이 repo(dEitY719/gh-pr-skills) 대상
 ```
 

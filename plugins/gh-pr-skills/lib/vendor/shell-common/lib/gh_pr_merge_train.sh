@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/lib/gh_pr_merge_train.sh
-# Synced 2026-10-17T02:20Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shellcheck shell=bash
 # shellcheck disable=SC2016  # `_je` is a jq wrapper; its single-quoted args are jq programs
 # shell-common/lib/gh_pr_merge_train.sh
@@ -287,6 +287,7 @@ _gh_pr_merge_train_filter_targets() {
 # Name is deliberately short: the naming hook flags long function names that
 # appear inside any double-quoted string on the same line.
 _je() {
+    [ -n "${ZSH_VERSION-}" ] && emulate -L sh
     local _je_in
     _je_in=$(cat)
     [ -n "$_je_in" ] || return 1

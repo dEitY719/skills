@@ -21,7 +21,7 @@ issue comment each. Nothing else is written.
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--ai L` | by `~/.dotfiles-setup-mode` (skills#34): `external` claude,opencode,hermes; `internal` claude,claude-onprem,opencode,opencode-onprem,hermes,omp; `public` / missing / unreadable / unknown claude,codex,opencode,agy,hermes | Overrides the mode list. Reviewer CLIs to run: one name (`--ai codex`) or a comma list (`--ai codex,claude`, or `--ai=codex`). A name no mode lists, or a repeated one → exit 2. The issue text is untrusted input, and only codex and claude run sandboxed (read-only, no Bash/Edit). For an issue written by someone you do not trust, use `--ai codex,claude`. |
+| `--ai L` | by `~/.dotfiles-setup-mode` (skills#34): `external` claude,opencode,hermes; `internal` claude,claude-onprem,opencode,opencode-onprem,hermes,omp; `public` / missing / unreadable / unknown claude,codex,opencode,agy,hermes | Overrides the mode list. Reviewer CLIs to run: one name (`--ai codex`) or a comma list (`--ai codex,claude`, or `--ai=codex`). A name no mode lists, or a repeated one → exit 2. The issue text is untrusted input, and only codex, claude and claude-onprem run read-only (no Bash/Edit) with code access; hermes and omp get no file tools, and agy, opencode and opencode-onprem are only partly restricted. For an issue written by someone you do not trust, use `--ai codex,claude`. |
 | `--force` | — | Refused (exit 2). The engine skips a lane this `gh` login already reviewed for the same material and has no bypass. To re-review, add a comment to the issue (the hash covers title, body and human comments) or delete the old review comment. |
 
 ## Env Vars

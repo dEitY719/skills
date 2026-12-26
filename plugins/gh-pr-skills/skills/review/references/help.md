@@ -1,7 +1,7 @@
 # gh-pr:review — Help
 
 Delegate a GitHub PR's review to an external AI CLI (`codex`, `agy`,
-`claude`, `opencode`, or `hermes`) for a **second opinion**. Output is written to stdout and
+`claude`, `claude-onprem`, `opencode`, `opencode-onprem`, `hermes`, or `omp`) for a **second opinion**. Output is written to stdout and
 posted as a PR comment by default. **No decision (approve /
 request-changes) is submitted** — see `gh-pr-approve` for that.
 
@@ -16,7 +16,7 @@ request-changes) is submitted** — see `gh-pr-approve` for that.
 
 | Flag | Required | Description |
 |------|----------|-------------|
-| `--ai <codex\|agy\|claude\|opencode\|hermes>` | yes | External AI CLI to delegate the review to. Single value — no CSV. |
+| `--ai <codex\|agy\|claude\|claude-onprem\|opencode\|opencode-onprem\|hermes\|omp>` | yes | External AI CLI to delegate the review to. Single value — no CSV. |
 | `--review <preset>` | no | Review depth/lens enum. Default `default`. See below. |
 | `--user <name>` | no | `--ai claude` only. Multi-account routing via `_claude_resolve_account` (e.g. `personal`, `work`, `work1`). |
 | `--no-post-comment` | no | Skip the automatic PR comment; only print to stdout. |
@@ -52,7 +52,7 @@ claude -p ...`.
   preserved** — no forced `personal`. Calling `/gh-pr:review --ai
   claude 99` from inside a `claude-yolo --user work` shell continues to
   use the `work` account.
-- `--user` with `--ai codex`, `--ai agy`, `--ai opencode`, or `--ai hermes` is **rejected (exit 2)** —
+- `--user` with any other `--ai` (`claude-onprem` included) is **rejected (exit 2)** —
   those CLIs have no multi-account routing mechanism, so silently
   ignoring would risk hiding an intent mismatch.
 - Unknown account names fall through `_claude_resolve_account` and exit
@@ -65,7 +65,21 @@ The lane takes its model from
 `DOTFILES_OPENCODE_REVIEW_MODEL` (env, else the gitignored
 `shell-common/env/internal.local.sh`; unset -> skipped with a warning),
 passes the prompt file with `--file`, and runs in an isolated temporary
-directory via `--dir` so relative writes do not touch the PR checkout.
+directory so relative writes do not touch the PR checkout.
+
+`--ai opencode-onprem` is the same lane on the on-prem build, with `--agent plan`; its model comes from
+`DOTFILES_OPENCODE_ONPREM_REVIEW_MODEL`.
+
+## `--ai claude-onprem`
+
+`claude-onprem -p` with the prompt on stdin. A separate reviewer from `claude`: other
+backend, own marker and verdict. The wrapper's profile picks the model.
+
+## `--ai omp`
+
+`omp -p --no-session --no-tools @<prompt-file>`. omp auto-approves writes by default,
+so the lane always turns every tool off, and an omp older than 19.2 is skipped. Optional
+model: `DOTFILES_OMP_REVIEW_MODEL`.
 
 ## `--ai hermes`
 

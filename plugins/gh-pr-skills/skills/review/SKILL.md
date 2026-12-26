@@ -19,7 +19,7 @@ metadata:
 ## Role
 
 Gather a second-opinion review on a GitHub PR from one external AI CLI
-(`codex`/`agy`/`claude`/`opencode`/`hermes`), stream raw output, and post one PR
+(`codex`/`agy`/`claude`/`claude-onprem`/`opencode`/`opencode-onprem`/`hermes`/`omp`), stream raw output, and post one PR
 comment by default. **Never** submits `--approve` / `--request-changes` (that is
 `gh-pr:approve`) and **never** replies to individual review comments (that is
 `gh-pr:reply`). Every preset requires a critical stance
@@ -66,7 +66,7 @@ the diff-size branch on the threshold in
 Delegate to `_ai_cli_run` (same file as Step 1). Invocation shapes, stdout
 streaming, non-zero handling: `references/ai-cli-invocation.md` § "Step 5 dispatch procedure".
 
-For `--ai opencode` and `--ai hermes` only: set the Bash tool `timeout`
+For every `--ai` except `codex`, `agy` and `claude`: set the Bash tool `timeout`
 parameter of that Step 4+5 call to at least `600000` (ms, 10 min). Never
 rely on the ambient 2-minute default — it kills the run before the
 dispatcher's own 540s bound can fail it cleanly (issue dEitY719/dotfiles#1506).

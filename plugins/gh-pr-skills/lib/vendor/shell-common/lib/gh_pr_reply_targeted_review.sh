@@ -1,7 +1,7 @@
 #!/bin/sh
 # VENDORED — do not edit here.
 # SSOT: dEitY719/dotfiles shell-common/lib/gh_pr_reply_targeted_review.sh
-# Synced 2026-10-17T02:20Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
+# Synced 2026-12-26T00:28Z by dEitY719/harness-skills scripts/sync-shell-common-vendor.sh — re-run that script to update.
 # shellcheck shell=bash
 # shell-common/lib/gh_pr_reply_targeted_review.sh
 # NOTE: This file intentionally has NO interactive guard: pure function
@@ -73,6 +73,18 @@ else
         "$_drg_helper" >&2
 fi
 unset _drg_self _drg_helper
+
+# The AI reviewer names come from lib/ai_cli_registry.sh (#2575). Missing, the
+# AI half of the reviewer set is empty, so origin_line fails closed (exit 2).
+if ! command -v _ai_cli_is_known >/dev/null 2>&1; then
+    # shellcheck disable=SC1091
+    [ -r "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib/ai_cli_registry.sh" ] &&
+        . "${SHELL_COMMON:-$HOME/dotfiles/shell-common}/lib/ai_cli_registry.sh"
+    # Say why, once, instead of a bare "unknown reviewer" per item later.
+    command -v _ai_cli_is_known >/dev/null 2>&1 ||
+        printf '[gh-pr-reply] lib/ai_cli_registry.sh not loaded from %s — every AI reviewer will be rejected\n' \
+            "${SHELL_COMMON:-$HOME/dotfiles/shell-common}" >&2
+fi
 
 # ── F-1: origin tokens ──────────────────────────────────────────────────
 #
@@ -198,16 +210,12 @@ _gh_pr_reply_origin_line() {
 
     # Either set is accepted; anything in neither is still exit 2, and the
     # message names both so a caller can tell which list it missed.
-    case "$_reviewer" in
-    codex | agy | claude | opencode | hermes) ;;
-    *)
-        if ! _gh_pr_reply_reviewer_is_bot "$_reviewer"; then
-            printf '[gh-pr-reply] unknown reviewer: %s (allowed AI CLIs: codex, agy, claude, opencode, hermes; allowed bots: gemini-code-assist, sourcery-ai, copilot)\n' \
-                "${1-}" >&2
-            return 2
-        fi
-        ;;
-    esac
+    if ! _ai_cli_is_known "$_reviewer" 2>/dev/null &&
+        ! _gh_pr_reply_reviewer_is_bot "$_reviewer"; then
+        printf '[gh-pr-reply] unknown reviewer: %s (allowed AI CLIs: %s; allowed bots: gemini-code-assist, sourcery-ai, copilot)\n' \
+            "${1-}" "$(_ai_cli_names ', ' 2>/dev/null)" >&2
+        return 2
+    fi
     case "$_severity" in
     "")
         printf '[gh-pr-reply] severity must be a non-empty tag (e.g. BLOCKER, FOLLOW-UP, 블로커): %s\n' \

@@ -70,7 +70,7 @@ ORIGINS=$(
 
 - `<reviewer>` — 코멘트 작성자. 두 집합 중 하나여야 하고, 그 외는 exit 2.
   - **AI CLI** — `gh-pr:review` 의 `--ai` 값 그대로:
-    `agy` / `codex` / `claude` / `opencode` / `hermes`.
+    `agy` / `codex` / `claude` / `claude-onprem` / `opencode` / `opencode-onprem` / `hermes` / `omp`.
   - **봇 로그인** (PR dEitY719/dotfiles#1637 리뷰, codex BLOCKER) — `gemini-code-assist` /
     `sourcery-ai` / `copilot`. Step 3 의 분류 규칙은 봇 코멘트를 AI CLI
     코멘트와 **똑같이** 다루는데 리뷰어 필드가 `--ai` enum 하나로 닫혀 있어서,

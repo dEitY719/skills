@@ -86,8 +86,9 @@ and `leak-guard` all land there. Report formats: `references/flow.md`.
   engine's (marker `<!-- ai-issue-review:<ai>:<hash12> -->`, own login only).
 - Internal PC + github.com: HEAD never enters the tree, and the engine's
   `LEAK_PATTERNS_ERE` guard holds any matching comment (`skip(leak-guard)`).
-- The issue text is untrusted input. Only codex and claude run sandboxed (engine
-  side); agy, opencode and hermes keep `$HOME` access. On a third-party issue,
+- The issue text is untrusted input. Only codex, claude and claude-onprem run
+  read-only, hermes and omp get no file tools; agy, opencode and opencode-onprem
+  are only partly restricted (engine side). On a third-party issue,
   pass `--ai codex,claude`.
 
 ## Related Skills
