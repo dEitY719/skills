@@ -1,6 +1,6 @@
 {
   "name": "gh-issue",
   "description": "GitHub issue and discussion lifecycle — read, create, review, reply, implement, run directive protocols, author and promote Discussions",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "contextFileName": "GEMINI.md"
 }

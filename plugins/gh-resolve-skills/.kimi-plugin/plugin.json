@@ -1,6 +1,6 @@
 {
   "name": "gh-resolve",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "Recover a blocked GitHub PR: red CI, rebase conflicts, or an out-of-date base.",
   "author": {
     "name": "dEitY719",

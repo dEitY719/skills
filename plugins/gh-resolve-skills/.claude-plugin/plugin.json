@@ -1,7 +1,7 @@
 {
   "name": "gh-resolve",
   "description": "Recover a blocked GitHub PR. Three skills, one per blocker GitHub greys the merge button for: red required checks, a branch with conflicts, and a head that is behind its base.",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "author": {
     "name": "dEitY719",
     "url": "https://github.com/dEitY719"

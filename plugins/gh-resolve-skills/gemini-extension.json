@@ -1,6 +1,6 @@
 {
   "name": "gh-resolve",
   "description": "Recover a blocked GitHub PR: red CI, rebase conflicts, or an out-of-date base",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "contextFileName": "GEMINI.md"
 }
