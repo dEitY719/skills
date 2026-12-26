@@ -171,9 +171,12 @@ _OPENCODE_MODEL=$(_ai_cli_opencode_model)
     exit 1
 }
 
-cd "$OPENCODE_WORKDIR" && opencode run "첨부 파일의 지시사항에 따라 위 PR diff를 리뷰해줘." \
-    --model "$_OPENCODE_MODEL" \
-    --file "$OPENCODE_WORKDIR/prompt.md"
+cp "$PROMPT_FILE" "$OPENCODE_WORKDIR/prompt.md"
+(
+    cd "$OPENCODE_WORKDIR" && opencode run "첨부 파일의 지시사항에 따라 위 PR diff를 리뷰해줘." \
+        --model "$_OPENCODE_MODEL" \
+        --file "$OPENCODE_WORKDIR/prompt.md"
+)
 ```
 
 The model comes from `DOTFILES_OPENCODE_REVIEW_MODEL`: the env var wins,
