@@ -11,7 +11,7 @@ allowed-tools: Bash, Read, Edit, Write, Grep, Skill, Agent, TaskCreate, TaskUpda
 metadata:
   model_recommendation:
     tier: opus
-    reason: "autonomous multi-stage orchestration + Advisor 검증 판단(계획 품질·inline/SDD·테스트 검증); opus worker 위임"
+    reason: "autonomous multi-stage orchestration + Advisor 검증 판단(계획 품질·inline/SDD·테스트 검증); worker 위임(model 미지정)"
     claude: prefer
     non_claude: advisory-only
 ---
