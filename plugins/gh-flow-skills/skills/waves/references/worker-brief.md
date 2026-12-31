@@ -1,6 +1,7 @@
 # gh-flow:waves — Worker brief template (F-5)
 
-One background `Agent` per issue, `model: opus`, `description: "waves #<N>"`,
+One background `Agent` per issue, no `model` argument (the worker inherits the
+session model), `description: "waves #<N>"`,
 prompt = this template with every `<...>` filled. The fixed blocks are copied
 verbatim; only the variable block changes per issue. One worker per worktree,
 for the worker's whole life (NF-2) — review fixes and simplify passes are this
