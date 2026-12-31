@@ -96,12 +96,11 @@ Unchanged legacy flow — always available, never degraded.
 ### Async delegation of Step 5 (dEitY719/dotfiles#1550)
 
 Applies to **both** paths above — either one's implementation work may be
-delegated. Per the global `CLAUDE.md` Advisor/Worker policy, open-ended
-multi-file implementation SHOULD go to a background/async subagent
-(`Agent`; do not pass `model`, so the worker inherits the session model)
-rather than run inline in the current turn. The
-`Agent` tool returns immediately and notifies on completion, so the turn
-ends with the work genuinely still in flight.
+delegated. Following the Advisor/Worker pattern, open-ended multi-file
+implementation SHOULD go to a background/async subagent (`Agent`; do not pass
+`model`, so the worker inherits the session model) rather than run inline in
+the current turn. The `Agent` tool returns immediately and notifies on
+completion, so the turn ends with the work genuinely still in flight.
 
 When that happens, print this single line as assistant text and end the
 turn:
