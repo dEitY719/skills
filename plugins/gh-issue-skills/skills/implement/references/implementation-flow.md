@@ -121,7 +121,7 @@ exception (dEitY719/dotfiles#1550)".
 
 The marker is a stop-gap for the wait, **never a substitute for the real
 completion marker**. Once the delegated work actually finishes, verify it
-(see the global policy — a Worker's self-report is not evidence), then emit
+(a Worker's self-report is not evidence), then emit
 the genuine `[step:gh-issue-implement/implement] OK` /
 `[step:gh-issue-implement/report] OK` lines and the final report as usual.
 
