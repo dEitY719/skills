@@ -98,7 +98,8 @@ Unchanged legacy flow — always available, never degraded.
 Applies to **both** paths above — either one's implementation work may be
 delegated. Per the global `CLAUDE.md` Advisor/Worker policy, open-ended
 multi-file implementation SHOULD go to a background/async subagent
-(`Agent`, `model: "opus"`) rather than run inline in the current turn. The
+(`Agent`; do not pass `model`, so the worker inherits the session model)
+rather than run inline in the current turn. The
 `Agent` tool returns immediately and notifies on completion, so the turn
 ends with the work genuinely still in flight.
 
