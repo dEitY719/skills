@@ -56,7 +56,7 @@ worktree 없이 `gh-flow:wave stopped — excluded label (<label>)`, 자손은 �
    main 모드: `git symbolic-ref --short HEAD` 가 `<base>` 인지 확인(아니면 정지, 사유 `not on <base>`), `git pull --ff-only <remote> <base>` 후 `Skill(session:worktree-spawn, "--no-enter --task issue-<N> --base <remote>/<base>")`
    1회. 비-ff 면 `gh-flow:wave stopped — base not fast-forwardable (<reason>)`(로컬 변경 보호). `Path:` 를 기록하고 조율자 cwd 는 바뀌지 않는다(`--no-enter`, `cd` 금지).
    재사용 모드(루트 이슈 브랜치의 linked worktree): 루트는 spawn·pull 없이 현재 경로를 `Path:` 로 쓰고 `<remote>/<base>` 위 rebase 가능성만 본다. 자손은 pull 대신 `git fetch` 후 같은 `--no-enter` spawn 으로 sibling worktree. 무관한 worktree 면 정지.
-2. **dispatch** — 백그라운드 `Agent`(model `opus`) **정확히 1개**. 프롬프트는 `gh-flow:waves` 의
+2. **dispatch** — 백그라운드 `Agent` **정확히 1개**(`model` 을 지정하지 않는다 — 세션 모델 상속). 프롬프트는 `gh-flow:waves` 의
    `references/worker-brief.md` 템플릿을 채운 것 — wave 의 채움·차이(계보 마커 지시 포함):
    `references/lineage.md`, `<PROMOTION_RULE>` 는 `references/triage.md`(현장 수정 / 거절 / 자식 이슈), `<ELI5_STEP>`(4b 그림 코멘트 → 5b 머지 커밋 재고정)은 `references/eli5.md`. 한 worktree 에 워커 둘 금지(NF-2).
 3. **collect** — 완료 **알림**을 기다린다(폴링·sleep 금지). 워커 보고를 믿지 않고

@@ -63,7 +63,7 @@ PR 별 `gh-verify:live`)을 치고 대상을 재조회해 다음 웨이브로 �
    `gh-flow:waves stopped — base not fast-forwardable (<reason>)`), 이슈마다 `Skill(session:worktree-spawn, "--no-enter --task <slug> --base <remote>/<base>")` 1회, 출력된
    `Path:` 를 기록하고 조율자는 main 체크아웃에 남는다. 부트스트랩은 `--bootstrap` >
    `.claude/gh-flow-waves.sh` > 없음 순 — 스킬에 하드코딩 금지. 상세: `references/plan.md`.
-2. **dispatch** — 이슈마다 백그라운드 `Agent`(model `opus`) **정확히 1개**, 프롬프트는
+2. **dispatch** — 이슈마다 백그라운드 `Agent` **정확히 1개**(`model` 을 지정하지 않는다 — 세션 모델 상속), 프롬프트는
    `references/worker-brief.md` 템플릿을 채운 것(`<PROMOTION_RULE>` = waves 의 triage 채움, 보고에 `fixed-in-place:`·`declined:`). 한 worktree 에 워커 둘 금지(NF-2).
 3. **collect** — 워커 완료 **알림**을 기다린다. 폴링·sleep 루프 금지. 워커 보고를 그대로
    믿지 않고 `mergeCommit.oid` 로 머지를 직접 확인한다(NF-3): `references/barrier.md`.
